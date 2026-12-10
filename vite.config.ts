@@ -16,6 +16,8 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    define: {"process.env.NEXT_PUBLIC_BE_SMART_VERCEL": JSON.stringify("")},
+    resolve: {alias: {"#be-smart-platform": new URL("./server/sites-platform.js", import.meta.url).pathname}},
     server: {
       host: managedLinux ? "0.0.0.0" : "127.0.0.1",
       ...(managedLinux ? { allowedHosts: ["terminal.local"] } : {}),

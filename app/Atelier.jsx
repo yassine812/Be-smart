@@ -56,6 +56,7 @@ import Studio, { KindTabs } from "./Studio";
 import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
 import Integrity from "./Integrity";
+import AccountForm from "./AccountForm";
 import Landing, { Brand } from "./Landing";
 const nav = [
   ["atelier", "Mon atelier", LayoutDashboard],
@@ -576,16 +577,41 @@ export default function Atelier() {
             <span className="crumb slash">/</span>
             <b>{labels[view]}</b>
           </div>
-          <button className="creditbadge" onClick={() => go("credits")}>
-            <span className="creditdot" />
-            {account?.balances
-              ? (account.balances[kind] ?? 0) +
-                " crédit" +
-                (account.balances[kind] === 1 ? "" : "s") +
-                " " +
-                (kind === "report" ? "rapport" : "présentation")
-              : "3 essais par format"}
-          </button>
+          <div className="line account-actions">
+            {account?.ownAccounts && (
+              <button
+                className="account-link"
+                onClick={async () => {
+                  if (!logged) return Q("login");
+                  try {
+                    const response = await fetch("/api/auth/sign-out", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: "{}",
+                    });
+                    if (response.ok) {
+                      window.location.hash = "atelier";
+                      window.location.reload();
+                    } else E("La déconnexion a échoué. Réessayez.");
+                  } catch {
+                    E("La déconnexion a échoué. Réessayez.");
+                  }
+                }}
+              >
+                {logged ? "Déconnexion" : "Connexion"}
+              </button>
+            )}
+            <button className="creditbadge" onClick={() => go("credits")}>
+              <span className="creditdot" />
+              {account?.balances
+                ? (account.balances[kind] ?? 0) +
+                  " crédit" +
+                  (account.balances[kind] === 1 ? "" : "s") +
+                  " " +
+                  (kind === "report" ? "rapport" : "présentation")
+                : "3 essais par format"}
+            </button>
+          </div>
         </header>
         <main id="main" tabIndex={-1}>
           {view === "atelier" && (
@@ -1123,10 +1149,21 @@ export default function Atelier() {
           </h2>
           <p>
             {modal === "login"
-              ? "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail."
+              ? account?.ownAccounts
+                ? "Retrouvez vos crédits avec votre compte Be Smart."
+                : "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail."
               : "Les trois utilisations gratuites de ce format ont été consommées."}
           </p>
-          {modal === "login" ? (
+          {modal === "login" && account?.ownAccounts ? (
+            <AccountForm
+              onSignedIn={async () => {
+                const updated = await refresh();
+                if (!updated?.signed) throw new Error("Connexion interrompue.");
+                Q("");
+                E("");
+              }}
+            />
+          ) : modal === "login" ? (
             <div className="stack">
               <a
                 className="primary"

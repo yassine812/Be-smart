@@ -5,7 +5,7 @@ import {
   evidence,
   writingSystem,
 } from "../../../../lib/drafting.js";
-import { env } from "cloudflare:workers";
+import { env, ownAccounts, studentId, attachUpload } from "#be-smart-platform";
 import {
   validSelection,
   profileFor,
@@ -49,7 +49,7 @@ const hash = async (v) =>
     (n) => n.toString(16).padStart(2, "0"),
   ).join("");
 async function ready(request) {
-  const id = request.headers.get("oai-authenticated-user-id");
+  const id = await studentId(request);
   const pending = id
     ? await env.DB.prepare(
         "SELECT id FROM payments WHERE student=? AND settled=0 ORDER BY rowid DESC LIMIT 1",
@@ -60,6 +60,7 @@ async function ready(request) {
   return {
     pending: pending?.id || null,
     signed: !!id,
+    ownAccounts,
     account: id ? await hash(id) : null,
     balances: id ? await balances(env.DB, id) : null,
     offer: offer(env),
@@ -193,7 +194,7 @@ async function getDoc(f, kind, section, track) {
 export async function POST(req, ctx) {
   try {
     const { action } = await ctx.params,
-      id = req.headers.get("oai-authenticated-user-id");
+      id = await studentId(req);
     const origin = new URL(req.url).origin;
     if (
       req.headers.get("origin") &&
@@ -229,6 +230,7 @@ export async function POST(req, ctx) {
       kind = f.get("kind"),
       section = f.get("section"),
       track = f.get("track");
+    if (f.has("upload")) await attachUpload(f, id, action);
     if (action === "wiki") return send(await wikipedia(f));
     if (action === "web-start" || action === "web-status")
       return send(await webScan(env, id, f, action, hash));
@@ -415,14 +417,15 @@ export async function POST(req, ctx) {
     }
     await redeem(env.DB, id, kind, operation);
     const ext = kind === "report" ? "docx" : "pptx";
-    return new Response(bytes, {
+    return new Response(new Blob([bytes]).stream(), {
       headers: {
         "Content-Type":
           "application/vnd.openxmlformats-officedocument." +
           (kind === "report"
             ? "wordprocessingml.document"
             : "presentationml.presentation"),
-        "Content-Disposition": 'attachment; filename="be-smart-pfe.' + ext + '"',
+        "Content-Disposition":
+          'attachment; filename="be-smart-pfe.' + ext + '"',
         "Cache-Control": "private, no-store",
       },
     });

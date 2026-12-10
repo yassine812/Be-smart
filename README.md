@@ -17,6 +17,12 @@ npm run dev
 
 La migration initialise une nouvelle base. Pour les démarrages suivants, utiliser `npm run dev`. Ouvrir [l’atelier local](http://127.0.0.1:5173). La connexion locale simulée fonctionne sur l’adresse de bouclage du serveur de développement. En hébergement, Sites fournit l’identité authentifiée. Le service attend que l’hébergeur contrôle les en-têtes d’identité.
 
+## Déploiement Vercel
+
+Le projet Vercel utilise Next.js et la commande `npm run build:vercel`. Les comptes Be Smart utilisent Better Auth. La base SQLite Turso conserve les sessions, les validations du studio et les crédits. Configurez `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` et une valeur aléatoire d’au moins 32 caractères pour `BETTER_AUTH_SECRET` dans les variables de production. Vercel fournit le domaine de production. Pour une exécution locale ou un domaine personnalisé, définissez `BETTER_AUTH_URL`. Le build applique les migrations avant de compiler.
+
+Sur Vercel, les gros fichiers Office sont analysés dans le navigateur. Pour la correction ou la transcription de plus de 3,5 Mio, le client transfère des fragments rattachés au compte. Le serveur les supprime après reconstitution. Les fragments de transferts interrompus expirent après dix minutes et sont purgés lors d’un transfert ultérieur.
+
 ## Guides et périmètre
 
 L’annuaire reprend les établissements et les formations publiés dans l’ATOFU. Les entrées couvrent plusieurs promotions. Le script `scripts/import-atofu.py` reconstruit le catalogue à partir de l’export du ministère. [Annuaire tunisien des offres de formations universitaires](https://uni-formation.rnu.tn/RechercheAvance)
