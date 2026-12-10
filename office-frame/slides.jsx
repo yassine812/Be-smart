@@ -21,10 +21,12 @@ export default function Slides({ bytes, host, language }) {
       onReady={(editor) =>
         host.ready({
           save: () => ref.current.save(),
-          focusLocation(where) {
-            const slide = where.match(/diapositive\s+(\d+)/i);
-            if (!slide) return false;
-            editor.goToSlide(Number(slide[1]) - 1);
+          focusLocation(where, anchor) {
+            const index =
+              anchor?.slide ??
+              Number(where?.match(/diapositive\s+(\d+)/i)?.[1]) - 1;
+            if (!Number.isInteger(index) || index < 0) return false;
+            editor.goToSlide(index);
             return true;
           },
         })

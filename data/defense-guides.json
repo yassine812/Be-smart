@@ -1,0 +1,760 @@
+[
+  {
+    "id": "esprit-ingenieur-jour-soutenance",
+    "schoolId": "atofu-8457",
+    "school": "Ecole Supérieure Privée d'Ingénierie et de Technologie / Tunis (ESPRIT)",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur"
+    ],
+    "programTerms": [],
+    "title": "ESPRIT Tunis · Soutenance du PFE en cycle ingénieur, cours du jour",
+    "year": "2024–2025",
+    "url": "https://www.esprit.tn/wp-content/uploads/2025/02/Reglement-de-la-scolarite_cours-du-jour-24-25.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Soutenance devant le jury",
+        "aliases": [],
+        "action": "Préparez votre intervention devant le jury de fin de projet. Le règlement du cursus de jour distingue cette évaluation des suivis académique, professionnel et technique.",
+        "reference": "Art. 7-10, PDF p. 11–12",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Consignes de la promotion",
+        "aliases": [],
+        "action": "Confirmez auprès de votre département le temps de parole et le format du support pour votre session. Ce règlement ne chiffre ni la durée de l’exposé ni le nombre de diapositives.",
+        "reference": "Art. 7-10, PDF p. 11–12",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "esct-pfe-slides",
+    "school": "École supérieure de commerce de Tunis",
+    "schoolAliases": [
+      "ESCT",
+      "ESC Tunis",
+      "ESC de Tunis"
+    ],
+    "programTerms": [
+      "Sciences de gestion",
+      "Sciences économiques",
+      "Finance",
+      "Management",
+      "Marketing",
+      "Économie et logistique du transport",
+      "Économie du transport et logistique",
+      "Entrepreneuriat et développement d’activités innovantes en régions",
+      "Data science",
+      "Big data et analyse de données",
+      "Géopolitique et relations internationales"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide d’élaboration et de rédaction des mémoires et PFE de licence et de mastère professionnel",
+    "year": "Édition non datée",
+    "url": "https://esct.rnu.tn/userfiles/files/Guide%20de%20stage%20LA%2BMP.pdf",
+    "kind": "slides",
+    "rules": [],
+    "slideRules": {
+      "slideCount": {
+        "value": [
+          25,
+          35
+        ],
+        "reference": "p. 12, La soutenance",
+        "level": "required"
+      },
+      "durationMinutes": {
+        "value": [
+          10,
+          15
+        ],
+        "reference": "p. 12, La soutenance",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "isetsl-licences-slides",
+    "school": "Institut supérieur des études technologiques de Siliana",
+    "schoolAliases": [
+      "ISET Siliana",
+      "ISET de Siliana",
+      "ISETSL"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Technologie de l’informatique",
+      "Génie électrique",
+      "Génie mécanique",
+      "Génie civil",
+      "Sciences économiques et de gestion",
+      "Management",
+      "Comptabilité et finance",
+      "Commerce et distribution"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Stages et préparation de la soutenance de PFE",
+    "year": "7 mars 2025",
+    "url": "https://isetsl.rnu.tn/fr/article/656/stages",
+    "kind": "slides",
+    "rules": [],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          15,
+          20
+        ],
+        "reference": "§ 7, Préparer sa soutenance",
+        "level": "required"
+      },
+      "slideNumbers": {
+        "value": true,
+        "reference": "§ 7, Préparer sa soutenance",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "upsat-sante-licences-slides",
+    "school": "UPSAT · Tunis, Sousse et Sfax",
+    "schoolAliases": [
+      "UPSAT Sfax",
+      "FPSPM",
+      "Faculté privée des sciences paramédicales de Sfax"
+    ],
+    "programTerms": [
+      "Anesthésie réanimation",
+      "Physiothérapie",
+      "Sciences infirmières"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Préparation à la soutenance du PFE",
+    "year": "2020–2021 · remis en ligne en 2025",
+    "url": "https://upsat.tn/wp-content/uploads/2025/12/soutenance-PFE-1-compresse.pdf",
+    "kind": "slides",
+    "schoolId": "atofu-8325",
+    "schoolIds": [
+      "atofu-8325",
+      "atofu-8309",
+      "atofu-8569"
+    ],
+    "unnumberedCover": true,
+    "slideFont": {
+      "face": "Arial",
+      "size": 18
+    },
+    "rules": [],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          10,
+          15
+        ],
+        "reference": "p. 4, Déroulement de la soutenance",
+        "level": "required"
+      },
+      "agenda": {
+        "value": true,
+        "reference": "p. 2, Contenu par diapositive",
+        "level": "required"
+      },
+      "slideNumbers": {
+        "value": true,
+        "reference": "p. 2, Numérotation des diapositives",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "isamsl-design-image-slides",
+    "school": "Institut supérieur des arts et métiers de Siliana",
+    "schoolAliases": [
+      "ISAM Siliana",
+      "ISAMSL",
+      "ISAM de Siliana"
+    ],
+    "programTerms": [
+      "Design image",
+      "Design d’image",
+      "Design de l’image"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Guide de rédaction du rapport de stage en design image et espace",
+    "year": "2025–2026",
+    "url": "https://isamsl.rnu.tn/userfiles/files/GUIDE%20REDACTION%20stage%20en%20design%2025-26.pdf",
+    "kind": "slides",
+    "rules": [],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          10,
+          10
+        ],
+        "reference": "p. 15, Déroulement de la soutenance",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "iseahm-education-slides",
+    "school": "Institut supérieur des études appliquées en humanités de Mahdia",
+    "schoolAliases": [
+      "ISEAHM",
+      "ISEAH Mahdia",
+      "ISEAH de Mahdia"
+    ],
+    "programTerms": [
+      "Éducation et enseignement",
+      "Sciences de l’éducation et de l’enseignement"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Tutoriel de rédaction et de présentation du PFE en éducation et enseignement",
+    "year": "2025–2026",
+    "url": "https://iseahm.rnu.tn/userfiles/files/GIDE%20PFE%20ISEAHM%202025-2026.pdf",
+    "kind": "slides",
+    "slideWords": {
+      "max": 25,
+      "reference": "p. 17"
+    },
+    "rules": [],
+    "slideRules": {
+      "agenda": {
+        "value": true,
+        "reference": "p. 17 imprimée (PDF p. 24), Supports utilisés",
+        "level": "advice"
+      },
+      "durationMinutes": {
+        "value": [
+          10,
+          10
+        ],
+        "reference": "p. 19 imprimée (PDF p. 27), exposé du binôme",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "isetkr-licences-slides",
+    "school": "Institut Supérieur des Etudes Technologiques de Kairouan",
+    "schoolId": "atofu-8201",
+    "schoolAliases": [
+      "ISET Kairouan",
+      "ISET de Kairouan",
+      "ISETKR"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Informatique",
+      "Génie mécanique",
+      "Génie électrique",
+      "Comptabilité et finance",
+      "Commerce et distribution",
+      "Management"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Modèle de présentation du PFE distribué aux quatre départements",
+    "year": "2020–2021",
+    "url": "http://www.isetkr.rnu.tn/new/images/ModeleStagePFE/mod%C3%A8le%20Pr%C3%A9sentation%20PFE%202021.pptx",
+    "kind": "slides",
+    "rules": [],
+    "slideRules": {
+      "slideNumbers": {
+        "value": true,
+        "reference": "Modèle, diapo 18, Conseils",
+        "level": "advice"
+      }
+    }
+  },
+  {
+    "id": "fphm-pharmacie-slides",
+    "school": "Faculté de pharmacie de Monastir",
+    "schoolAliases": [
+      "FPHM",
+      "FPH Monastir"
+    ],
+    "programTerms": [
+      "Pharmacie"
+    ],
+    "degreeTerms": [
+      "Diplôme national de docteur en pharmacie"
+    ],
+    "title": "Guide de thèse du diplôme national de docteur en pharmacie",
+    "year": "2026–2027",
+    "url": "https://fphm.rnu.tn/userfiles/files/Th%C3%A8se/Guide_de_These_2026-2027.pdf",
+    "kind": "slides",
+    "rules": [],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          15,
+          20
+        ],
+        "reference": "Étape 4, § 3.1, p. 18",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "uas-esiet-pfe-oral-v03",
+    "schoolId": "atofu-8449",
+    "school": "Ecole Supérieure Privée d’Ingénieurs et d’Etudes Technologiques de Tunis (UAS)",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur",
+      "Licence",
+      "Mastère"
+    ],
+    "programTerms": [],
+    "title": "ESIET Tunis · Critères du jury de PFE",
+    "year": "Version 03, année non précisée",
+    "url": "https://uas.ens.tn/wp-content/themes/uas/assets/files/reg.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Défendre les choix du projet",
+        "aliases": [],
+        "action": "Expliquez vos choix scientifiques, techniques et professionnels. Le jury évalue votre maîtrise du sujet, la présentation orale et vos réponses.",
+        "reference": "Art. 14.2 et 14.8, PDF p. 3 et 5",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Préparer les réponses",
+        "aliases": [],
+        "action": "Pour répéter, choisissez une décision de conception et préparez les faits qui la justifient, ainsi qu’une limite que le jury pourrait discuter.",
+        "reference": "Art. 14.8, PDF p. 5",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "iteam-info-s6-oral",
+    "schoolId": "atofu-8469",
+    "school": "École Supérieure Privée d'Ingénierie d'Informatique et d'Administration des Affaires (ESPIC)",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur"
+    ],
+    "programTerms": [
+      "Ingénieur en Informatique"
+    ],
+    "title": "iTeam Tunis · Fiche du PFE en cycle ingénieur informatique",
+    "year": "Plans d’études v2.2, décembre 2026",
+    "url": "https://iteam-intranet.tn/programme/S6_iTeam_conforme_plan.html",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Démonstration du projet",
+        "aliases": [],
+        "action": "Préparez une démonstration de votre réalisation pour la soutenance finale. Faites ressortir le problème traité, votre solution et les preuves retenues pour la valider.",
+        "reference": "ECUE U6.1.3, § 4 et § 9, Soutenance finale avec démonstration",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Répétition et échanges en anglais",
+        "aliases": [],
+        "action": "Réservez 30 minutes à l’exposé. La fiche distingue les 20 minutes de questions du jury et prévoit des échanges en anglais pendant une partie de la discussion.",
+        "reference": "ECUE U6.1.3, § 9, Soutenance finale avec démonstration",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          30,
+          30
+        ],
+        "reference": "ECUE U6.1.3, § 9, Soutenance finale avec démonstration",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "isima-pfe-evaluation-soutenance",
+    "schoolId": "atofu-8081",
+    "school": "Institut Supérieur d'Informatique de Mahdia",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence",
+      "Mastère Professionnel"
+    ],
+    "programTerms": [],
+    "title": "ISI Mahdia · Grille de PFE des classes terminales",
+    "year": "Publication du 19 mai 2026",
+    "url": "https://isima.rnu.tn/fr/formation/stages/procedure-de-stage-pfe-obligatoire/criteres-d-evaluation-pour-les-classes-terminale",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Méthode défendue à l’oral",
+        "aliases": [],
+        "action": "Expliquez la démarche suivie et la façon dont vous l’avez mise en œuvre. La présentation et la maîtrise de la méthodologie constituent ensemble un poste de 5 points sur 20.",
+        "reference": "Grille, ligne Présentation et maîtrise de la méthodologie",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Apport technique et aboutissement",
+        "aliases": [],
+        "action": "Montrez ce qui a réellement été réalisé. Préparez le jury à distinguer votre maîtrise technique et votre innovation, puis la nouveauté technologique et le degré d’aboutissement du projet.",
+        "reference": "Grille, critères techniques et aboutissement",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Cohérence entre mémoire et diapositives",
+        "aliases": [],
+        "action": "Relisez ensemble les deux supports. La grille attribue un même poste de 5 points à la qualité de leur rédaction et de leur présentation.",
+        "reference": "Grille, critère de qualité du rapport et des diapositives",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isgis-grille-soutenance-2024",
+    "schoolId": "atofu-7793",
+    "school": "Institut Supérieur de Gestion Industrielle de Sfax",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence",
+      "Mastère Professionnel"
+    ],
+    "programTerms": [],
+    "title": "ISGIS Sfax · Fiche d’évaluation du PFE",
+    "year": "Version 01 du 2 janvier 2024",
+    "url": "https://isgis.rnu.tn/userfiles/files/FORMULAIRES/Fiche%20d%27%C3%A9valuation%20d%27un%20PFE.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Préparer l’exposé et les questions",
+        "aliases": [],
+        "action": "La grille réserve 3 points à la présentation, 3 à l’exposé oral et 2 à la pertinence des réponses, sur une note globale de 20. Répétez ces trois aspects avec votre support.",
+        "reference": "ID.FO19, p. 1, Appréciation de la présentation",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fsjegj-master-informatique-resultats",
+    "schoolId": "atofu-7945",
+    "school": "Faculté des Sciences Juridiques, Economiques et de Gestion de Jendouba",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Mastère Professionnel"
+    ],
+    "programTerms": [
+      "Informatique"
+    ],
+    "title": "FSJEG Jendouba · Soutenance du mastère professionnel en informatique",
+    "year": "Mise à jour du 11 février 2025",
+    "url": "https://fsjegj.rnu.tn/fr/article/704/stages",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Résultats de la mission informatique",
+        "aliases": [],
+        "action": "Consacrez une partie de votre exposé aux résultats obtenus sur le projet. Une sortie du logiciel, une mesure ou un test pertinent peuvent illustrer le résultat que vous présentez.",
+        "reference": "§ 2.B, Stage de fin d’études, Livrable",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetsf-sfe-oral",
+    "schoolId": "atofu-8257",
+    "school": "Institut Supérieur des Etudes Technologiques de Sfax",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence",
+      "Mastère Professionnel"
+    ],
+    "programTerms": [],
+    "title": "ISET Sfax · Évaluation du stage de fin d’études",
+    "year": "Mise à jour du 9 avril 2026",
+    "url": "https://isetsf.rnu.tn/fr/article/649/stages-de-fin-detudes",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Défendre le travail de stage",
+        "aliases": [],
+        "action": "Préparez la défense de votre projet devant l’équipe pédagogique du département. Reliez le problème posé aux solutions étudiées, aux résultats évalués et aux recommandations que votre mission a permis de tirer.",
+        "reference": "Objectifs spécifiques et Évaluation de stage",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ensit-ingenieurs-soutenance",
+    "schoolId": "atofu-8013",
+    "school": "Ecole Nationale Supérieure d'Ingénieurs de Tunis",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur"
+    ],
+    "programTerms": [],
+    "title": "ENSIT · Soutenance du projet d’ingénierie",
+    "year": "2025–2026",
+    "url": "https://www.ensit.tn/wp-content/uploads/2025/09/Regime-des-etudes-et-des-examens-de-lENSIT.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Projet d’ingénierie et jury",
+        "aliases": [],
+        "action": "Présentez le travail professionnel ou de recherche relevant de votre spécialité. Le règlement prévoit un jury réunissant enseignants et encadrement industriel. Préparez des explications compréhensibles pour ces deux publics.",
+        "reference": "§ 15, Projet de fin d’études, PDF p. 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "umm-paramedical-soutenance",
+    "schoolId": "atofu-8585",
+    "school": "Institut Supérieur Privé des Sciences Paramédicales \"Mahmoud Materi\"",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence",
+      "Mastère"
+    ],
+    "programTerms": [],
+    "title": "Université Mahmoud el Materi · Grille de prestation orale",
+    "year": "Page de scolarité, année non précisée",
+    "url": "https://www.umm-tunisie.com/scolarite/pfe/",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Progression et conclusion de l’exposé",
+        "aliases": [],
+        "action": "Travaillez les transitions et revenez à la question de départ en conclusion. Reliez vos sources à l’expérience de terrain et préparez les éléments qui justifient votre réponse.",
+        "reference": "Critères d’évaluation, Présentation et Contenu",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Support, voix et répétition",
+        "aliases": [],
+        "action": "Projetez les diapositives pour en vérifier la clarté et l’orthographe. Répétez à voix haute pour tester le temps, la diction et les moments où le support aide le jury à vous suivre.",
+        "reference": "Dix conseils et Critères d’évaluation, Voix et Support",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fmt-medecine-these-oral",
+    "schoolId": "atofu-7989",
+    "school": "Faculté de Médecine de Tunis",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme de Docteur en Médecine"
+    ],
+    "programTerms": [
+      "Médecine"
+    ],
+    "title": "Faculté de médecine de Tunis · Présentation de la thèse de médecine",
+    "year": "Procédure diffusée en 2021",
+    "url": "https://fmt.rnu.tn/wp-content/uploads/2021/12/02.-Procedures-de-la-these-de-Doctorat-en-medecine.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Présentation IMRaD",
+        "aliases": [],
+        "action": "Préparez une présentation audiovisuelle suivant les étapes de la recherche. Conservez une idée principale par diapositive et terminez par la conclusion et les recommandations.",
+        "reference": "p. 11, Déroulement de la soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Temps de parole habituel",
+        "aliases": [],
+        "action": "Entraînez-vous sur la durée habituellement prévue de 20 à 30 minutes et vérifiez le créneau attribué à votre thèse.",
+        "reference": "p. 11, Déroulement de la soutenance",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          20,
+          30
+        ],
+        "reference": "p. 11, Déroulement de la soutenance",
+        "level": "advice"
+      }
+    }
+  },
+  {
+    "id": "fms-medecine-these-oral-2026",
+    "schoolId": "atofu-7889",
+    "school": "Faculté de Médecine de Sousse",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme de Docteur en Médecine"
+    ],
+    "programTerms": [
+      "Médecine"
+    ],
+    "title": "Faculté de médecine de Sousse · Guide de thèse, soutenance",
+    "year": "Édition diffusée en 2026",
+    "url": "https://www.medecinesousse.com/useruploads/files/Guide%20th%C3%A8ses%202026%20site.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Contenu du support projeté",
+        "aliases": [],
+        "action": "Appuyez votre exposé sur un support audiovisuel. Présentez vos objectifs, la méthode, les résultats et leur discussion, les conclusions et les perspectives.",
+        "reference": "p. 21, § 5, Déroulement et tableau des phases",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Temps du candidat et débat",
+        "aliases": [],
+        "action": "Prévoyez 20 minutes pour l’exposé du candidat. La grille prévoit un débat de 30 à 60 minutes dans une phase distincte.",
+        "reference": "p. 21, § 5, Déroulement",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          20,
+          20
+        ],
+        "reference": "p. 21, § 5, Déroulement",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "enit-pfe-tunisie-oral-2026",
+    "schoolId": "atofu-7957",
+    "school": "Ecole Nationale d'Ingénieurs de Tunis",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur"
+    ],
+    "programTerms": [],
+    "title": "ENIT · Convention de PFE effectué en Tunisie",
+    "year": "2026–2027, référence ID336 V3",
+    "url": "https://enit.rnu.tn/pdf/Stages/Stages27/Convention-StagePFE_Tunisie_version_26_27_ID336V3.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Préparation avec les deux encadrants",
+        "aliases": [],
+        "action": "Pour un stage relevant de la convention en Tunisie, préparez votre exposé avec les encadrants de l’ENIT et de l’organisme d’accueil. Des représentants de l’organisme participent au jury.",
+        "reference": "Art. 6, p. 2",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fshst-stages-soutenance",
+    "schoolId": "atofu-8065",
+    "school": "Faculté des Sciences Humaines et Sociales de Tunis",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence",
+      "Mastère"
+    ],
+    "programTerms": [
+      "Psychologie",
+      "Psychomotricité",
+      "Sociologie",
+      "Géographie"
+    ],
+    "title": "FSHST Tunis · Guide des stages des étudiants",
+    "year": "Guide diffusé sur le site en 2024",
+    "url": "https://fshst.rnu.tn/wp-content/uploads/2024/03/0_Guide-stage.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Préparation de la soutenance de stage",
+        "aliases": [],
+        "action": "Si votre département organise une soutenance de stage, préparez votre intervention pour le maître de stage et le responsable des stages, qui siègent au jury. Reprenez les étapes de votre suivi pour illustrer votre progression.",
+        "reference": "Chap. 3, p. 10, Rôle du maître de stage et suivi pédagogique",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "issig-gabes-soins-oral",
+    "schoolId": "atofu-7701",
+    "school": "Institut Supérieur des Sciences Infirmières de Gabès",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence"
+    ],
+    "programTerms": [
+      "Sciences Infirmières"
+    ],
+    "title": "ISSI Gabès · Déroulement de la soutenance en sciences infirmières",
+    "year": "PDF diffusé en 2020, session à confirmer",
+    "url": "https://www.issig.tn/uploads/files/giude%20de%20redaction%20pfe%202.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Exposé et discussion",
+        "aliases": [],
+        "action": "La version publiée par l’institut attribue 15 minutes à l’exposé et 15 minutes aux questions. Confirmez avec le département les durées prévues pour votre session.",
+        "reference": "PDF p. 24, Déroulement de la soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Clarté du raisonnement",
+        "aliases": [],
+        "action": "À l’oral, expliquez votre démarche de recherche et préparez les arguments qui étayent votre discussion. La clarté des réponses compte dans l’évaluation.",
+        "reference": "PDF p. 24, Critères majeurs lors de la soutenance",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          15,
+          15
+        ],
+        "reference": "PDF p. 24, édition antérieure, session à confirmer",
+        "level": "required"
+      }
+    }
+  }
+]

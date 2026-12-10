@@ -1063,3 +1063,8 @@
     gap: 4px;
   }
 }
+
+.profile-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:.7rem;margin:1rem 0}
+.profile-coverage>div{display:grid;gap:.25rem;border-left:3px solid #8464d7;background:#f4f1f8;padding:.65rem .9rem;border-radius:0 .6rem .6rem 0}
+.profile-coverage>div:last-child{border-color:#548a78;background:#eff7f4}
+.profile-coverage small{color:#544f5d}

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "issiso-soins-oral",
+    "schoolId": "atofu-7845",
+    "school": "Institut Supérieur des Sciences Infirmières de Sousse",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence"
+    ],
+    "programTerms": [
+      "Sciences Infirmières"
+    ],
+    "title": "ISSI Sousse · Soutenance du PFE en sciences infirmières",
+    "year": "2024, révision 00",
+    "url": "https://sciencesinfirmieres-sousse.tn/storage/app/public/pfe-documents/October2025/Z01iNApWZ8yl83lh474S.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Exposer le travail devant le jury",
+        "aliases": [],
+        "action": "Présentez votre projet de recherche en soins infirmiers devant le jury avec un support de présentation. Le guide cite PowerPoint comme outil habituel.",
+        "reference": "PDF p. 14, § 9 Soutenance",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "slideRules": {
+      "durationMinutes": {
+        "value": [
+          15,
+          20
+        ],
+        "reference": "PDF p. 14, § 9 Soutenance",
+        "level": "required"
+      }
+    }
+  },
+  {
+    "id": "suptech-tunis-genie-info-evaluation-oral",
+    "schoolId": "atofu-8405",
+    "school": "Ecole Supérieure Privée de Technologie et de Management / Tunis (SUPTECH)",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Diplôme National d'Ingénieur"
+    ],
+    "programTerms": [
+      "en Informatique"
+    ],
+    "title": "SUPTECH Tunis · Module de PFE en génie informatique",
+    "year": "édition non datée",
+    "url": "https://suptech.tn/course/stages-projet-de-fin-detudes-pfe/",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Présenter sa contribution au jury",
+        "aliases": [],
+        "action": "Préparez une explication claire de votre contribution personnelle. La grille attribue 5 points à la présentation et prend en compte la qualité de l’exposé et la contribution présentée.",
+        "reference": "Module Stages et PFE, rubrique Appréciation générale du jury",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Montrer le travail réalisé",
+        "aliases": [],
+        "action": "Reliez votre intervention à une démonstration de l’application et aux enseignements tirés du stage. La grille prévoit aussi une appréciation de l’application à partir du rapport, de l’oral et du logiciel.",
+        "reference": "Module Stages et PFE, présentation et grille du jury",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "issikf-licence-infirmiere-etape-jury",
+    "schoolId": "atofu-7909",
+    "school": "Institut Supérieur des Sciences Infirmiéres de Kef",
+    "schoolAliases": [],
+    "degreeTerms": [
+      "Licence"
+    ],
+    "programTerms": [
+      "Sciences Infirmières"
+    ],
+    "title": "ISSI du Kef · Étapes du PFE en sciences infirmières",
+    "year": "édition non datée",
+    "url": "https://issikf.rnu.tn/fr/article/699/projet-de-fin-detudes",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Présenter la recherche devant le jury",
+        "aliases": [],
+        "action": "Préparez votre soutenance devant jury en vous appuyant sur la problématique de santé ou de soins étudiée et sur votre démarche de recherche appliquée.",
+        "reference": "Page Projet de fin d’études, Présentation et Étapes du PFE, étape 07",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  }
+]

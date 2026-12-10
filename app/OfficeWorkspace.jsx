@@ -3,19 +3,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpenCheck,
-  Check,
   ChevronDown,
   Download,
-  ExternalLink,
   Feather,
   FileSearch,
   FileText,
   LoaderCircle,
-  MapPin,
   PanelRightClose,
   Pencil,
   Presentation,
-  RefreshCw,
   ScanLine,
   Upload,
   X,
@@ -28,6 +24,8 @@ import {
   programName,
 } from "../lib/catalog";
 import ReportReview from "./ReportReview";
+import DefenseReview from "./DefenseReview";
+import PersonalGuide from "./PersonalGuide";
 import { readReport } from "../lib/read-report";
 import { SelectSection } from "./AcademicProfile";
 const media = {
@@ -83,7 +81,7 @@ export default function OfficeWorkspace({
     [ready, setReady] = useState(false),
     [dirty, setDirty] = useState(false),
     [savedLocally, setLocal] = useState(!doc.volatile);
-  const [panel, setPanel] = useState(doc.kind === "report"),
+  const [panel, setPanel] = useState(true),
     [profile, setProfile] = useState([doc.section || "", doc.track || ""]),
     [profileEdit, setProfileEdit] = useState(false),
     [report, setReport] = useState(null),
@@ -92,12 +90,12 @@ export default function OfficeWorkspace({
     [error, setError] = useState(""),
     [info, setInfo] = useState(""),
     [selected, select] = useState(""),
-    [answer, setAnswer] = useState(""),
-    [limit, setLimit] = useState(12);
+    [answer, setAnswer] = useState("");
   const [reviewRequest, setReviewRequest] = useState(0),
     [reading, setReading] = useState(false),
     [locateNotice, setLocateNotice] = useState("");
   const readTimer = useRef(null);
+  const [personalTime, setPersonalTime] = useState(null);
   const [fileTitle, setFileTitle] = useState(null);
   const k = doc.kind,
     Icon = k === "report" ? FileText : Presentation;
@@ -206,23 +204,8 @@ export default function OfficeWorkspace({
       update(setBusy, "");
     }
   }
-  async function diagnose() {
-    await run(
-      async () => {
-        const file = await snapshot(),
-          version = rev.current,
-          [section, track] = actual();
-        const result = await post("inspect", { file, kind: k, section, track });
-        update(setReport, { ...result, section, track, version });
-        update(setStale, version !== rev.current);
-        update(select, "");
-        update(setLimit, 12);
-      },
-      english ? "Reviewing document…" : "Analyse du document…",
-    );
-  }
   useEffect(() => {
-    if (k !== "report" || !panel || !ready) return;
+    if (!panel || !ready) return;
     const controller = new AbortController();
     const version = rev.current;
     const [section, track] = validSelection(...profile)
@@ -342,7 +325,7 @@ export default function OfficeWorkspace({
               rev.current++;
               setDirty(true);
               setStale(true);
-              if (k === "report") {
+              {
                 clearTimeout(readTimer.current);
                 readTimer.current = setTimeout(
                   () => setReviewRequest((n) => n + 1),
@@ -408,11 +391,13 @@ export default function OfficeWorkspace({
   }, []);
   function chooseIssue(issue) {
     select(selected === issue.id ? "" : issue.id);
-    setAnswer(issue.suggestion || "");
+    setAnswer(
+      issue.suggestion ??
+        (k === "slides" && issue.input ? issue.original || "" : ""),
+    );
     setInfo("");
     setLocateNotice("");
     if (selected === issue.id) editor.current?.clearLocation?.();
-    else if (k !== "report") editor.current?.focusLocation?.(issue.where);
     else if (
       issue.anchor &&
       !stale &&
@@ -424,13 +409,17 @@ export default function OfficeWorkspace({
     if (stale) return;
     const found = editor.current?.focusLocation?.(where, anchor);
     setLocateNotice(
-      found
+      found && k === "slides"
         ? english
-          ? "Passage highlighted in the document."
-          : "Passage surligné dans le document."
-        : english
-          ? "The exact passage could not be located. Refresh the review."
-          : "L’emplacement exact a changé ou ne peut pas être affiché. Actualisez la relecture.",
+          ? "Slide displayed in PowerPoint."
+          : "Diapositive affichée dans PowerPoint."
+        : found
+          ? english
+            ? "Passage highlighted in the document."
+            : "Passage surligné dans le document."
+          : english
+            ? "The exact passage could not be located. Refresh the review."
+            : "L’emplacement exact a changé ou ne peut pas être affiché. Actualisez la relecture.",
     );
     if (found && window.matchMedia("(max-width: 760px)").matches)
       setPanel(false);
@@ -545,7 +534,6 @@ export default function OfficeWorkspace({
             aria-expanded={panel}
             onClick={() => {
               setPanel(!panel);
-              if (k !== "report" && !panel && !report && !busy) diagnose();
               if (panel) editor.current?.clearLocation?.();
             }}
           >
@@ -636,7 +624,15 @@ export default function OfficeWorkspace({
               <span>
                 <ScanLine />
               </span>
-              <h2>{english ? "PFE review" : "Diagnostic PFE"}</h2>
+              <h2>
+                {k === "slides"
+                  ? english
+                    ? "Defence review"
+                    : "Diagnostic de soutenance"
+                  : english
+                    ? "PFE review"
+                    : "Diagnostic PFE"}
+              </h2>
               <button
                 aria-label={english ? "Close review" : "Fermer le diagnostic"}
                 onClick={() => {
@@ -674,6 +670,18 @@ export default function OfficeWorkspace({
                 change={changeProfile}
               />
             )}
+            {validSelection(...profile) && (
+              <PersonalGuide
+                key={JSON.stringify([profile, k])}
+                profileKey={profile}
+                kind={k}
+                english={english}
+                report={report}
+                locate={locate}
+                disabled={stale || !ready}
+                onTiming={setPersonalTime}
+              />
+            )}
             {k === "report" ? (
               <ReportReview
                 report={report}
@@ -691,127 +699,29 @@ export default function OfficeWorkspace({
                 locateNotice={locateNotice}
               />
             ) : (
-              <>
-                {stale && report && (
-                  <p className="office-advice">
-                    Le document ou le parcours a changé. Actualisez les conseils
-                    avant d’appliquer une correction.
-                  </p>
-                )}
-                <button
-                  className="office-refresh"
-                  onClick={diagnose}
-                  disabled={!!busy || !ready}
-                >
-                  <RefreshCw />
-                  {report
-                    ? english
-                      ? "Refresh review"
-                      : "Actualiser le diagnostic"
-                    : english
-                      ? "Review this document"
-                      : "Analyser ce document"}
-                </button>
-                {report && (
-                  <>
-                    <h3>
-                      {report.issues.length} {english ? "item" : "point"}
-                      {report.issues.length !== 1 ? "s" : ""}{" "}
-                      {english ? "to review" : "à examiner"}
-                    </h3>
-                    {report.issues.slice(0, limit).map((issue) => (
-                      <div
-                        key={issue.id}
-                        className={
-                          "office-issue" +
-                          (selected === issue.id ? " open" : "")
-                        }
-                      >
-                        <button
-                          className="office-issuehead"
-                          onClick={() => chooseIssue(issue)}
-                        >
-                          <small>
-                            <MapPin />
-                            {issue.where}
-                          </small>
-                          <strong>{issue.title}</strong>
-                          <span>{issue.observed}</span>
-                        </button>
-                        {selected === issue.id && (
-                          <div className="office-issuedetail">
-                            <p>{issue.action}</p>
-                            {issue.url ? (
-                              <a
-                                href={issue.url}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                {issue.source} <ExternalLink />
-                              </a>
-                            ) : (
-                              <small>{issue.source}</small>
-                            )}
-                            {issue.fix && (
-                              <>
-                                {issue.input && (
-                                  <label>
-                                    {english
-                                      ? "Text to insert"
-                                      : "Texte à insérer"}
-                                    <textarea
-                                      rows={3}
-                                      value={answer}
-                                      onChange={(e) =>
-                                        setAnswer(e.target.value)
-                                      }
-                                    />
-                                  </label>
-                                )}
-                                <button
-                                  disabled={
-                                    !!busy ||
-                                    stale ||
-                                    (issue.input && !answer.trim())
-                                  }
-                                  onClick={() => correct(issue)}
-                                >
-                                  <Check />
-                                  {english
-                                    ? "Apply · 1 credit"
-                                    : "Appliquer · 1 crédit"}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    {report.issues.length > limit && (
-                      <button
-                        className="office-refresh"
-                        onClick={() => setLimit(limit + 15)}
-                      >
-                        {english ? "Show more" : "Afficher la suite"}
-                      </button>
-                    )}
-                    <button
-                      className="office-fullreport"
-                      disabled={!!busy}
-                      onClick={() =>
-                        run(async () => {
-                          const file = await snapshot();
-                          await detail(file, k, ...actual());
-                        }, "Ouverture du diagnostic…")
-                      }
-                    >
-                      {english
-                        ? "Open full review"
-                        : "Consulter le diagnostic détaillé"}
-                    </button>
-                  </>
-                )}
-              </>
+              <DefenseReview
+                personalTime={validSelection(...profile) ? personalTime : null}
+                report={report}
+                english={english}
+                docId={doc.id}
+                selected={selected}
+                onSelect={chooseIssue}
+                onLocate={locate}
+                onCorrect={correct}
+                answer={answer}
+                setAnswer={setAnswer}
+                busy={busy || reading}
+                stale={stale}
+                ready={ready}
+                onRefresh={() => setReviewRequest((n) => n + 1)}
+                locateNotice={locateNotice}
+                onDetail={() =>
+                  run(
+                    async () => detail(await snapshot(), k, ...actual()),
+                    english ? "Opening review…" : "Ouverture du diagnostic…",
+                  )
+                }
+              />
             )}
             <div className="office-text-tools">
               {[

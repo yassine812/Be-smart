@@ -16,17 +16,12 @@ import {
   attachUpload,
   requestOrigin,
 } from "#be-smart-platform";
-import {
-  validSelection,
-  profileFor,
-  defaultBrief,
-} from "../../../../lib/catalog.js";
+import { validSelection, defaultBrief } from "../../../../lib/catalog.js";
 import { openOffice, writeOffice } from "../../../../lib/office.js";
 import {
   inspect,
   inspectDocument,
   applyWord,
-  replaceableShape,
 } from "../../../../lib/inspect.js";
 import { applySlide } from "../../../../lib/patch-slides.js";
 import {
@@ -388,7 +383,7 @@ export async function POST(req, ctx) {
         throw failure("Ajoutez le texte à insérer.");
       if (kind === "report")
         applyWord(o, selected.id, answer, section, track, converted);
-      else applySlide(o, selected.id, answer, selected.title);
+      else applySlide(o, selected.id, answer, selected.title, selected);
       bytes = writeOffice(o);
       if (kind === "slides" && selected.id.startsWith("dense-")) {
         const updated = openOffice(bytes, "slides");

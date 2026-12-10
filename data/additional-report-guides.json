@@ -1,0 +1,714 @@
+[
+  {
+    "id": "isima-licences-grille-rapport",
+    "schoolId": "atofu-8081",
+    "school": "Institut Supérieur d'Informatique de Mahdia",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "ISI Mahdia · Grille d’évaluation des classes terminales",
+    "year": "2026 · publication",
+    "url": "https://isima.rnu.tn/fr/formation/stages/procedure-de-stage-pfe-obligatoire/criteres-d-evaluation-pour-les-classes-terminale",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Justification de la démarche",
+        "aliases": [],
+        "action": "Expliquez le choix de la méthode et montrez comment vous l’avez appliquée au projet. La grille du jury évalue la maîtrise de cette démarche.",
+        "reference": "Grille de la direction, critère 2",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Contribution technique et aboutissement",
+        "aliases": [],
+        "action": "Situez la nouveauté de votre solution et indiquez ce que vous avez effectivement réalisé. Identifiez un élément observable qui illustre la maîtrise technique du projet.",
+        "reference": "Grille de la direction, critères 3 et 4",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isima-rapport-similitudes",
+    "schoolId": "atofu-8081",
+    "school": "Institut Supérieur d'Informatique de Mahdia",
+    "degreeTerms": [
+      "Licence",
+      "Mastère professionnel"
+    ],
+    "title": "ISI Mahdia · Procédure de contrôle des similitudes",
+    "year": "Version 01 · document non daté",
+    "url": "https://isima.rnu.tn/userfiles/files/webmaster/lutte%20contre%20le%20plagiat.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Pièce de contrôle des similitudes",
+        "aliases": [],
+        "action": "Joignez le rapport favorable édité sur Turnitin pour le dépôt. La procédure fixe un maximum de 18 % et la décision relève de l’établissement.",
+        "reference": "ID.068, p. 1, points 4 à 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isima-master-couverture",
+    "schoolId": "atofu-8081",
+    "school": "Institut Supérieur d'Informatique de Mahdia",
+    "degreeTerms": [
+      "Mastère professionnel"
+    ],
+    "title": "ISI Mahdia · Modèle de couverture du mémoire en anglais",
+    "year": "2025 · publication du modèle",
+    "url": "https://isima.rnu.tn/fr/article/1012/session-de-soutenances-mastere-calendrier-et-depot-de-rapports",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Page de garde du mémoire en anglais",
+        "aliases": [],
+        "action": "Pour une couverture en anglais, reprenez les champs du modèle de l’institut : intitulé du diplôme, organisme d’accueil, auteur, sujet, année, date de soutenance et composition du jury avec les deux encadrants.",
+        "reference": "Lien « Page de garde en anglais », p. 1",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ensit-tunis-ingenieur-similitudes",
+    "schoolId": "atofu-8013",
+    "school": "Ecole Nationale Supérieure d'Ingénieurs de Tunis",
+    "degreeTerms": [
+      "Diplôme national d’ingénieur"
+    ],
+    "title": "ENSIT · Procédure de dépôt du rapport ingénieur",
+    "year": "2023 · procédure du 12 juin",
+    "url": "https://www.ensit.tn/wp-content/uploads/2024/04/Proc%C3%A9dure-de-lutte-contre-le-plagiat_ENSIT.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Pièce Turnitin du PFE ingénieur",
+        "aliases": [],
+        "action": "Joignez au dossier le rapport favorable de Turnitin prévu par l’ENSIT. Le seuil maximal indiqué pour le PFE ingénieur est de 20 %.",
+        "reference": "PAC-PQ-02-00, p. 1, points 4 à 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ensit-tunis-master-similitudes",
+    "schoolId": "atofu-8013",
+    "school": "Ecole Nationale Supérieure d'Ingénieurs de Tunis",
+    "degreeTerms": [
+      "Mastère professionnel",
+      "Mastère de recherche",
+      "Doctorat"
+    ],
+    "title": "ENSIT · Procédure de dépôt du mastère et de la thèse",
+    "year": "2023 · procédure du 12 juin",
+    "url": "https://www.ensit.tn/wp-content/uploads/2024/04/Proc%C3%A9dure-de-lutte-contre-le-plagiat_ENSIT.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Pièce Turnitin du mastère ou de la thèse",
+        "aliases": [],
+        "action": "Vérifiez la présence du rapport favorable de Turnitin avant dépôt. L’ENSIT indique un seuil maximal de 15 % pour ces diplômes.",
+        "reference": "PAC-PQ-02-00, p. 1, points 4 à 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "polytech-monastir-stage-ingenieur",
+    "schoolId": "atofu-8473",
+    "school": "Ecole Supérieure Polytechnique Privée de Monastir (Polytech Monastir)",
+    "degreeTerms": [
+      "Diplôme national d’ingénieur"
+    ],
+    "title": "Polytech Monastir · Stage et PFE du cycle ingénieur",
+    "year": "Page institutionnelle non datée",
+    "url": "https://polytechmonastir.tn/fr/les-etudes/stages-et-projets",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Couverture du PFE ingénieur",
+        "aliases": [],
+        "action": "Utilisez le modèle de couverture publié dans la rubrique « Page de garde pour stage PFE ».",
+        "reference": "Rubrique « Stages et Projets », modèles de page de garde",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Mission d’ingénierie accomplie",
+        "aliases": [],
+        "action": "Décrivez avec précision la mission menée, le cahier des charges qui la guidait et les difficultés rencontrées. Présentez une synthèse des réalisations et des choix de gestion du projet.",
+        "reference": "Rubrique « Projet Fin d’Études PFE »",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetsl-remise-rapport",
+    "schoolId": "atofu-8245",
+    "school": "Institut Supérieur des Etudes Technologiques de Siliana",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "ISET Siliana · Remise du rapport de PFE",
+    "year": "2025 · mise à jour du 7 mars",
+    "url": "https://isetsl.rnu.tn/fr/article/656/stages",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Guide du département",
+        "aliases": [],
+        "action": "Demandez la version du guide de rédaction applicable à votre département et vérifiez votre plan avec votre encadrant.",
+        "reference": "Étape 4, pendant le stage",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Signature du rapport de PFE",
+        "aliases": [],
+        "action": "Avant la remise, vérifiez la signature de l’encadrant universitaire sur les trois copies demandées du rapport. Confirmez le support numérique auprès de l’unité des stages pour votre session.",
+        "reference": "Étape 6, remise du dossier",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetso-verification-depot",
+    "schoolId": "atofu-8249",
+    "school": "Institut Supérieur des Etudes Technologiques de Sousse",
+    "degreeTerms": [
+      "Licence",
+      "Mastère professionnel"
+    ],
+    "title": "ISET Sousse · Contrôle des rapports de PFE",
+    "year": "2025 · mise à jour du 28 août",
+    "url": "https://isetso.rnu.tn/fr/article/712/lutte-contre-le-plagiat",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Contrôle institutionnel des similitudes",
+        "aliases": [],
+        "action": "Vérifiez vos citations et vos sources avant le contrôle systématique des PFE par l’institut. Confirmez le seuil applicable à votre session auprès du département.",
+        "reference": "Rubrique « Lutte contre le plagiat »",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "issikef-soins-rapport",
+    "schoolId": "atofu-7909",
+    "school": "Institut Supérieur des Sciences Infirmiéres de Kef",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "ISSI du Kef · Démarche de recherche du PFE infirmier",
+    "year": "2026 · mise à jour du 23 juillet",
+    "url": "https://issikf.rnu.tn/fr/article/699/projet-de-fin-detudes",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Question de soins et littérature",
+        "aliases": [],
+        "action": "Faites apparaître la question de santé ou de soins validée avec l’encadrant. Expliquez comment la revue de littérature situe cette question dans son cadre théorique.",
+        "reference": "Présentation et étapes 1–2",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Méthode et données du PFE",
+        "aliases": [],
+        "action": "Explicitez la démarche de recherche et rendez compte de la collecte et de l’analyse des données en lien avec la question posée.",
+        "reference": "Étapes 3–5",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "programTerms": [
+      "Sciences infirmières"
+    ]
+  },
+  {
+    "id": "umm-licences-paramedicales-rapport",
+    "schoolId": "atofu-8585",
+    "school": "Institut Supérieur Privé des Sciences Paramédicales \"Mahmoud Materi\"",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "Université Mahmoud El Materi · PFE des licences paramédicales",
+    "year": "Page institutionnelle non datée",
+    "url": "https://www.umm-tunisie.com/scolarite/pfe/",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Question de recherche paramédicale",
+        "aliases": [],
+        "action": "Présentez une question en lien avec la filière et montrez comment la réflexion et l’analyse permettent de la traiter.",
+        "reference": "Rubrique de présentation du projet ou mémoire",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Validation avant impression",
+        "aliases": [],
+        "action": "Soumettez la copie achevée à votre encadrant et obtenez son autorisation d’impression avant de préparer les exemplaires du dépôt.",
+        "reference": "Étapes du PFE, copie zéro et autorisation d’impression",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ihec-sfax-master-session-decembre-2026",
+    "schoolId": "atofu-7829",
+    "school": "Institut des Hautes Etudes Commerciales de Sfax",
+    "degreeTerms": [
+      "Mastère de recherche"
+    ],
+    "title": "IHEC Sfax · Dépôt des mémoires de recherche, session de décembre",
+    "year": "2026 · avis du 3 décembre",
+    "url": "https://ihecsf.rnu.tn/fr/article/1190/avis-de-depot-des-memoires-m2-masteres-de-recherche",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Dépôt du mémoire de recherche · session décembre 2026",
+        "aliases": [],
+        "action": "Pour cette session uniquement, l’avis du 3 décembre prévoit six exemplaires, une copie électronique sur clé USB identifiée au nom de l’étudiant et une autorisation de dépôt signée. Confirmez la procédure si vous déposez à une autre session.",
+        "reference": "Avis PED-FR-17-00, p. 1",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "programTerms": [
+      "Finance",
+      "Management des Organisations et Stratégies",
+      "Management des Organisations et Stratégie",
+      "Marketing"
+    ]
+  },
+  {
+    "id": "ihet-stage-rapport",
+    "schoolId": "atofu-8529",
+    "school": "Institut Privé des Hautes Etudes de Tunis (IHET)",
+    "degreeTerms": [
+      "Licence",
+      "Mastère professionnel"
+    ],
+    "title": "IHE Tunis · Guide de la qualité des stages obligatoires",
+    "year": "Guide publié en ligne en 2024 · texte de 2018",
+    "url": "https://www.ihet.ens.tn/wp-content/uploads/2024/09/guide-stage.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Validation du mémoire en entreprise",
+        "aliases": [],
+        "action": "Si votre mémoire rend compte d’un stage obligatoire, transmettez-le à la structure d’accueil et faites-le valider par votre encadrant professionnel.",
+        "reference": "Guide, p. 5, fin du stage",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fmso-these-medecine",
+    "schoolId": "atofu-7889",
+    "school": "Faculté de Médecine de Sousse",
+    "degreeTerms": [
+      "Diplôme de Docteur en Médecine"
+    ],
+    "title": "Faculté de médecine de Sousse · Préparation de la thèse de médecine",
+    "year": "2026",
+    "url": "https://www.medecinesousse.com/useruploads/files/Guide%20th%C3%A8ses%202026%20site.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Page de garde de la thèse",
+        "aliases": [],
+        "action": "Utilisez le formulaire 5 de la faculté pour la page de garde. Contrôlez les pages liminaires et la version du serment d’Hippocrate indiquées par le comité.",
+        "reference": "§ E.I.4, PDF p. 27",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Table des matières",
+        "aliases": [
+          "Sommaire"
+        ],
+        "action": "Générez la table des matières avec les renvois des chapitres et vérifiez qu’elle tient sur deux pages au maximum.",
+        "reference": "§ E.I.4, PDF p. 27",
+        "level": "required",
+        "type": "heading",
+        "position": "front",
+        "key": "toc"
+      },
+      {
+        "title": "Liste des abréviations",
+        "aliases": [
+          "Abréviations",
+          "Abbreviations"
+        ],
+        "action": "Après le sommaire, classez les abréviations utilisées par ordre alphabétique et développez les sigles.",
+        "reference": "§ E.I.4, PDF p. 27–28",
+        "level": "required",
+        "type": "heading",
+        "position": "front"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction générale"
+        ],
+        "action": "Présentez la question à laquelle répond votre étude.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Matériel et méthodes",
+        "aliases": [
+          "Matériels et méthodes",
+          "Méthodes",
+          "Methods",
+          "Materials and methods",
+          "Patients et méthodes"
+        ],
+        "action": "Expliquez comment l’étude a été conduite.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Résultats",
+        "aliases": [
+          "Results"
+        ],
+        "action": "Présentez les observations obtenues par la méthode annoncée.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Discussion",
+        "aliases": [
+          "Discussion et recommandations",
+          "Discussion and recommendations"
+        ],
+        "action": "Interprétez les résultats et indiquez les recommandations qui en découlent.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Conclusion",
+        "aliases": [
+          "Conclusion générale",
+          "Conclusions"
+        ],
+        "action": "Reliez la réponse obtenue à la question posée.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Références",
+          "Références bibliographiques",
+          "References"
+        ],
+        "action": "Utilisez la convention Vancouver pour la bibliographie.",
+        "reference": "§ E.II, PDF p. 28",
+        "level": "required",
+        "type": "heading",
+        "position": "end"
+      }
+    ],
+    "format": {
+      "fonts": [
+        "Times New Roman",
+        "Arial",
+        "Calibri"
+      ],
+      "fontSize": 12,
+      "lineSpacing": 1.5,
+      "margins": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "pages": "26 (PDF)"
+    },
+    "chapterRules": {
+      "tocAutomatic": {
+        "value": true,
+        "level": "required",
+        "reference": "§ E.I.4, PDF p. 27"
+      },
+      "sectionOrder": {
+        "value": true,
+        "level": "required",
+        "reference": "§ E.I.4 et E.II, PDF p. 26–28"
+      }
+    }
+  },
+  {
+    "id": "ipsi-communication-rapport-2026",
+    "schoolId": "atofu-7521",
+    "school": "Institut de Presse et des Sciences de l'Information",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "IPSI · Rapport de stage professionnel en communication",
+    "year": "2025–2026",
+    "url": "https://ipsi.rnu.tn/userfiles/files/guide%20lic%20com%20Avril%202026%20%281%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Identification du stage de communication",
+        "aliases": [],
+        "action": "Sur la couverture, vérifiez le titre du projet, la période de stage, la structure d’accueil, l’identité de l’étudiant et des deux encadrants, la session et l’année universitaire.",
+        "reference": "§ II.1, PDF p. 9",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Table des matières",
+        "aliases": [
+          "Sommaire",
+          "التخطيط",
+          "الفهرس",
+          "فهرس المحتويات"
+        ],
+        "action": "Vérifiez la concordance de chaque titre et sous-titre avec sa page et avec la progression réelle du rapport.",
+        "reference": "§ II.1, PDF p. 10",
+        "level": "required",
+        "type": "heading",
+        "position": "front",
+        "key": "toc"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction générale",
+          "مقدمة",
+          "المقدمة",
+          "مقدمة تقرير التدريب المهني"
+        ],
+        "action": "Présentez le cadre et les objectifs de la période de formation pratique.",
+        "reference": "§ II.3.1, PDF p. 14",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Du terrain au produit de communication",
+        "aliases": [],
+        "action": "Présentez la structure d’accueil, puis analysez votre travail et le passage de l’idée à la réalisation concrète. Terminez par un bilan critique des acquis professionnels.",
+        "reference": "§ II.3.2 à II.3.5, PDF p. 15–22",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Conclusion",
+        "aliases": [
+          "Conclusion générale",
+          "خاتمة",
+          "الخاتمة",
+          "خاتمة تقرير التدريب المهني"
+        ],
+        "action": "Reprenez les apports de votre expérience et ouvrez sur la suite de votre parcours en communication.",
+        "reference": "§ II.3.6, PDF p. 22",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Typographie selon la langue",
+        "aliases": [],
+        "action": "Le corps du texte est en 14 pt pour l’arabe et en 12 pt pour le français ou l’anglais. Vérifiez les tailles spécifiques aux titres et aux notes dans le tableau du département.",
+        "reference": "§ II.2, PDF p. 12",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "lineSpacing": 1.5,
+      "margins": {},
+      "pages": "12 (PDF)"
+    },
+    "programTerms": [
+      "Communication"
+    ]
+  },
+  {
+    "id": "ipsi-journalisme-rapport-2026",
+    "schoolId": "atofu-7521",
+    "school": "Institut de Presse et des Sciences de l'Information",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "IPSI · Rapport de terrain en journalisme",
+    "year": "2025–2026",
+    "url": "https://ipsi.rnu.tn/fr/article/721/guide-de-letudiant-pour-la-formation-pratique-a-lintention-des-etudiants-de-troisieme-annee-en-licence-national-de-journalisme",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Numérotation du rapport de terrain",
+        "aliases": [],
+        "action": "Commencez la pagination principale à la première page de l’introduction. Le guide privilégie la présence des contenus attendus et laisse la longueur libre.",
+        "reference": "Guide départemental, PDF p. 17",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction générale",
+          "مقدمة",
+          "المقدمة"
+        ],
+        "action": "Introduisez le sujet du stage et le terrain retenu.",
+        "reference": "Guide départemental, PDF p. 18–20",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Travail en rédaction et sur le terrain",
+        "aliases": [],
+        "action": "Distinguez les tâches en rédaction des activités sur le terrain. Pour chaque exemple utile, faites un renvoi à la production que vous avez jointe en annexe.",
+        "reference": "Guide départemental, PDF p. 20",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Projet journalistique et résultats",
+        "aliases": [],
+        "action": "Justifiez l’angle retenu, décrivez les étapes de production et les outils, puis comparez le résultat aux objectifs de départ.",
+        "reference": "Guide départemental, PDF p. 21",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Conclusion",
+        "aliases": [
+          "Conclusion générale",
+          "خاتمة",
+          "الخاتمة"
+        ],
+        "action": "Faites le bilan de votre expérience et envisagez une suite pour le projet.",
+        "reference": "Guide départemental, PDF p. 22",
+        "level": "required",
+        "type": "heading",
+        "position": "body"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Références",
+          "المراجع",
+          "الببليوغرافيا",
+          "قائمة المراجع",
+          "Bibliographie et sources"
+        ],
+        "action": "Incluez les références utilisées dans le corps du rapport et classez-les par type de source.",
+        "reference": "Guide départemental, PDF p. 22",
+        "level": "required",
+        "type": "heading",
+        "position": "end"
+      },
+      {
+        "title": "Annexes",
+        "aliases": [
+          "المالحق",
+          "الملاحق",
+          "Annexes du rapport"
+        ],
+        "action": "Numérotez et titrez les pièces et renvoyez-y depuis le texte. Ouvrez cette partie par une liste des annexes.",
+        "reference": "Guide départemental, PDF p. 23",
+        "level": "required",
+        "type": "heading",
+        "position": "end"
+      }
+    ],
+    "format": {
+      "lineSpacing": 1.5,
+      "margins": {},
+      "pages": "17 (PDF)"
+    },
+    "programTerms": [
+      "Journalisme"
+    ]
+  },
+  {
+    "id": "supcom-telecom-performances",
+    "schoolId": "atofu-7589",
+    "school": "Ecole Supérieure des Communications de Tunis",
+    "degreeTerms": [
+      "Diplôme national d’ingénieur"
+    ],
+    "title": "SUP’COM · Charte du PFE en télécommunications",
+    "year": "2025 · diffusion",
+    "url": "https://www.supcom.tn/storage/app/public/documents/June2025/J2WpbDFQtqfLDFqqsB9W.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Composante technique du projet",
+        "aliases": [],
+        "action": "Identifiez la contribution centrale en télécommunications, les choix de conception ou de dimensionnement et la façon dont la solution a été mise en œuvre et évaluée.",
+        "reference": "Charte du PFE, p. 1, partie 1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Livrables et critères de validation",
+        "aliases": [],
+        "action": "Relisez les livrables et les points d’évaluation prévus par la convention, puis vérifiez que le rapport permet de retrouver ce qui a été réalisé.",
+        "reference": "Charte du PFE, p. 1, partie 2",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "programTerms": [
+      "Télécommunications"
+    ]
+  },
+  {
+    "id": "supcom-rapport-similitudes",
+    "schoolId": "atofu-7589",
+    "school": "Ecole Supérieure des Communications de Tunis",
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Mastère professionnel",
+      "Doctorat"
+    ],
+    "title": "SUP’COM · Procédure du rapport de similitudes",
+    "year": "Version 01 · document non daté",
+    "url": "https://www.supcom.tn/storage/app/public/pages/D%C3%A9marche%20qualit%C3%A9/proc%C3%A9dure%20de%20lutte%20contre%20le%20plagiat.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Contrôle officiel avant dépôt",
+        "aliases": [],
+        "action": "Joignez le rapport favorable issu du contrôle prévu par SUP’COM. Le document indique un maximum de 10 % et cite Compilatio et Turnitin.",
+        "reference": "ID.103, p. 1, points 4 à 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  }
+]

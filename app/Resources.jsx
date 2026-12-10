@@ -1,10 +1,12 @@
 "use client";
 import { interfaceText } from "../lib/interface-copy";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, ExternalLink, GraduationCap, Search } from "lucide-react";
 import {
   schools,
   programCount,
+  coverageCounts,
+  coverageNotices,
   directory,
   sources,
   matchingGuides,
@@ -66,6 +68,8 @@ export default function Resources({
   const [mode, M] = useState("profil"),
     [q, Q] = useState(""),
     [k, K] = useState("all");
+  const counts = useMemo(coverageCounts, []);
+  const notices = coverageNotices(section, track);
   const local = [
     ...matchingGuides(section, track, "report"),
     ...matchingGuides(section, track, "slides"),
@@ -77,9 +81,9 @@ export default function Resources({
         [
           g.title,
           g.school,
-          ...g.schoolAliases,
-          ...g.programTerms,
-          ...g.degreeTerms,
+          ...(g.schoolAliases || []),
+          ...(g.programTerms || []),
+          ...(g.degreeTerms || []),
         ].join(" "),
       ).includes(canonical(q)),
   );
@@ -179,21 +183,70 @@ export default function Resources({
             </select>
           </label>
         )}
-        {(mode === "all" || validSelection(section, track)) &&
-          !matches.length && (
-            <p className="notice">
-              {mode === "profil"
-                ? profileFor(section, track, k === "all" ? "report" : k)
-                    .workshop
-                  ? t(
-                      "Aucun guide public pour cette sélection. Le diagnostic utilise les repères de rédaction de l’atelier pour ce parcours.",
-                    )
-                  : t(
-                      "Aucun guide public vérifié pour cette sélection. Le diagnostic utilisera les conseils généraux de l’atelier.",
-                    )
-                : t("Aucun guide dans cette sélection.")}
+        {mode === "all" && (
+          <p className="scope">
+            {english
+              ? `Institutional guidance was searched for by name: ${counts.searched} institutions for reports and ${counts.searchedDefenses} for defences. Verified instructions currently cover ${counts.report} institutions for reports and ${counts.slides} for defences, for the programmes indicated.`
+              : `La recherche a porté sur ${counts.searched} établissements pour le rapport et ${counts.searchedDefenses} pour la soutenance. Des consignes vérifiées sont intégrées pour ${counts.report} établissements côté rapport et ${counts.slides} côté soutenance, pour les parcours indiqués.`}
+          </p>
+        )}
+        {mode === "profil" && validSelection(section, track) && (
+          <div className="profile-coverage">
+            {["report", "slides"]
+              .filter((type) => k === "all" || k === type)
+              .map((type) => {
+                const profile = profileFor(section, track, type);
+                const count = profile.guides.length;
+                return (
+                  <div key={type}>
+                    <strong>
+                      {type === "report"
+                        ? english
+                          ? "Written report"
+                          : "Rapport écrit"
+                        : english
+                          ? "Oral defence"
+                          : "Soutenance orale"}
+                    </strong>
+                    <small>
+                      {count
+                        ? english
+                          ? count +
+                            " institutional source" +
+                            (count > 1 ? "s" : "")
+                          : count +
+                            " source" +
+                            (count > 1 ? "s" : "") +
+                            " institutionnelle" +
+                            (count > 1 ? "s" : "")
+                        : profile.workshop
+                          ? english
+                            ? "Departmental guidelines integrated"
+                            : "Consignes du département intégrées"
+                          : english
+                            ? "General guidance · no verified guide for this programme"
+                            : "Conseils généraux · guide du parcours à confirmer"}
+                    </small>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+        {mode === "all" && !matches.length && (
+          <p className="notice">{t("Aucun guide dans cette sélection.")}</p>
+        )}
+        {mode === "profil" &&
+          k !== "slides" &&
+          notices.map((n) => (
+            <p className="scope" key={n.url}>
+              {english
+                ? "A department guide has been announced. The public notice does not give the detailed instructions."
+                : n.detail}{" "}
+              <a href={n.url} target="_blank" rel="noreferrer">
+                {english ? "Department notice" : "Annonce du département"}
+              </a>
             </p>
-          )}
+          ))}
         {matches.map((g) => (
           <GuideCard uiLanguage={uiLanguage} key={g.id} g={g} />
         ))}
