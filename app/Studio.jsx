@@ -30,6 +30,7 @@ import ChapterReview from "./ChapterReview";
 import DraftEditor from "./DraftEditor";
 import { SelectSection } from "./AcademicProfile";
 import { post, suggestWording, localCompletion } from "../lib/client";
+import { prepareWording } from "../lib/languages";
 import { verifyNumbers } from "../lib/translate";
 import {
   validSelection,
@@ -650,7 +651,10 @@ function Conversation({
             english
               ? "Revise the proposal in academic English using the student’s clarification. Keep all other facts and return only the revised text."
               : "Révise la proposition en français selon la précision de l’étudiant. Conserve tous les faits encore valides. Réponds uniquement avec le nouveau texte.",
-            JSON.stringify({ proposition: prior, precision: notes }),
+            JSON.stringify({
+              proposition: prior,
+              precision: prepareWording(notes, language),
+            }),
             B,
             controller.signal,
           );
@@ -922,6 +926,27 @@ function Conversation({
                       </small>
                     )}
                     <p dir="auto">{t.text}</p>
+                    {t.role === "voice" &&
+                      t.operation === "replace" &&
+                      i === messages.length - 2 &&
+                      messages[i + 1]?.role === "assistant" && (
+                        <button
+                          className="textbtn"
+                          type="button"
+                          disabled={locked || voiceActive}
+                          onClick={() => {
+                            T(t.text);
+                            Dictated(t.raw || t.text);
+                            Mode("replace");
+                            document.getElementById("chat-input")?.focus();
+                          }}
+                        >
+                          <PenLine />
+                          {english
+                            ? "Edit transcript"
+                            : "Corriger ma transcription"}
+                        </button>
+                      )}
                   </div>
                 ))}
               </div>

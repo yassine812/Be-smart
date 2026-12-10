@@ -1,4 +1,5 @@
 import {
+  prepareWording,
   transcriptionPrompt,
   rewriteInstruction,
 } from "../../../../lib/languages.js";
@@ -343,6 +344,7 @@ export async function POST(req, ctx) {
         const notes = String(f.get("notes") || "").slice(0, 9500),
           previous = String(f.get("previous") || "").slice(0, 14000);
         if (!notes.trim()) throw failure("Ajoutez votre explication.");
+        const prepared = prepareWording(notes, f.get("language"));
         endpoint = "chat/completions";
         headers["Content-Type"] = "application/json";
         body = JSON.stringify({
@@ -357,8 +359,8 @@ export async function POST(req, ctx) {
               role: "user",
               content: previous
                 ? "Révise la proposition à partir de la précision. Conserve les autres faits. Données du projet\n" +
-                  JSON.stringify({ proposition: previous, precision: notes })
-                : notes,
+                  JSON.stringify({ proposition: previous, precision: prepared })
+                : prepared,
             },
           ],
         });
