@@ -422,7 +422,7 @@ export async function POST(req, ctx) {
           (kind === "report"
             ? "wordprocessingml.document"
             : "presentationml.presentation"),
-        "Content-Disposition": 'attachment; filename="marsa-pfe.' + ext + '"',
+        "Content-Disposition": 'attachment; filename="be-smart-pfe.' + ext + '"',
         "Cache-Control": "private, no-store",
       },
     });

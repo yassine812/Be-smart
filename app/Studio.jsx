@@ -84,7 +84,7 @@ function Avatar({ phase, busy }) {
           src="/coach-avatar.webp"
           width="132"
           height="132"
-          alt="Marsa, votre interlocutrice, porte un casque audio"
+          alt="Avatar du studio Be Smart portant un casque audio"
         />
       </div>
       <div>
@@ -92,7 +92,7 @@ function Avatar({ phase, busy }) {
           <i />
           {label}
         </span>
-        <h2>En conversation avec Marsa</h2>
+        <h2>En conversation avec Be Smart</h2>
         <p>
           Racontez votre PFE en derja ou en français. Vous gardez le dernier mot
           sur chaque formulation.
@@ -432,7 +432,7 @@ function Conversation({
                         {
                           voice: "Votre transcription",
                           user: "Votre message",
-                          assistant: "Reformulation de Marsa",
+                          assistant: "Reformulation de Be Smart",
                           approval: "Version approuvée",
                           manual: "Votre formulation",
                         }[t.role]
@@ -525,7 +525,7 @@ function Conversation({
                   readOnly={locked || voiceActive}
                   placeholder={
                     c.proposal
-                      ? "Dites à Marsa ce que vous souhaitez changer…"
+                      ? "Dites à Be Smart ce que vous souhaitez changer…"
                       : "Écrivez ici ou utilisez le micro…"
                   }
                   onChange={(e) => T(e.target.value)}
@@ -573,7 +573,7 @@ function Conversation({
                     disabled={locked || voiceActive || !text.trim()}
                   >
                     <Send />
-                    Envoyer à Marsa
+                    Envoyer à Be Smart
                   </button>
                   {!!err && text.trim() && !locked && (
                     <button type="button" className="textbtn" onClick={manual}>
@@ -760,7 +760,7 @@ function Conversation({
                   <b>
                     {interview.find(([id]) => id === t.field)?.[1]} ·{" "}
                     {t.role === "assistant"
-                      ? "Marsa"
+                      ? "Be Smart"
                       : t.role === "approval"
                         ? "Approbation"
                         : "Vous"}

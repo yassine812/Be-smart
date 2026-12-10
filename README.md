@@ -1,4 +1,4 @@
-# Marsa · Atelier PFE
+# Be Smart · Atelier PFE
 
 Application francophone pour les étudiants des établissements tunisiens. Elle analyse un rapport Word, une présentation PowerPoint ou le texte d’un PDF. Une correction Word ou PowerPoint modifie une copie du fichier importé. Pour un PDF, l’export reconstruit un document Office à partir du texte extrait. Les PDF scannés nécessitent une reconnaissance de texte préalable.
 

@@ -901,7 +901,7 @@ function Humanizer({
                   onClick={() =>
                     download(
                       new Blob([out], { type: "text/plain;charset=utf-8" }),
-                      "marsa-passage.txt",
+                      "be-smart-passage.txt",
                     )
                   }
                 >

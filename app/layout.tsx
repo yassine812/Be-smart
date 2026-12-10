@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./landing.css";
 export const metadata: Metadata = {
-  title: "Marsa · Atelier PFE",
+  title: "Be Smart · L’atelier PFE tunisien",
   description:
     "Relisez votre rapport ou présentation et préparez votre projet de fin d’études avec les consignes disponibles pour votre formation.",
   icons: { icon: "/favicon.svg" },

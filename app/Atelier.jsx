@@ -56,8 +56,9 @@ import Studio, { KindTabs } from "./Studio";
 import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
 import Integrity from "./Integrity";
+import Landing, { Brand } from "./Landing";
 const nav = [
-  ["home", "Mon atelier", LayoutDashboard],
+  ["atelier", "Mon atelier", LayoutDashboard],
   ["documents", "Mes documents", FolderOpen],
   ["studio", "Studio de rédaction", NotebookPen],
   ["guides", "Formations et guides", LibraryBig],
@@ -81,18 +82,6 @@ function Wave() {
         <i key={i} style={{ height: n + "px" }} />
       ))}
     </div>
-  );
-}
-function Brand() {
-  return (
-    <span className="brand">
-      <span className="brandmark">
-        <i />
-        <i />
-        <i />
-      </span>
-      Marsa<span className="brand-period">.</span>
-    </span>
   );
 }
 function Hero() {
@@ -188,10 +177,17 @@ export default function Atelier() {
   }, [owner]);
   useEffect(() => {
     const read = () => {
-      const v = location.hash.slice(1);
+      const hash = location.hash.slice(1);
+      const format = /^atelier\/(report|slides)$/.exec(hash)?.[1];
+      const v = format ? "atelier" : hash;
+      if (format) {
+        K(format);
+        F(null);
+      }
       if (
         [
           "home",
+          "atelier",
           "documents",
           "studio",
           "guides",
@@ -476,9 +472,28 @@ export default function Atelier() {
     </p>
   ) : null;
   const logged = account?.signed;
+  if (view === "home") {
+    return (
+      <Landing
+        schools={schools.length}
+        programs={programCount}
+        enter={(page, format) => {
+          if (format) chooseKind(format);
+          go(page);
+        }}
+      />
+    );
+  }
   return (
     <div className="shell">
-      <a href="#main" className="skip">
+      <a
+        href="#main"
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
         Aller au contenu
       </a>
       {mobile && (
@@ -492,7 +507,7 @@ export default function Atelier() {
         <button
           className="brandbtn"
           onClick={() => go("home")}
-          aria-label="Marsa, accueil"
+          aria-label="Be Smart, accueil"
         >
           <Brand />
         </button>
@@ -503,7 +518,7 @@ export default function Atelier() {
               key={v}
               className={
                 view === v ||
-                (view === "results" && v === "home") ||
+                (view === "results" && v === "atelier") ||
                 (view === "humanizer" && v === "plagiat")
                   ? "active"
                   : ""
@@ -572,8 +587,8 @@ export default function Atelier() {
               : "3 essais par format"}
           </button>
         </header>
-        <main id="main">
-          {view === "home" && (
+        <main id="main" tabIndex={-1}>
+          {view === "atelier" && (
             <>
               <Hero />
               <div className="workgrid">
@@ -767,7 +782,7 @@ export default function Atelier() {
                     {programName(result.s, result.t)}
                   </p>
                 </div>
-                <button className="outline" onClick={() => go("home")}>
+                <button className="outline" onClick={() => go("atelier")}>
                   <Plus />
                   Autre document
                 </button>
@@ -960,7 +975,7 @@ export default function Atelier() {
                     Importez un document ou créez votre premier brouillon dans
                     le studio.
                   </p>
-                  <button className="primary" onClick={() => go("home")}>
+                  <button className="primary" onClick={() => go("atelier")}>
                     <Plus />
                     Analyser un document
                   </button>
@@ -1089,7 +1104,7 @@ export default function Atelier() {
           )}
         </main>
         <footer>
-          <span>Marsa · Atelier PFE</span>
+          <span>Be Smart · Atelier PFE</span>
           <span>Enseignement supérieur · Tunisie</span>
         </footer>
       </div>

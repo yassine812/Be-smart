@@ -1,0 +1,440 @@
+"use client";
+import { useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  BookOpen,
+  Check,
+  FileSearch,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  Menu,
+  Mic,
+  PenLine,
+  Play,
+  Presentation,
+  ScanLine,
+  Sparkles,
+  X,
+} from "lucide-react";
+
+export function Brand() {
+  return (
+    <span className="bs-brand">
+      <img src="/favicon.svg" width="38" height="38" alt="" />
+      Be Smart<span aria-hidden="true">.</span>
+    </span>
+  );
+}
+
+const wave = [6, 13, 8, 21, 15, 28, 19, 10, 23, 32, 15, 25, 9, 18, 12, 7];
+function SoundWave() {
+  return (
+    <span className="bs-wave" aria-hidden="true">
+      {wave.map((height, i) => (
+        <i key={i} style={{ height, animationDelay: -(i % 6) * 0.12 + "s" }} />
+      ))}
+    </span>
+  );
+}
+const tools = [
+  {
+    page: "atelier",
+    icon: ScanLine,
+    theme: "purple",
+    title: "Diagnostic ciblé",
+    detail:
+      "Importez un rapport ou des slides. Retrouvez le passage à revoir, la consigne de votre filière et les corrections applicables.",
+    action: "Analyser mon document",
+  },
+  {
+    page: "studio",
+    icon: Mic,
+    theme: "peach",
+    title: "Studio vocal",
+    detail:
+      "Expliquez votre projet en derja ou en français. Relisez la transcription, ajustez la reformulation et validez vos idées avant l’export Word ou PowerPoint.",
+    action: "Parler de mon sujet",
+  },
+  {
+    page: "plagiat",
+    icon: FileSearch,
+    theme: "mint",
+    title: "Détection de similitudes",
+    detail:
+      "Comparez votre texte à vos sources ou à des articles Wikipédia. Repérez les passages communs et vérifiez où ajouter une citation.",
+    action: "Comparer un passage",
+  },
+  {
+    page: "humanizer",
+    icon: PenLine,
+    theme: "blue",
+    title: "Reformulation naturelle",
+    detail:
+      "Travaillez une phrase qui sonne trop rigide dans le rapport ou à l’oral. Comparez les versions et retenez celle qui vous ressemble.",
+    action: "Retravailler mon texte",
+  },
+];
+const demos = [
+  {
+    name: "Rapport",
+    icon: FileText,
+    theme: "purple",
+    meta: "Rapport Word · Paragraphe 12",
+    from: "« L’application permet de suivre les stages. » Le paragraphe est en interligne simple.",
+    to: "Passer l’interligne de 1 à 1,5 dans ce paragraphe.",
+    note: "Dans cet exemple, le parcours prévoit un interligne de 1,5. Vous pouvez appliquer ce réglage directement au fichier Word.",
+    button: "Analyser mon rapport",
+    page: "atelier",
+    format: "report",
+  },
+  {
+    name: "Présentation",
+    icon: Presentation,
+    theme: "peach",
+    meta: "Présentation · Après la diapositive 1",
+    from: "Après la page de titre, le diaporama passe directement à la description de l’application de suivi des stages.",
+    to: "Insérer une diapositive « Plan »\n• Besoins des étudiants\n• Démonstration de l’application\n• Résultats des tests",
+    note: "Le diagnostic signale le plan manquant. La correction ajoute une diapositive qui reprend les titres de votre présentation.",
+    button: "Analyser mes slides",
+    page: "atelier",
+    format: "slides",
+  },
+  {
+    name: "Studio vocal",
+    icon: Mic,
+    theme: "mint",
+    meta: "Conversation · Sujet du PFE",
+    from: "عملت تطبيقة باش الطلبة يتبعوا الستاج متاعهم.",
+    to: "J’ai développé une application qui permet aux étudiants de suivre leur stage.",
+    note: "Le studio transcrit vos mots et propose une formulation que vous pouvez ajuster avant de la valider.",
+    button: "Ouvrir le studio",
+    page: "studio",
+  },
+];
+
+export default function Landing({ enter, schools, programs }) {
+  const [mode, setMode] = useState(0),
+    [expanded, setExpanded] = useState(false);
+  const demo = demos[mode];
+  function link(page, format) {
+    return {
+      href: "#" + page + (format ? "/" + format : ""),
+      onClick: (event) => {
+        if (
+          event.button ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey
+        )
+          return;
+        event.preventDefault();
+        setExpanded(false);
+        enter(page, format);
+      },
+    };
+  }
+  return (
+    <div className="bs">
+      <a
+        className="skip"
+        href="#bs-main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("bs-main")?.focus();
+        }}
+      >
+        Aller au contenu
+      </a>
+      <div className="bs-header" role="banner">
+        <div className="bs-wrap bs-headrow">
+          <a
+            className="bs-logo-link"
+            aria-label="Be Smart, accueil"
+            {...link("home")}
+          >
+            <Brand />
+          </a>
+          <nav
+            className={"bs-nav" + (expanded ? " bs-nav-open" : "")}
+            id="bs-navigation"
+            aria-label="Navigation principale"
+          >
+            <a href="#outils" onClick={() => setExpanded(false)}>
+              Fonctionnalités
+            </a>
+            <a href="#demo" onClick={() => setExpanded(false)}>
+              Démo
+            </a>
+            <a {...link("guides")}>Formations et guides</a>
+          </nav>
+          <div className="bs-nav-actions">
+            <a className="bs-btn bs-btn-ink bs-head-cta" {...link("atelier")}>
+              Mon atelier <ArrowUpRight />
+            </a>
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls="bs-navigation"
+              aria-label={
+                expanded ? "Fermer la navigation" : "Ouvrir la navigation"
+              }
+              className="bs-mobile-toggle"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+      </div>
+      <main className="bs-main" id="bs-main" tabIndex={-1}>
+        <section className="bs-hero bs-wrap" aria-labelledby="bs-title">
+          <div className="bs-intro">
+            <div className="bs-kicker">
+              <span className="bs-flag" aria-hidden="true">
+                🇹🇳
+              </span>{" "}
+              L’atelier PFE tunisien
+            </div>
+            <h1 id="bs-title">
+              De l’idée à la
+              <br />
+              <em>soutenance.</em>
+            </h1>
+            <p>
+              Parlez de votre projet en derja, affinez votre rapport et préparez
+              votre présentation avec les consignes disponibles pour votre
+              filière.
+            </p>
+            <div className="bs-actions">
+              <a className="bs-btn bs-btn-purple" {...link("atelier")}>
+                Commencer mon PFE <ArrowRight />
+              </a>
+              <a className="bs-demo-link" href="#demo">
+                <span>
+                  <Play fill="currentColor" />
+                </span>
+                Voir la démo
+              </a>
+            </div>
+            <div className="bs-trial">
+              <span>
+                <Check />
+              </span>
+              3 essais rapport + 3 essais présentation
+            </div>
+          </div>
+          <div className="bs-visual">
+            <div className="bs-photo">
+              <img
+                src="/be-smart-hero.webp"
+                width="1402"
+                height="1122"
+                fetchPriority="high"
+                alt="Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur."
+              />
+            </div>
+            <span className="bs-sun" aria-hidden="true">
+              <Sparkles />
+            </span>
+            <a className="bs-audio-card" {...link("studio")}>
+              <span className="bs-audio-icon">
+                <Mic />
+              </span>
+              <span>
+                <small>Studio vocal</small>
+                <strong>Derja / Français</strong>
+              </span>
+              <SoundWave />
+            </a>
+          </div>
+        </section>
+        <div className="bs-facts">
+          <div className="bs-wrap bs-factgrid">
+            <a {...link("guides")}>
+              <GraduationCap />
+              <span>
+                <strong>{schools.toLocaleString("fr-FR")}</strong>{" "}
+                établissements
+              </span>
+            </a>
+            <a {...link("guides")}>
+              <BookOpen />
+              <span>
+                <strong>{programs.toLocaleString("fr-FR")}</strong> formations
+              </span>
+            </a>
+            <a {...link("studio")}>
+              <AudioLines />
+              <span>
+                <strong>Derja & français</strong> au studio
+              </span>
+            </a>
+          </div>
+        </div>
+        <section
+          className="bs-section bs-wrap"
+          id="outils"
+          aria-labelledby="bs-tools-title"
+        >
+          <div className="bs-sectionhead">
+            <div>
+              <div className="bs-overline">
+                <i /> Les fonctionnalités
+              </div>
+              <h2 id="bs-tools-title">
+                Votre boîte à <em>outils.</em>
+              </h2>
+            </div>
+            <p>
+              Un rapport à relire, une idée à formuler, une soutenance à
+              préparer. Choisissez votre point de départ.
+            </p>
+          </div>
+          <div className="bs-cards">
+            {tools.map(({ page, icon: Icon, theme, title, detail, action }) => (
+              <a key={page} {...link(page)} className={"bs-tool bs-" + theme}>
+                <div className="bs-tool-top">
+                  <span className="bs-tool-icon">
+                    <Icon />
+                  </span>
+                  <span className="bs-tool-arr">
+                    <ArrowUpRight />
+                  </span>
+                </div>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+                <strong>
+                  {action} <ArrowRight />
+                </strong>
+              </a>
+            ))}
+          </div>
+        </section>
+        <section
+          className="bs-demobg"
+          id="demo"
+          aria-labelledby="bs-demo-title"
+        >
+          <div className="bs-wrap bs-demo-grid">
+            <div className="bs-demo-copy">
+              <div className="bs-overline">
+                <i /> Démo interactive
+              </div>
+              <h2 id="bs-demo-title">
+                Voyez la différence
+                <br />
+                <em>sur un exemple.</em>
+              </h2>
+              <p>
+                Choisissez un extrait pour voir une correction de rapport, une
+                diapositive allégée ou une idée reformulée depuis la derja.
+              </p>
+              <div
+                className="bs-choices"
+                role="group"
+                aria-label="Choisir un exemple"
+              >
+                {demos.map(({ name, icon: Icon }, i) => (
+                  <button
+                    type="button"
+                    aria-pressed={i === mode}
+                    key={name}
+                    onClick={() => setMode(i)}
+                  >
+                    <Icon />
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div
+              className={"bs-example bs-" + demo.theme}
+              key={demo.name}
+              aria-live="polite"
+            >
+              <div className="bs-examplebar">
+                <span aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {demo.meta}
+              </div>
+              <div className="bs-examplebody">
+                <small>
+                  {mode === 2 ? "Transcription en derja" : "Extrait initial"}
+                </small>
+                <p
+                  lang={mode === 2 ? "ar-TN" : "fr"}
+                  dir={mode === 2 ? "rtl" : "ltr"}
+                >
+                  {demo.from}
+                </p>
+                <div className="bs-example-rule">
+                  <ArrowDown />
+                </div>
+                <small>
+                  {mode === 2
+                    ? "Reformulation proposée"
+                    : "Proposition dans cet exemple"}
+                </small>
+                <strong>{demo.to}</strong>
+                <p className="bs-note">{demo.note}</p>
+                <a {...link(demo.page, demo.format)}>
+                  {demo.button} <ArrowRight />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="bs-wrap bs-end" id="essais">
+          <div className="bs-end-card">
+            <div>
+              <div className="bs-overline">
+                <i /> Les essais gratuits
+              </div>
+              <h2>
+                Trois essais <em>par format.</em>
+              </h2>
+              <p>
+                Le diagnostic et les conseils sont gratuits. À la connexion,
+                vous disposez de trois crédits rapport et trois crédits
+                présentation pour appliquer une correction ou générer un
+                fichier.
+              </p>
+            </div>
+            <div className="bs-end-actions">
+              <a className="bs-btn bs-btn-ink" {...link("atelier")}>
+                Ouvrir mon atelier <ArrowRight />
+              </a>
+              <a className="bs-under" {...link("credits")}>
+                Voir mes crédits
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <div role="contentinfo" className="bs-footer bs-wrap">
+        <a
+          className="bs-logo-link"
+          aria-label="Be Smart, retour à l’accueil"
+          {...link("home")}
+        >
+          <Brand />
+        </a>
+        <div>
+          <a {...link("documents")}>
+            <FolderOpen /> Mes documents
+          </a>
+          <a {...link("guides")}>Formations et guides</a>
+          <a href="#essais">Essais gratuits</a>
+        </div>
+      </div>
+    </div>
+  );
+}
