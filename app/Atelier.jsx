@@ -497,15 +497,13 @@ export default function Atelier() {
     if (busy) return;
     E("");
     try {
-      const report = kind === "report";
-      const url = report
-        ? "/demos/rapport-exemple.docx"
-        : "/demos/presentation-exemple.pptx";
-      const name = report
-        ? "Extrait PFE - Amine Chtiwi.docx"
-        : "Atelier KLINIQA.pptx";
-      const response = await fetch(url);
+      const ext = fileEnding(kind);
+      const response = await fetch("/exemples/exemple." + ext);
       if (!response.ok) throw Error(translate("Exemple indisponible."));
+      const name =
+        translate(kind === "report" ? "Mon rapport" : "Ma présentation") +
+        "." +
+        ext;
       const f = new File([await response.blob()], name);
       await startEditor(f, kind, section, track);
     } catch (e) {

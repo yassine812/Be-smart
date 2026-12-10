@@ -1,5 +1,4 @@
 "use client";
-import DemoFilms from "./DemoFilms";
 import { interfaceText } from "../lib/interface-copy";
 import { LanguageSelector } from "./InterfaceLanguage";
 import { useState } from "react";
@@ -182,7 +181,7 @@ export default function Landing({
             <a href="#outils" onClick={() => setExpanded(false)}>
               {t("Outils PFE")}
             </a>
-            <a href="#videos" onClick={() => setExpanded(false)}>
+            <a href="#demo" onClick={() => setExpanded(false)}>
               {t("Démo")}
             </a>
             <a {...link("guides")}>{t("Formations et guides")}</a>
@@ -230,7 +229,7 @@ export default function Landing({
                 <a className="bs-btn bs-btn-purple" {...link("atelier")}>
                   <FolderOpen /> {t("Commencer mon PFE")}
                 </a>
-                <a className="bs-demo-link" href="#videos">
+                <a className="bs-demo-link" href="#demo">
                   <span>
                     <Play fill="currentColor" />
                   </span>
@@ -366,7 +365,6 @@ export default function Landing({
             ))}
           </div>
         </section>
-        <DemoFilms uiLanguage={uiLanguage} />
         <section
           className="bs-demobg"
           id="demo"
