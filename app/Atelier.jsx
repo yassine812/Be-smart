@@ -1,0 +1,1049 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import {
+  LayoutDashboard,
+  FolderOpen,
+  NotebookPen,
+  BookOpen,
+  GraduationCap,
+  Layers,
+  Menu,
+  X,
+  FileText,
+  Presentation,
+  Mic,
+  MapPin,
+  CloudUpload,
+  ScanLine,
+  BookOpenCheck,
+  AudioLines,
+  Plus,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Coins,
+  Check,
+  LoaderCircle,
+  Search,
+  SlidersHorizontal,
+  Files,
+  ClipboardCheck,
+  Info,
+  LogIn,
+  History,
+  ExternalLink,
+  RefreshCw,
+  LibraryBig,
+  FileCheck2,
+} from "lucide-react";
+import { guides, tracks, kinds, oral } from "../lib/catalog";
+import { post, extractPdf, stored, download } from "../lib/client";
+import Studio, { SelectSection, KindTabs } from "./Studio";
+import Resources from "./Resources";
+const nav = [
+  ["home", "Mon atelier", LayoutDashboard],
+  ["documents", "Mes documents", FolderOpen],
+  ["studio", "Studio de rédaction", NotebookPen],
+  ["guides", "Guides PFE", LibraryBig],
+];
+const labels = {
+  ...Object.fromEntries(nav.map(([key, label]) => [key, label])),
+  results: "Diagnostic",
+  credits: "Mes crédits",
+};
+const fileEnding = (k) => (k === "report" ? "docx" : "pptx");
+const typeLabel = (k) => (k === "report" ? "Rapport" : "Présentation");
+function Wave() {
+  return (
+    <div className="wave" aria-hidden="true">
+      {[
+        4, 8, 15, 9, 22, 33, 16, 43, 24, 38, 53, 26, 44, 32, 16, 25, 11, 20, 9,
+        5, 12, 6, 3,
+      ].map((n, i) => (
+        <i key={i} style={{ height: n + "px" }} />
+      ))}
+    </div>
+  );
+}
+function Brand() {
+  return (
+    <span className="brand">
+      <span className="brandmark">
+        <i />
+        <i />
+        <i />
+      </span>
+      Marsa<span className="brand-period">.</span>
+    </span>
+  );
+}
+function Hero() {
+  return (
+    <div className="hero">
+      <div className="hero-copy">
+        <div className="hero-loc">
+          <span className="flag" aria-hidden="true">
+            ☾
+          </span>{" "}
+          Tunisie <span className="middot">/</span> Espace étudiant
+        </div>
+        <h1>
+          Votre atelier <em>PFE.</em>
+        </h1>
+        <p>
+          Relisez votre rapport, préparez votre soutenance
+          <br className="widebr" /> et rédigez à partir de vos idées.
+        </p>
+      </div>
+      <div className="hero-art">
+        <img src="/atelier.webp" alt="" />
+      </div>
+    </div>
+  );
+}
+export default function Atelier() {
+  const [view, V] = useState("home"),
+    [mobile, M] = useState(false),
+    [section, S] = useState("TI"),
+    [track, T] = useState(tracks.TI[0]),
+    [kind, K] = useState("report"),
+    [file, F] = useState(null),
+    [drag, G] = useState(false);
+  const [account, A] = useState(null),
+    [rows, H] = useState([]),
+    [result, R] = useState(null),
+    [payload, P] = useState(null),
+    [busy, B] = useState(""),
+    [error, E] = useState(""),
+    [modal, Q] = useState(""),
+    [answers, U] = useState({}),
+    [active, I] = useState(""),
+    [filter, Y] = useState("all"),
+    [recentLimit, RL] = useState(10),
+    [note, N] = useState(""),
+    [progress, Z] = useState(0);
+  const input = useRef(),
+    dialog = useRef(),
+    currentRun = useRef(false);
+  async function refresh() {
+    try {
+      const r = await fetch("/api/atelier/status", { cache: "no-store" });
+      if (r.ok) {
+        const a = await r.json();
+        A(a);
+        return a;
+      }
+    } catch {}
+  }
+  const owner = account?.account || "visiteur";
+  async function history(who = owner) {
+    try {
+      const all = await stored("getAll");
+      H(all.filter((x) => x.owner === who).sort((a, b) => b.time - a.time));
+    } catch {
+      H([]);
+    }
+  }
+  useEffect(() => {
+    refresh();
+    const sync = () => refresh();
+    window.addEventListener("focus", sync);
+    return () => window.removeEventListener("focus", sync);
+  }, []);
+  useEffect(() => {
+    history(owner);
+  }, [owner]);
+  useEffect(() => {
+    const read = () => {
+      const v = location.hash.slice(1);
+      if (["home", "documents", "studio", "guides", "credits"].includes(v))
+        V(v);
+      else if (v === "results" && result) V(v);
+      else V("home");
+      M(false);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [!!result]);
+  useEffect(() => {
+    if (!modal) return;
+    const el = dialog.current;
+    el?.showModal();
+    return () => el?.close();
+  }, [modal]);
+  useEffect(() => {
+    const order = new URLSearchParams(location.search).get("paiement");
+    if (order) {
+      try {
+        localStorage.setItem("marsa-order", order);
+      } catch {}
+      location.hash = "credits";
+      V("credits");
+    }
+  }, []);
+  function go(v) {
+    if (currentRun.current) return;
+    V(v);
+    location.hash = v;
+    M(false);
+    E("");
+    N("");
+    window.scrollTo({ top: 0 });
+  }
+  function choose(s, t = tracks[s][0]) {
+    S(s);
+    T(t);
+    E("");
+  }
+  function chooseKind(k) {
+    if (k !== kind) {
+      F(null);
+      K(k);
+      E("");
+    }
+  }
+  function pick(f) {
+    if (!f) return;
+    if (
+      ![fileEnding(kind), "pdf"].includes(f.name.toLowerCase().split(".").pop())
+    ) {
+      E(
+        "Choisissez un fichier " +
+          fileEnding(kind).toUpperCase() +
+          " ou PDF pour ce format.",
+      );
+      return;
+    }
+    if (f.size > 10485760) {
+      E("La taille maximale est de 10 Mo.");
+      return;
+    }
+    F(f);
+    E("");
+  }
+  async function remember(
+    blob,
+    name,
+    action,
+    k = kind,
+    s = section,
+    t = track,
+    diag = null,
+    source = null,
+  ) {
+    try {
+      await stored("put", {
+        id: crypto.randomUUID(),
+        name,
+        action,
+        owner,
+        kind: k,
+        section: s,
+        track: t,
+        blob,
+        time: Date.now(),
+        diag,
+        source,
+      });
+      await history();
+    } catch {
+      N("La sauvegarde sur cet appareil est indisponible.");
+    }
+  }
+  async function save(blob, name, action) {
+    const safe = name.replace(/[\\/:*?"<>|]/g, "-");
+    download(blob, safe);
+    await remember(blob, safe, action);
+  }
+  async function analyze(
+    f = file,
+    k = kind,
+    s = section,
+    t = track,
+    saveHistory = true,
+  ) {
+    if (!f || currentRun.current) return;
+    currentRun.current = true;
+    B("Lecture du document…");
+    E("");
+    N("");
+    try {
+      const p = { kind: k, section: s, track: t };
+      if (f.name.toLowerCase().endsWith(".pdf")) p.pages = await extractPdf(f);
+      else p.file = f;
+      B("Vérification du référentiel…");
+      const r = await post("inspect", p);
+      F(f);
+      R({ ...r, name: f.name, k, s, t, pdf: !!p.pages });
+      P(p);
+      U({});
+      I("");
+      Y("all");
+      RL(10);
+      V("results");
+      location.hash = "results";
+      window.scrollTo({ top: 0 });
+      if (saveHistory) await remember(f, f.name, "Analyse", k, s, t, r);
+    } catch (e) {
+      E(e.message);
+    } finally {
+      B("");
+      currentRun.current = false;
+    }
+  }
+  async function sample() {
+    if (busy) return;
+    E("");
+    try {
+      const ext = fileEnding(kind),
+        r = await fetch("/exemples/exemple." + ext);
+      if (!r.ok) throw Error("Exemple indisponible.");
+      const f = new File(
+        [await r.blob()],
+        "Exemple de " + kinds[kind].toLowerCase() + "." + ext,
+      );
+      await analyze(f);
+    } catch (e) {
+      E(e.message);
+    }
+  }
+  function handleError(e) {
+    if (e.status === 401) Q("login");
+    if (e.status === 402) Q("limit");
+  }
+  async function fix(issue) {
+    if (busy || currentRun.current) return;
+    currentRun.current = true;
+    B("Application de la correction…");
+    E("");
+    N("");
+    try {
+      const blob = await post(
+        "fix",
+        { ...payload, issue: issue.id, answer: answers[issue.id] || "" },
+        true,
+      );
+      const suffix = fileEnding(result.k),
+        name =
+          result.name.replace(/\.[^.]+$/, "").replace(/ · corrigé$/, "") +
+          " · corrigé." +
+          suffix;
+      const corrected = new File([blob], name, { type: blob.type });
+      download(blob, name);
+      await remember(
+        corrected,
+        name,
+        "Correction",
+        result.k,
+        result.s,
+        result.t,
+      );
+      await refresh();
+      const p = {
+        file: corrected,
+        kind: result.k,
+        section: result.s,
+        track: result.t,
+      };
+      const next = await post("inspect", p);
+      R({ ...next, k: result.k, s: result.s, t: result.t, name, pdf: false });
+      P(p);
+      F(corrected);
+      I("");
+      U({});
+      N(
+        "Correction appliquée. Le diagnostic porte maintenant sur la copie téléchargée.",
+      );
+    } catch (e) {
+      E(e.message);
+      handleError(e);
+    } finally {
+      B("");
+      currentRun.current = false;
+    }
+  }
+  async function pay() {
+    E("");
+    B("Ouverture du paiement…");
+    try {
+      const r = await post("checkout", { kind });
+      localStorage.setItem("marsa-order", r.id);
+      location.assign(r.url);
+    } catch (e) {
+      handleError(e);
+      E(e.message);
+    } finally {
+      B("");
+    }
+  }
+  async function verify() {
+    const id = localStorage.getItem("marsa-order") || account?.pending;
+    if (!id) return;
+    B("Vérification du paiement…");
+    E("");
+    try {
+      const r = await post("verify", { order: id });
+      if (r.settled) {
+        localStorage.removeItem("marsa-order");
+        await refresh();
+        N("Paiement confirmé. Vos crédits sont disponibles.");
+      } else
+        N("Le règlement est encore en attente de confirmation par Konnect.");
+    } catch (e) {
+      handleError(e);
+      E(e.message);
+    } finally {
+      B("");
+    }
+  }
+  async function openDoc(x) {
+    if (busy) return;
+    choose(x.section, x.track);
+    K(x.kind);
+    const f = new File([x.blob], x.name, { type: x.blob.type });
+    await analyze(f, x.kind, x.section, x.track, false);
+  }
+  const filtered =
+    result?.issues.filter((x) => filter === "all" || x.fix) || [];
+  const status = error ? (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  ) : null;
+  const msg = note ? (
+    <p className="success" role="status">
+      {note}
+    </p>
+  ) : null;
+  const busytext = busy ? (
+    <p className="loading" role="status">
+      <LoaderCircle />
+      {busy}
+    </p>
+  ) : null;
+  const logged = account?.signed;
+  return (
+    <div className="shell">
+      <a href="#main" className="skip">
+        Aller au contenu
+      </a>
+      {mobile && (
+        <button
+          className="scrim"
+          aria-label="Fermer le menu"
+          onClick={() => M(false)}
+        />
+      )}
+      <aside className={"sidebar " + (mobile ? "open" : "")}>
+        <button
+          className="brandbtn"
+          onClick={() => go("home")}
+          aria-label="Marsa, accueil"
+        >
+          <Brand />
+        </button>
+        <span className="side-label">ESPACE DE TRAVAIL</span>
+        <nav>
+          {nav.map(([v, l, Icon]) => (
+            <button
+              key={v}
+              className={
+                view === v || (view === "results" && v === "home")
+                  ? "active"
+                  : ""
+              }
+              aria-current={view === v ? "page" : undefined}
+              onClick={() => go(v)}
+            >
+              <Icon />
+              {l}
+            </button>
+          ))}
+        </nav>
+        <div className="side-bottom">
+          <div className="sidecredit">
+            <div className="line">
+              <div className="coin">
+                <Coins />
+              </div>
+              <b>Mes crédits</b>
+            </div>
+            <p>
+              {account?.balances
+                ? account.balances.report +
+                  " rapport · " +
+                  account.balances.slides +
+                  " présentation"
+                : "3 essais gratuits par format"}
+            </p>
+            <button className="creditlink" onClick={() => go("credits")}>
+              Voir mon forfait <ChevronRight />
+            </button>
+          </div>
+          <div className="profile">
+            <span>
+              <GraduationCap />
+            </span>
+            <div>
+              <b>Espace étudiant</b>
+              <small>Atelier personnel</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div className="mainarea">
+        <header>
+          <div className="line">
+            <button
+              className="mobilemenu"
+              aria-label="Ouvrir le menu"
+              onClick={() => M(true)}
+            >
+              <Menu />
+            </button>
+            <span className="crumb">Espace étudiant</span>
+            <span className="crumb slash">/</span>
+            <b>{labels[view]}</b>
+          </div>
+          <button className="creditbadge" onClick={() => go("credits")}>
+            <span className="creditdot" />
+            {account?.balances
+              ? (account.balances[kind] ?? 0) +
+                " crédit" +
+                (account.balances[kind] === 1 ? "" : "s") +
+                " " +
+                (kind === "report" ? "rapport" : "présentation")
+              : "3 essais par format"}
+          </button>
+        </header>
+        <main id="main">
+          {view === "home" && (
+            <>
+              <Hero />
+              <div className="workgrid">
+                <section className="card uploadcard">
+                  <div className="cardhead">
+                    <div className="iconbox blue">
+                      <ScanLine />
+                    </div>
+                    <div>
+                      <h2>Analyser un document</h2>
+                      <p>
+                        Obtenez des corrections précises selon votre filière.
+                      </p>
+                    </div>
+                  </div>
+                  <KindTabs kind={kind} change={chooseKind} />
+                  <SelectSection
+                    section={section}
+                    track={track}
+                    change={choose}
+                    showTrack={false}
+                  />
+                  {section === "TI" && (
+                    <details className="trackdetails">
+                      <summary>Parcours · {track}</summary>
+                      <select
+                        aria-label="Parcours TI"
+                        value={track}
+                        onChange={(e) => T(e.target.value)}
+                      >
+                        {tracks.TI.map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </details>
+                  )}
+                  <input
+                    ref={input}
+                    type="file"
+                    accept={"." + fileEnding(kind) + ",.pdf"}
+                    hidden
+                    onChange={(e) => {
+                      pick(e.target.files[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button
+                    className={
+                      "drop " + (drag ? "drag " : "") + (file ? "filled" : "")
+                    }
+                    onClick={() => input.current?.click()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      G(true);
+                    }}
+                    onDragLeave={() => G(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      G(false);
+                      pick(e.dataTransfer.files[0]);
+                    }}
+                  >
+                    <span className="drop-icon">
+                      {file ? <FileCheck2 /> : <CloudUpload />}
+                    </span>
+                    <strong>
+                      {file
+                        ? file.name
+                        : "Glissez votre " +
+                          (kind === "report" ? "rapport" : "présentation") +
+                          " ici"}
+                    </strong>
+                    <span>
+                      {file ? (
+                        "Cliquer pour changer de fichier"
+                      ) : (
+                        <>
+                          ou <u>parcourez vos fichiers</u>
+                        </>
+                      )}
+                    </span>
+                    <small>
+                      {fileEnding(kind).toUpperCase()} ou PDF · 10 Mo max.
+                    </small>
+                  </button>
+                  {status}
+                  {busytext}
+                  <button
+                    className="primary full"
+                    disabled={!file || !!busy}
+                    onClick={() => analyze()}
+                  >
+                    <ScanLine />
+                    Analyser{" "}
+                    {kind === "report" ? "mon rapport" : "ma présentation"}
+                  </button>
+                  <button className="sample" onClick={sample} disabled={!!busy}>
+                    Essayer avec un exemple
+                  </button>
+                </section>
+                <aside className="rightstack">
+                  <section className="voicecard">
+                    <div className="line between">
+                      <div className="iconbox coral">
+                        <Mic />
+                      </div>
+                      <Wave />
+                    </div>
+                    <h2>Studio de rédaction</h2>
+                    <p>
+                      Expliquez votre sujet en derja ou en français. Préparez
+                      votre rapport ou votre présentation à partir de vos idées.
+                    </p>
+                    <button className="voicebtn" onClick={() => go("studio")}>
+                      <NotebookPen />
+                      Ouvrir le studio
+                    </button>
+                  </section>
+                  <section className="card guidepeek">
+                    <div className="peekhead">
+                      <BookOpen />
+                      <h2>Guides de référence</h2>
+                    </div>
+                    {Object.entries(guides).map(([k, g]) => (
+                      <button
+                        key={k}
+                        onClick={() => {
+                          choose(k);
+                          go("guides");
+                        }}
+                      >
+                        <b className={"tag " + k}>{k}</b>
+                        <span>{g.name}</span>
+                        <ChevronRight />
+                      </button>
+                    ))}
+                  </section>
+                </aside>
+              </div>
+            </>
+          )}
+          {view === "studio" && (
+            <Studio
+              {...{ section, track, kind, account, save, handleError, refresh }}
+              change={choose}
+              setKind={chooseKind}
+            />
+          )}
+          {view === "guides" && <Resources section={section} change={choose} />}
+          {view === "results" && result && (
+            <>
+              <div className="page-title">
+                <div className="eyeline">
+                  <ClipboardCheck /> RÉSULTAT DE L’ANALYSE
+                </div>
+                <h1>
+                  Votre <em>diagnostic.</em>
+                </h1>
+                <p>{result.name}</p>
+              </div>
+              <div className="resulthead card">
+                <div>
+                  <span className={"tag " + result.s}>{result.s}</span>{" "}
+                  <b>{typeLabel(result.k)}</b>
+                  <p>
+                    {result.count} {result.unit}{" "}
+                    {result.unit === "paragraphes" ? "examinés" : "examinées"} ·{" "}
+                    {result.t}
+                  </p>
+                </div>
+                <button className="outline" onClick={() => go("home")}>
+                  <Plus />
+                  Autre document
+                </button>
+              </div>
+              {result.pdf && (
+                <p className="notice">
+                  <Info /> Le PDF est analysé page par page. La correction
+                  produit une copie texte{" "}
+                  {result.k === "report" ? "Word" : "PowerPoint"}. Pour
+                  conserver les images et la mise en page, importez le fichier
+                  source.
+                  {result.partial
+                    ? " Certaines pages sont sans texte extractible."
+                    : ""}
+                </p>
+              )}
+              <p className="scope">
+                {result.k === "report"
+                  ? "Les intitulés sont des indices à confirmer. Les marges et les styles de texte identifiables se vérifient sur Word. Les polices de thème, les images et la qualité scientifique demandent une relecture."
+                  : "Les recommandations de soutenance proviennent d’autres établissements tunisiens. Confirmez les attentes de votre jury et vérifiez les numéros sur le masque."}
+              </p>
+              {msg}
+              {status}
+              {busytext}
+              <div className="resultsbar">
+                <h2>
+                  {result.issues.length} point
+                  {result.issues.length !== 1 ? "s" : ""} à examiner
+                </h2>
+                <select
+                  value={filter}
+                  onChange={(e) => Y(e.target.value)}
+                  aria-label="Filtrer les points"
+                >
+                  <option value="all">Tous les points</option>
+                  <option value="fix">Correction disponible</option>
+                </select>
+              </div>
+              {!filtered.length && (
+                <div className="card empty">
+                  <Check />
+                  <h3>
+                    {filter === "all"
+                      ? "Aucun écart repéré par les contrôles disponibles."
+                      : "Aucune correction automatique dans cette sélection."}
+                  </h3>
+                  <p>
+                    Consultez le guide pour les vérifications complémentaires.
+                  </p>
+                </div>
+              )}
+              {filtered.slice(0, recentLimit).map((issue) => (
+                <article className="card finding" key={issue.id}>
+                  <div className="line wrap">
+                    <span
+                      className={
+                        "severity " +
+                        (issue.level === "Écart mesuré" ? "measured" : "")
+                      }
+                    >
+                      {issue.level}
+                    </span>
+                    <small>
+                      {issue.source.startsWith("ISET Siliana") ? (
+                        <a href={oral[0].url} target="_blank" rel="noreferrer">
+                          {issue.source}
+                        </a>
+                      ) : issue.source.startsWith("MIT Tunis") ? (
+                        <a href={oral[1].url} target="_blank" rel="noreferrer">
+                          {issue.source}
+                        </a>
+                      ) : (
+                        issue.source
+                      )}
+                    </small>
+                  </div>
+                  <h3>{issue.title}</h3>
+                  <p className="location">
+                    <MapPin />
+                    {issue.where}
+                  </p>
+                  <p>{issue.observed}</p>
+                  <div className="suggestion">
+                    <BookOpenCheck />
+                    {issue.action}
+                  </div>
+                  {issue.fix &&
+                    (active === issue.id ? (
+                      <div className="applybox">
+                        {issue.input && (
+                          <label>
+                            Texte à insérer
+                            <textarea
+                              value={answers[issue.id] || ""}
+                              rows={3}
+                              onChange={(e) =>
+                                U({ ...answers, [issue.id]: e.target.value })
+                              }
+                            />
+                          </label>
+                        )}
+                        <small>
+                          Cette correction utilise un crédit{" "}
+                          {typeLabel(result.k).toLowerCase()}. Le fichier
+                          corrigé sera téléchargé.
+                        </small>
+                        <div className="line">
+                          <button
+                            className="primary compact"
+                            disabled={
+                              !!busy ||
+                              (issue.input && !answers[issue.id]?.trim())
+                            }
+                            onClick={() => fix(issue)}
+                          >
+                            <Check />
+                            Appliquer et télécharger
+                          </button>
+                          <button className="textbtn" onClick={() => I("")}>
+                            Annuler
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        className="outline compact"
+                        onClick={() => I(issue.id)}
+                      >
+                        <SlidersHorizontal />
+                        {issue.input
+                          ? "Compléter et corriger"
+                          : "Corriger automatiquement"}
+                      </button>
+                    ))}
+                </article>
+              ))}
+              {filtered.length > recentLimit && (
+                <button
+                  className="outline"
+                  onClick={() => RL(recentLimit + 10)}
+                >
+                  Afficher les points suivants
+                </button>
+              )}
+            </>
+          )}
+          {view === "documents" && (
+            <>
+              <div className="page-title">
+                <div className="eyeline">
+                  <FolderOpen /> BIBLIOTHÈQUE PERSONNELLE
+                </div>
+                <h1>
+                  Mes <em>documents.</em>
+                </h1>
+                <p>Vos analyses et vos exports enregistrés sur cet appareil.</p>
+              </div>
+              {status}
+              {busytext}
+              {!rows.length ? (
+                <div className="card empty">
+                  <FolderOpen />
+                  <h2>Votre bibliothèque est vide</h2>
+                  <p>
+                    Importez un document ou créez votre premier brouillon dans
+                    le studio.
+                  </p>
+                  <button className="primary" onClick={() => go("home")}>
+                    <Plus />
+                    Analyser un document
+                  </button>
+                </div>
+              ) : (
+                <div className="card docs">
+                  {rows.map((x) => (
+                    <div className="docrow" key={x.id}>
+                      <div
+                        className={
+                          "iconbox " + (x.kind === "report" ? "blue" : "coral")
+                        }
+                      >
+                        {x.kind === "report" ? <FileText /> : <Presentation />}
+                      </div>
+                      <div className="docname">
+                        <h3>{x.name}</h3>
+                        <small>
+                          {x.action} · {x.section} ·{" "}
+                          {new Date(x.time).toLocaleDateString("fr-TN")}
+                        </small>
+                      </div>
+                      <button
+                        className="outline compact"
+                        disabled={!!busy}
+                        onClick={() => openDoc(x)}
+                      >
+                        Analyser
+                      </button>
+                      <button
+                        className="iconbtn"
+                        aria-label={"Télécharger " + x.name}
+                        onClick={() => download(x.blob, x.name)}
+                      >
+                        <Download />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          {view === "credits" && (
+            <>
+              <div className="page-title">
+                <div className="eyeline">
+                  <Coins /> FORFAIT ÉTUDIANT
+                </div>
+                <h1>
+                  Mes <em>crédits.</em>
+                </h1>
+                <p>
+                  Trois utilisations offertes pour le rapport et trois pour la
+                  présentation.
+                </p>
+              </div>
+              <div className="two">
+                {["report", "slides"].map((k) => (
+                  <div key={k} className="card balance">
+                    <div
+                      className={
+                        "iconbox " + (k === "report" ? "blue" : "coral")
+                      }
+                    >
+                      {k === "report" ? <FileText /> : <Presentation />}
+                    </div>
+                    <h2>{typeLabel(k)}</h2>
+                    <strong>{account?.balances?.[k] ?? "3"}</strong>
+                    <p>
+                      {logged
+                        ? "crédits disponibles"
+                        : "utilisations offertes à la connexion"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="card billing">
+                <h2>Utilisation des crédits</h2>
+                <p>
+                  L’analyse et la consultation des conseils sont gratuites. Une
+                  correction appliquée ou un document généré utilise un crédit
+                  du format choisi. Une nouvelle tentative à contenu identique
+                  est gratuite.
+                </p>
+                {!logged ? (
+                  <button className="outline" onClick={() => Q("login")}>
+                    <LogIn />
+                    Accéder à mon solde
+                  </button>
+                ) : account?.offer ? (
+                  <>
+                    <KindTabs kind={kind} change={chooseKind} />
+                    <p>
+                      {account.offer.credits} crédits{" "}
+                      {typeLabel(kind).toLowerCase()} ·{" "}
+                      {(account.offer.amount / 1000).toLocaleString("fr-TN")} DT
+                    </p>
+                    <button className="primary" onClick={pay} disabled={!!busy}>
+                      Payer avec Konnect
+                    </button>
+                  </>
+                ) : (
+                  <p className="notice">
+                    L’achat de crédits ouvrira après la configuration du compte
+                    marchand et du tarif.
+                  </p>
+                )}
+                {(account?.pending ||
+                  (typeof window !== "undefined" &&
+                    localStorage.getItem("marsa-order"))) && (
+                  <button
+                    className="outline"
+                    onClick={verify}
+                    disabled={!!busy}
+                  >
+                    <RefreshCw />
+                    Vérifier mon paiement
+                  </button>
+                )}
+                {status}
+                {busytext}
+                {msg}
+              </div>
+            </>
+          )}
+        </main>
+        <footer>
+          <span>Marsa · Atelier PFE</span>
+          <span>ISET de Zaghouan, Tunisie</span>
+        </footer>
+      </div>
+      {modal && (
+        <dialog ref={dialog} onCancel={() => Q("")}>
+          <button className="close" aria-label="Fermer" onClick={() => Q("")}>
+            <X />
+          </button>
+          <div className="iconbox blue">
+            {modal === "login" ? <LogIn /> : <Coins />}
+          </div>
+          <h2>
+            {modal === "login"
+              ? "Connexion à votre atelier"
+              : "Crédits épuisés"}
+          </h2>
+          <p>
+            {modal === "login"
+              ? "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail."
+              : "Les trois utilisations gratuites de ce format ont été consommées."}
+          </p>
+          {modal === "login" ? (
+            <div className="stack">
+              <a
+                className="primary"
+                href="/signin-with-chatgpt?return_to=/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Se connecter
+              </a>
+              <button
+                className="outline"
+                onClick={async () => {
+                  const a = await refresh();
+                  if (a?.signed) {
+                    Q("");
+                    E("");
+                  } else E("La connexion n’a pas encore été confirmée.");
+                }}
+              >
+                Vérifier ma connexion
+              </button>
+            </div>
+          ) : (
+            <button
+              className="primary"
+              onClick={() => {
+                Q("");
+                go("credits");
+              }}
+            >
+              Voir mes crédits
+            </button>
+          )}
+        </dialog>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import "./globals.css";
+export const metadata: Metadata = {
+  title: "Marsa · Atelier PFE",
+  description:
+    "Relisez votre rapport ou présentation et préparez votre projet de fin d’études selon les guides de votre filière.",
+  icons: { icon: "/favicon.svg" },
+};
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="fr">
+      <body>{children}</body>
+    </html>
+  );
+}
