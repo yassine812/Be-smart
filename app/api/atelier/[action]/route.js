@@ -1,3 +1,5 @@
+import { wikipedia, webScan } from "../../../../lib/review-services.js";
+import { humanizeSystem, stylePrompt } from "../../../../lib/humanize.js";
 import {
   writingTasks,
   evidence,
@@ -62,6 +64,7 @@ async function ready(request) {
     balances: id ? await balances(env.DB, id) : null,
     offer: offer(env),
     cloudAI: !!env.GROQ_API_KEY,
+    webScan: !!env.QUETEXT_API_KEY,
   };
 }
 export async function GET(req) {
@@ -203,6 +206,10 @@ export async function POST(req, ctx) {
         "fix",
         "generate",
         "approve",
+        "wiki",
+        "web-start",
+        "web-status",
+        "humanize",
         "checkout",
         "verify",
         "rewrite",
@@ -211,7 +218,7 @@ export async function POST(req, ctx) {
       ].includes(action)
     )
       throw failure("Action inconnue.", 404);
-    if (!id && action !== "inspect")
+    if (!id && !["inspect", "wiki"].includes(action))
       throw failure(
         "Connectez-vous pour utiliser vos crédits et enregistrer votre export.",
         401,
@@ -222,9 +229,12 @@ export async function POST(req, ctx) {
       kind = f.get("kind"),
       section = f.get("section"),
       track = f.get("track");
+    if (action === "wiki") return send(await wikipedia(f));
+    if (action === "web-start" || action === "web-status")
+      return send(await webScan(env, id, f, action, hash));
     if (action === "verify")
       return send(await verifyPayment(env, id, String(f.get("order"))));
-    if (["rewrite", "compose", "transcribe"].includes(action)) {
+    if (["rewrite", "compose", "transcribe", "humanize"].includes(action)) {
       if (!env.GROQ_API_KEY)
         throw failure("Le modèle en ligne n’est pas activé.", 503);
       let endpoint,
@@ -243,6 +253,20 @@ export async function POST(req, ctx) {
           "تونس، مشروع ختم الدراسة، stage, rapport de PFE. Transcription en derja tunisienne avec alternance arabe et français.",
         );
         endpoint = "audio/transcriptions";
+      } else if (action === "humanize") {
+        const passage = String(f.get("passage") || "").trim();
+        if (!passage || passage.length > 6000)
+          throw failure("Choisissez un passage de 6 000 caractères maximum.");
+        endpoint = "chat/completions";
+        headers["Content-Type"] = "application/json";
+        body = JSON.stringify({
+          model: env.GROQ_TEXT_MODEL || "llama-3.3-70b-versatile",
+          temperature: 0.25,
+          messages: [
+            { role: "system", content: humanizeSystem },
+            { role: "user", content: stylePrompt(f.get("tone"), passage) },
+          ],
+        });
       } else if (action === "compose") {
         if (
           !validSelection(section, track) ||

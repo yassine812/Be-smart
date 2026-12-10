@@ -36,6 +36,7 @@ import {
   RefreshCw,
   LibraryBig,
   FileCheck2,
+  FileSearch,
 } from "lucide-react";
 import {
   schools,
@@ -54,15 +55,18 @@ import { post, extractPdf, stored, download } from "../lib/client";
 import Studio, { KindTabs } from "./Studio";
 import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
+import Integrity from "./Integrity";
 const nav = [
   ["home", "Mon atelier", LayoutDashboard],
   ["documents", "Mes documents", FolderOpen],
   ["studio", "Studio de rédaction", NotebookPen],
   ["guides", "Formations et guides", LibraryBig],
+  ["plagiat", "Plagiat et style", FileSearch],
 ];
 const labels = {
   ...Object.fromEntries(nav.map(([key, label]) => [key, label])),
   results: "Diagnostic",
+  humanizer: "Plagiat et style",
   credits: "Mes crédits",
 };
 const fileEnding = (k) => (k === "report" ? "docx" : "pptx");
@@ -185,7 +189,17 @@ export default function Atelier() {
   useEffect(() => {
     const read = () => {
       const v = location.hash.slice(1);
-      if (["home", "documents", "studio", "guides", "credits"].includes(v))
+      if (
+        [
+          "home",
+          "documents",
+          "studio",
+          "guides",
+          "credits",
+          "plagiat",
+          "humanizer",
+        ].includes(v)
+      )
         V(v);
       else if (v === "results" && result) V(v);
       else V("home");
@@ -488,7 +502,9 @@ export default function Atelier() {
             <button
               key={v}
               className={
-                view === v || (view === "results" && v === "home")
+                view === v ||
+                (view === "results" && v === "home") ||
+                (view === "humanizer" && v === "plagiat")
                   ? "active"
                   : ""
               }
@@ -664,6 +680,23 @@ export default function Atelier() {
                       Ouvrir le studio
                     </button>
                   </section>
+                  <section className="card integrity-launch">
+                    <div className="peekhead">
+                      <FileSearch />
+                      <h2>Plagiat et style</h2>
+                    </div>
+                    <div className="line wrap">
+                      <button className="textbtn" onClick={() => go("plagiat")}>
+                        Vérifier les similitudes
+                      </button>
+                      <button
+                        className="textbtn"
+                        onClick={() => go("humanizer")}
+                      >
+                        Reformuler un passage
+                      </button>
+                    </div>
+                  </section>
                   <section className="card national-preview">
                     <div className="peekhead">
                       <GraduationCap />
@@ -693,6 +726,19 @@ export default function Atelier() {
               {...{ section, track, kind, account, save, handleError, refresh }}
               change={choose}
               setKind={chooseKind}
+            />
+          )}
+          {["plagiat", "humanizer"].includes(view) && !accountReady && (
+            <p role="status">Ouverture des outils…</p>
+          )}
+          {["plagiat", "humanizer"].includes(view) && accountReady && (
+            <Integrity
+              key={owner}
+              view={view}
+              go={go}
+              account={account}
+              selectedFile={file}
+              handleError={handleError}
             />
           )}
           {view === "guides" && (
@@ -768,6 +814,13 @@ export default function Atelier() {
               {msg}
               {status}
               {busytext}
+              <button
+                className="outline compact review-from-file"
+                onClick={() => go("plagiat")}
+              >
+                <FileSearch />
+                Vérifier les similitudes de ce document
+              </button>
               <div className="resultsbar">
                 <h2>
                   {result.issues.length} point

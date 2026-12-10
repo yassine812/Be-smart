@@ -11,6 +11,7 @@ npm ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_atelier.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_approvals.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_web_scans.sql
 npm run dev
 ```
 
@@ -57,3 +58,11 @@ Les fichiers sont traités en mémoire pour les contrôles et l’export. L’hi
 `npm test` vérifie le débit concurrent, les budgets séparés et la confirmation des paiements avec un prestataire simulé. `npm run build` produit le Worker et les ressources du site.
 
 La typographie utilise DM Sans et Instrument Serif sous licence SIL Open Font License. Le lecteur PDF repose sur PDF.js ; le moteur de texte local utilise wllama et llama.cpp.
+
+## Plagiat et style
+
+La vue `#plagiat` accepte DOCX, PPTX, PDF texte, TXT et les passages collés. La comparaison locale recherche les suites d’au moins huit mots, en conservant les emplacements de l’original et des sources. Un même mot retrouvé dans plusieurs sources compte une seule fois dans le pourcentage. La recherche Wikipédia interroge l’édition choisie avec jusqu’à cinq extraits prévisualisables et compare le texte des articles trouvés. Les résultats précisent la couverture de la recherche.
+
+La recherche Web étendue apparaît quand le serveur dispose de `QUETEXT_API_KEY`. Le bouton transmet le texte à Quetext, qui utilise le portefeuille API du compte marchand. La migration `drizzle/0002_web_scans.sql` rattache chaque analyse à son propriétaire et à l’empreinte du texte. Une demande identique retrouve le même rapport chez le prestataire. Les clés restent sur le serveur. [API Quetext](https://www.quetext.com/developers-api)
+
+La vue `#humanizer` permet la révision rapide en français ou la réécriture approfondie avec le moteur linguistique existant. Les citations explicites, références entre crochets, liens et chiffres sont protégés pendant la transformation. Le texte proposé est éditable avant validation et export TXT.

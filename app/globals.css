@@ -1812,3 +1812,244 @@ dialog p {
     animation: none;
   }
 }
+.integrity-tabs {
+  width: min(100%, 630px);
+  margin: 0 0 20px;
+}
+.integrity-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(235px, 1fr);
+  gap: 21px;
+  align-items: start;
+}
+.integrity-main,
+.integrity-form,
+.integrity-result {
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+}
+.integrity-form > h2,
+.provider-card h2,
+.integrity-result h2,
+.integrity-launch h2 {
+  margin: 0;
+}
+.integrity-form label,
+.integrity-result li {
+  min-width: 0;
+}
+.integrity-form .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.integrity-form > button,
+.integrity-form > .file-choice,
+.source-entry > button {
+  justify-self: start;
+}
+.integrity-form .line svg,
+.provider-card h2 svg,
+.integrity-form > button svg,
+.file-choice svg {
+  width: 17px;
+  height: 17px;
+}
+.review-source,
+.source-entry {
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+  padding: 16px 0 0;
+}
+.review-source > p,
+.provider-card p,
+.style-proposal > p,
+.integrity-result > p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.provider-card h2,
+.integrity-launch .peekhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.provider-card > p {
+  margin: 8px 0 15px;
+}
+.provider-card ul,
+.match-list,
+.source-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.provider-card li + li,
+.match-list li + li {
+  border-top: 1px solid var(--border);
+}
+.provider-card li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  color: var(--blue);
+  font-size: 0.9rem;
+}
+.provider-card > small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.file-choice {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  width: fit-content;
+  text-align: center;
+}
+.file-choice input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-choice:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.file-choice.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.loaded-doc,
+.source-chips li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #eef2fa;
+  border-radius: 7px;
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+}
+.loaded-doc > svg {
+  flex: none;
+}
+.loaded-doc span {
+  flex: 1;
+  min-width: 0;
+}
+.loaded-doc small {
+  display: block;
+}
+.loaded-doc button,
+.source-chips button {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.source-chips li {
+  max-width: 100%;
+  font-size: 0.83rem;
+}
+.match-list li {
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.passage {
+  margin: 7px 0;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.passage mark {
+  background: #fff0b7;
+  color: #473810;
+  border-radius: 2px;
+}
+.match-source {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.match-source a {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.match-source svg {
+  display: inline;
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.score-block {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  background: #eef3fa;
+  border-radius: 9px;
+}
+.score-block b {
+  font:
+    2.7rem/1 "Instrument Serif",
+    Georgia,
+    serif;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.score-block span {
+  font-size: 0.88rem;
+}
+.review-from-file {
+  margin: 8px 0;
+}
+.integrity-launch .line {
+  margin-top: 12px;
+}
+.integrity-launch .textbtn {
+  font-size: 0.87rem;
+}
+.review-source details,
+.integrity-result details {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.integrity-result details ul,
+.review-source details ul {
+  padding-left: 18px;
+  margin: 8px 0;
+}
+.style-proposal .iconbox {
+  margin: 0;
+}
+.integrity-grid textarea {
+  min-height: 80px;
+}
+.integrity-form textarea:disabled {
+  opacity: 0.8;
+}
+@media (max-width: 780px) {
+  .integrity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .style-proposal {
+    min-height: 165px;
+  }
+}
+@media (max-width: 430px) {
+  .integrity-tabs button {
+    font-size: 0.78rem;
+  }
+  .integrity-form .two {
+    grid-template-columns: 1fr;
+  }
+}
