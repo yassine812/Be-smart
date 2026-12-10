@@ -34,6 +34,7 @@ const media = {
 };
 export default function OfficeWorkspace({
   doc,
+  navigationDraft,
   owner,
   leave,
   openAnother,
@@ -286,7 +287,10 @@ export default function OfficeWorkspace({
   };
   useLayoutEffect(() => {
     active.current = true;
+    const draft = { id: doc.id, flush: () => afterChange.current.save() };
+    navigationDraft.current = draft;
     return () => {
+      if (navigationDraft.current === draft) navigationDraft.current = null;
       active.current = false;
       clearTimeout(timer.current);
       if (rev.current !== saved.current)

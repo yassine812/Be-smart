@@ -134,6 +134,7 @@ export default function Atelier() {
     [recentLimit, RL] = useState(10),
     [note, N] = useState(""),
     [progress, Z] = useState(0);
+  const navigationDraft = useRef(null);
   const input = useRef(),
     dialog = useRef(),
     currentRun = useRef(false);
@@ -180,8 +181,21 @@ export default function Atelier() {
     history(owner);
   }, [owner]);
   useEffect(() => {
-    const read = () => {
+    const read = async () => {
       const hash = location.hash.slice(1);
+      const draft = navigationDraft.current;
+      if (draft && hash !== "edition/" + draft.id) {
+        try {
+          await draft.flush();
+        } catch (error) {
+          if (location.hash.slice(1) === hash) {
+            window.history.replaceState(null, "", "#edition/" + draft.id);
+            E(error.message);
+          }
+          return;
+        }
+        if (location.hash.slice(1) !== hash) return;
+      }
       const edition = /^edition\/([a-z0-9-]+)$/i.exec(hash);
       if (edition) {
         setDocId(edition[1]);
@@ -411,6 +425,7 @@ export default function Atelier() {
     s = section,
     t = track,
     saveHistory = true,
+    sourceDraftId = null,
   ) {
     if (!f || currentRun.current) return;
     currentRun.current = true;
@@ -424,7 +439,7 @@ export default function Atelier() {
       B("Vérification du référentiel…");
       const r = await post("inspect", p);
       F(f);
-      R({ ...r, name: f.name, k, s, t, pdf: !!p.pages });
+      R({ ...r, name: f.name, k, s, t, pdf: !!p.pages, sourceDraftId });
       P(p);
       U({});
       I("");
@@ -738,6 +753,7 @@ export default function Atelier() {
               <OfficeWorkspace
                 key={doc.id}
                 doc={doc}
+                navigationDraft={navigationDraft}
                 owner={owner}
                 openError={error}
                 onPersist={(row) =>
@@ -750,7 +766,7 @@ export default function Atelier() {
                 onLimit={handleError}
                 refresh={refresh}
                 history={() => history(owner)}
-                detail={(f, k, s, t) => analyze(f, k, s, t, false)}
+                detail={(f, k, s, t) => analyze(f, k, s, t, false, doc.id)}
               />
             ) : (
               <p className="office-loading" role="status">
@@ -962,7 +978,7 @@ export default function Atelier() {
                       result.k,
                       result.s,
                       result.t,
-                      doc?.name === result.name ? doc : null,
+                      doc?.id === result.sourceDraftId ? doc : null,
                     )
                   }
                 >
