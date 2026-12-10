@@ -124,6 +124,7 @@ export default function Atelier() {
     [file, F] = useState(null),
     [drag, G] = useState(false);
   const [account, A] = useState(null),
+    [accountReady, setAccountReady] = useState(false),
     [rows, H] = useState([]),
     [result, R] = useState(null),
     [payload, P] = useState(null),
@@ -147,7 +148,10 @@ export default function Atelier() {
         A(a);
         return a;
       }
-    } catch {}
+    } catch {
+    } finally {
+      setAccountReady(true);
+    }
   }
   useEffect(() => {
     try {
@@ -681,7 +685,10 @@ export default function Atelier() {
               </div>
             </>
           )}
-          {view === "studio" && (
+          {view === "studio" && !accountReady && (
+            <p role="status">Ouverture du studio…</p>
+          )}
+          {view === "studio" && accountReady && (
             <Studio
               {...{ section, track, kind, account, save, handleError, refresh }}
               change={choose}
