@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Square, LoaderCircle } from "lucide-react";
-import { evidence, writingSystem, writingTasks } from "../lib/drafting";
+import {
+  assembleReport,
+  evidence,
+  writingSystem,
+  writingTasks,
+} from "../lib/drafting";
 import { post, localCompletion } from "../lib/client";
 export default function DraftEditor({
   brief,
@@ -14,14 +19,53 @@ export default function DraftEditor({
   onBusy,
 }) {
   const english = brief.language === "en";
-  const tasks = writingTasks(section, track, kind, brief.language),
+  const full = kind === "report" && brief.reportVersion === "2";
+  const signature = JSON.stringify(brief);
+  const cacheKey =
+    "besmart-writing:" +
+    JSON.stringify([chat, section, track, kind, brief.language || "fr"]);
+  const tasks = writingTasks(section, track, kind, brief.language, brief),
     [progress, P] = useState(""),
     [err, E] = useState(""),
-    [open, O] = useState(false);
+    [open, O] = useState(full);
   const [parts, Set] = useState({});
   const ctl = useRef(null);
+  function suppliedSummaries() {
+    const entries = [
+      ["Résumé", brief.summary, brief.keywords, "Mots-clés"],
+      ["Abstract", brief.abstractEn, brief.keywordsEn, "Keywords"],
+      ["ملخص", brief.abstractAr, brief.keywordsAr, "الكلمات المفتاحية"],
+    ];
+    return Object.fromEntries(
+      entries
+        .filter(([, text]) => text?.trim())
+        .map(([key, text, terms, label]) => [
+          key,
+          [text, terms && label + " · " + terms].filter(Boolean).join("\n"),
+        ]),
+    );
+  }
   useEffect(() => () => ctl.current?.abort(), []);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+      if (saved?.signature === signature) {
+        Set(saved.parts);
+        onChange(saved.parts);
+      } else if (full) {
+        const existing = suppliedSummaries();
+        Set(existing);
+        onChange(existing);
+      }
+    } catch {}
+  }, [cacheKey, signature, onChange]);
   function write(value) {
+    try {
+      sessionStorage.setItem(
+        cacheKey,
+        JSON.stringify({ signature, parts: value }),
+      );
+    } catch {}
     Set(value);
     onChange(value);
   }
@@ -39,18 +83,25 @@ export default function DraftEditor({
         P(label);
         const text = cloud
           ? (
-              await post("compose", {
-                kind,
-                section,
-                chat,
-                track,
-                brief: JSON.stringify(brief),
-                index: i,
-              })
+              await post(
+                "compose",
+                {
+                  kind,
+                  section,
+                  chat,
+                  track,
+                  brief: JSON.stringify(brief),
+                  index: i,
+                },
+                false,
+                controller.signal,
+              )
             ).text
           : await localCompletion(
               writingSystem,
-              task.instruction + "\n\nNotes du projet\n" + evidence(brief),
+              task.instruction +
+                "\n\nNotes du projet\n" +
+                evidence(brief, true),
               (s) => P(label + " · " + s),
               controller.signal,
             );
@@ -69,20 +120,22 @@ export default function DraftEditor({
   }
   return (
     <div className="drafteditor">
-      <label>
-        <input
-          type="checkbox"
-          checked={open}
-          disabled={!!progress}
-          onChange={(e) => {
-            O(e.target.checked);
-            onChange(e.target.checked ? parts : {});
-          }}
-        />{" "}
-        {english
-          ? "Develop sections with the writing assistant"
-          : "Développer le texte avec l’assistant"}
-      </label>
+      {!full && (
+        <label>
+          <input
+            type="checkbox"
+            checked={open}
+            disabled={!!progress}
+            onChange={(e) => {
+              O(e.target.checked);
+              onChange(e.target.checked ? parts : {});
+            }}
+          />{" "}
+          {english
+            ? "Develop sections with the writing assistant"
+            : "Développer le texte avec l’assistant"}
+        </label>
+      )}
       {open && (
         <>
           <p>
@@ -98,6 +151,33 @@ export default function DraftEditor({
                 : " Le modèle local télécharge environ 986 Mo à sa première utilisation."}
           </p>
           <div className="line wrap">
+            {full && (
+              <button
+                type="button"
+                className="outline compact"
+                disabled={
+                  !!progress ||
+                  tasks
+                    .filter(
+                      (t) => !["Résumé", "Abstract", "ملخص"].includes(t.title),
+                    )
+                    .every((t) => parts[t.title]?.trim())
+                }
+                onClick={() => {
+                  const seed = assembleReport(brief, section, track);
+                  write({
+                    ...seed,
+                    ...Object.fromEntries(
+                      Object.entries(parts).filter(([, v]) => v.trim()),
+                    ),
+                  });
+                }}
+              >
+                {english
+                  ? "Assemble my approved notes"
+                  : "Assembler mes réponses validées"}
+              </button>
+            )}
             <button
               type="button"
               className="outline compact"
@@ -107,7 +187,13 @@ export default function DraftEditor({
               onClick={develop}
             >
               <Sparkles />
-              {english ? "Draft the sections" : "Rédiger les parties"}
+              {full
+                ? english
+                  ? "Draft full report"
+                  : "Rédiger le rapport complet"
+                : english
+                  ? "Draft the sections"
+                  : "Rédiger les parties"}
             </button>
             {progress && (
               <button
@@ -126,20 +212,32 @@ export default function DraftEditor({
             </p>
           )}
           {err && <p className="error">{err}</p>}
+          {full && (
+            <p role="status">
+              {Object.values(parts).filter((t) => t.trim()).length} /{" "}
+              {tasks.length} {english ? "sections ready" : "parties rédigées"}
+            </p>
+          )}
           {tasks
-            .filter((t) => parts[t.title] != null)
+            .filter((t) => full || parts[t.title] != null)
             .map((t) => (
-              <label key={t.title}>
-                {t.title}
-                <textarea
-                  rows={4}
-                  disabled={!!progress}
-                  value={parts[t.title]}
-                  onChange={(e) =>
-                    write({ ...parts, [t.title]: e.target.value })
-                  }
-                />
-              </label>
+              <details key={t.title}>
+                <summary>
+                  {parts[t.title]?.trim() ? "✓ " : ""}
+                  {t.title}
+                </summary>
+                <label>
+                  {t.title}
+                  <textarea
+                    rows={4}
+                    disabled={!!progress}
+                    value={parts[t.title] || ""}
+                    onChange={(e) =>
+                      write({ ...parts, [t.title]: e.target.value })
+                    }
+                  />
+                </label>
+              </details>
             ))}
         </>
       )}

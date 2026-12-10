@@ -14,6 +14,15 @@ import {
   Send,
 } from "lucide-react";
 import Voice from "./Voice";
+import { questionsFor, softwareProject } from "../lib/report-studio";
+import { diagramSvg, diagramTypes } from "../lib/project-figures";
+import {
+  CompanySearch,
+  DiagramEditor,
+  LogoPicker,
+  imageToPng,
+} from "./ReportStudioTools";
+import { writingTasks } from "../lib/drafting";
 import DraftEditor from "./DraftEditor";
 import { SelectSection } from "./AcademicProfile";
 import { post, localRewrite, localCompletion } from "../lib/client";
@@ -25,8 +34,6 @@ import {
   defaultBrief,
 } from "../lib/catalog";
 import {
-  interview as interviewFrench,
-  interviewEnglish,
   inputLanguage,
   polishEnglish,
   freshChat,
@@ -125,7 +132,11 @@ function Avatar({ phase, busy, english }) {
           src="/coach-avatar.webp"
           width="132"
           height="132"
-          alt="Avatar du studio Be Smart portant un casque audio"
+          alt={
+            english
+              ? "Be Smart coach wearing headphones"
+              : "Accompagnatrice Be Smart portant un casque"
+          }
         />
       </div>
       <div>
@@ -133,13 +144,11 @@ function Avatar({ phase, busy, english }) {
           <i />
           {label}
         </span>
-        <h2>
-          {english ? "Talk to Be Smart" : "En conversation avec Be Smart"}
-        </h2>
+        <h2>{english ? "Your project coach" : "Ton accompagnatrice PFE"}</h2>
         <p>
           {english
             ? "Speak or write in English, French or Tunisian Derja. Review each suggestion before it enters your project."
-            : "Racontez votre PFE en derja, en français ou en anglais. Vous gardez le dernier mot sur chaque formulation."}
+            : "Parle-moi en derja, français ou anglais. On construit ton rapport une réponse à la fois."}
         </p>
       </div>
       <div className="sound-bars" aria-hidden="true">
@@ -169,7 +178,7 @@ export default function Studio(props) {
   }
   return language ? (
     <Conversation
-      key={owner + language}
+      key={owner + language + props.kind}
       {...props}
       owner={owner}
       language={language}
@@ -192,9 +201,10 @@ function Conversation({
   refresh,
 }) {
   const english = language === "en";
-  const interview = english ? interviewEnglish : interviewFrench;
+  const report = kind === "report";
   const suffix = english ? "-en" : "";
-  const key = "marsa-interview-v1-" + owner + suffix;
+  const legacyKey = "marsa-interview-v1-" + owner + suffix;
+  const key = legacyKey + "-" + kind;
   const [spoken, setSpoken] = useState(english ? "en-US" : "ar-TN");
   const [c, setC] = useState(null),
     [text, T] = useState(""),
@@ -218,13 +228,17 @@ function Conversation({
     mounted.current = true;
     let initial;
     try {
-      initial = JSON.parse(sessionStorage.getItem(key) || "null");
+      initial = JSON.parse(
+        sessionStorage.getItem(key) ||
+          sessionStorage.getItem(legacyKey) ||
+          "null",
+      );
       if (
         owner !== "visiteur" &&
         !initial?.turns?.length &&
         !initial?.composer
       ) {
-        const guestKey = "marsa-interview-v1-visiteur" + suffix;
+        const guestKey = "marsa-interview-v1-visiteur" + suffix + "-" + kind;
         const guest = JSON.parse(sessionStorage.getItem(guestKey) || "null");
         if (guest?.chat && (guest.turns?.length || guest.composer)) {
           initial = { ...guest, signature: "" };
@@ -246,6 +260,25 @@ function Conversation({
         ...previous,
         ...(english ? { language: "en" } : {}),
       });
+    }
+    if (report && initial.facts.reportVersion !== "2") {
+      initial = {
+        ...initial,
+        facts: { ...initial.facts, reportVersion: "2", chapterStyle: "roman" },
+        signature: "",
+      };
+      const next =
+        questionsFor(kind, english, initial.facts).find(
+          ([k]) => !initial.approvedFields.includes(k),
+        )?.[0] || "";
+      if (next !== initial.current)
+        initial = {
+          ...initial,
+          current: next,
+          proposal: "",
+          composer: "",
+          dictated: "",
+        };
     }
     if (["en-US", "fr-FR", "ar-TN"].includes(initial.spoken))
       setSpoken(initial.spoken);
@@ -288,6 +321,7 @@ function Conversation({
         {english ? "Opening studio…" : "Ouverture du studio…"}
       </p>
     );
+  const interview = questionsFor(kind, english, c.facts);
   const current = c.current,
     step = interview.find(([id]) => id === current),
     ready = validSelection(section, track),
@@ -316,13 +350,64 @@ function Conversation({
     Mode("replace");
     Edit(false);
   }
-  function accept() {
-    const next = approveTurn(c);
+  function updateFacts(patch) {
+    setC((p) => ({ ...p, facts: { ...p.facts, ...patch }, signature: "" }));
+    Parts({});
+    Done("");
+  }
+  function advance(value, patch = {}) {
+    const cleaned = value.trim();
+    const facts = { ...c.facts, ...patch, [current]: cleaned };
+    let active = c.approvedFields;
+    if (current === "company" && cleaned !== c.facts.company) {
+      Object.assign(facts, {
+        companyResearch: "",
+        companySource: "",
+        companyChecked: "",
+      });
+      active = active.filter((x) => x !== "companyResearch");
+    }
+    if (current === "projectType" && !softwareProject(facts)) {
+      for (const k of [
+        "actors",
+        "frameworks",
+        "stackLanguages",
+        "architecture",
+      ])
+        delete facts[k];
+      active = active.filter(
+        (x) =>
+          !["actors", "frameworks", "stackLanguages", "architecture"].includes(
+            x,
+          ),
+      );
+    }
+    if (current === "delivery" && cleaned !== "Scrum") {
+      delete facts.iterations;
+      active = active.filter((x) => x !== "iterations");
+    }
+    const next = approveTurn(
+      { ...c, facts, approvedFields: active, proposal: cleaned },
+      questionsFor(kind, english, facts),
+    );
     changes(next);
     T(next.facts[next.current] || "");
     Dictated("");
     Mode("replace");
     Edit(false);
+  }
+  function accept() {
+    advance(c.proposal);
+  }
+  function pick(value) {
+    changes({
+      ...c,
+      proposal: value,
+      turns: [...c.turns, { role: "user", text: value, field: current }],
+      signature: "",
+    });
+    T("");
+    Dictated("");
   }
   async function message(e) {
     e.preventDefault();
@@ -383,7 +468,8 @@ function Conversation({
             controller.signal,
           );
       } else {
-        if (current === "student") out = notes;
+        if (["student", "company", "projectType", "delivery"].includes(current))
+          out = notes;
         else if (account?.cloudAI)
           out = (await post("rewrite", { notes, language })).text;
         else if (
@@ -486,6 +572,19 @@ function Conversation({
         await post(action, params);
         setC((p) => ({ ...p, signature }));
       } else {
+        if (report && !account?.ownAccounts && c.facts.diagrams?.length)
+          params.figureImages = JSON.stringify(
+            await Promise.all(
+              c.facts.diagrams.map((d) =>
+                imageToPng(
+                  "data:image/svg+xml;charset=utf-8," +
+                    encodeURIComponent(diagramSvg(d)),
+                  1400,
+                  1200,
+                ),
+              ),
+            ),
+          );
         const file = await post(action, params, true);
         await save(
           file,
@@ -509,9 +608,37 @@ function Conversation({
     }
   }
   const messages = c.turns.filter((t) => t.field === current);
+  const choices =
+    current === "projectType"
+      ? english
+        ? ["Software", "Field study", "Technical project"]
+        : ["Logiciel", "Étude de terrain", "Projet technique"]
+      : current === "delivery"
+        ? softwareProject(c.facts)
+          ? [
+              "Scrum",
+              english ? "V-model" : "Cycle en V",
+              english ? "Iterative" : "Itérative",
+            ]
+          : []
+        : [];
+  const canSkip = [
+    "company",
+    "companyResearch",
+    "frameworks",
+    "stackLanguages",
+    "models",
+    "sources",
+  ].includes(current);
+  const full = report && c.facts.reportVersion === "2";
+  const allWritten =
+    !full ||
+    writingTasks(section, track, kind, language, c.facts).every((t) =>
+      parts[t.title]?.trim(),
+    );
   return (
     <>
-      <div className="page-title">
+      <div className="page-title studio-title">
         <div className="eyeline">
           <Mic /> {english ? "WRITING STUDIO" : "STUDIO DE RÉDACTION"}
         </div>
@@ -526,6 +653,12 @@ function Conversation({
             </>
           )}
         </h1>
+        <KindTabs
+          disabled={locked || voiceActive}
+          uiLanguage={language}
+          kind={kind}
+          change={setKind}
+        />
         <div className="studio-language">
           <label htmlFor="project-language">
             Langue du projet <span>/ Project language</span>
@@ -539,27 +672,36 @@ function Conversation({
             <option value="fr">Français</option>
             <option value="en">English</option>
           </select>
-          <small>
-            {english
-              ? "This conversation and its exports are in English. Your French draft is saved separately."
-              : "La conversation et les exports suivent cette langue. Chaque langue conserve son brouillon."}
-          </small>
         </div>
       </div>
       <div className="workgrid studio chat-layout">
-        <section className="card chat-card">
+        <section className="card chat-card report-conversation">
           <Avatar phase={phase} busy={busy} english={english} />
           {current ? (
             <div className="dialogue">
-              <div className="question-line">
-                <small>
-                  {step[1]} ·{" "}
-                  {interview.findIndex(([key]) => key === current) + 1}{" "}
-                  {english ? "of" : "sur"} {interview.length}
-                </small>
-                <h3>{step[2]}</h3>
-              </div>
-              <div ref={turnList} className="messages" aria-live="polite">
+              <div
+                ref={turnList}
+                className="messages studio-thread"
+                role="log"
+                aria-live="polite"
+              >
+                {c.turns
+                  .filter((t) => t.role === "approval" && t.field !== current)
+                  .map((t, i) => (
+                    <div className="past-exchange" key={i}>
+                      <span>
+                        {interview.find(([id]) => id === t.field)?.[1] ||
+                          t.field}
+                      </span>
+                      <p dir="auto">
+                        {t.text || (english ? "Skipped" : "Passé")}
+                      </p>
+                    </div>
+                  ))}
+                <div key={current} className="question-line coach-bubble">
+                  <small>Be Smart · {step?.[1]}</small>
+                  <h3>{step?.[2]}</h3>
+                </div>
                 {messages.map((t, i) => (
                   <div key={i} className={"turn turn-" + t.role}>
                     <small>
@@ -593,7 +735,76 @@ function Conversation({
                   </div>
                 ))}
               </div>
-              {c.proposal && (
+              {choices.length > 0 && !c.proposal && (
+                <div className="answer-choices">
+                  {choices.map((v) => (
+                    <button
+                      type="button"
+                      key={v}
+                      disabled={locked || voiceActive}
+                      onClick={() => pick(v)}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {current === "companyResearch" && (
+                <CompanySearch
+                  key={c.facts.company}
+                  name={c.facts.company}
+                  en={english}
+                  disabled={locked}
+                  choose={(source) => {
+                    changes({
+                      ...c,
+                      proposal: source.text,
+                      facts: {
+                        ...c.facts,
+                        companySource: source.url,
+                        companyChecked: source.checked,
+                      },
+                      signature: "",
+                      turns: [
+                        ...c.turns,
+                        {
+                          field: current,
+                          role: "assistant",
+                          text: source.text,
+                        },
+                      ],
+                    });
+                  }}
+                />
+              )}
+              {current === "models" && (
+                <>
+                  <DiagramEditor
+                    facts={c.facts}
+                    value={c.facts.diagrams}
+                    en={english}
+                    disabled={locked}
+                    update={(diagrams) => updateFacts({ diagrams })}
+                  />
+                  {!!c.facts.diagrams?.length && (
+                    <button
+                      type="button"
+                      className="primary compact"
+                      onClick={() =>
+                        advance(
+                          c.facts.diagrams
+                            .map((d) => diagramTypes[d.type][english ? 1 : 0])
+                            .join(", "),
+                        )
+                      }
+                    >
+                      <Check />
+                      {english ? "Approve diagrams" : "Valider les diagrammes"}
+                    </button>
+                  )}
+                </>
+              )}
+              {c.proposal && current !== "models" && (
                 <div className="reply-actions">
                   {editing ? (
                     <label>
@@ -618,6 +829,15 @@ function Conversation({
                       messages.at(-1)?.text !== c.proposal) && (
                       <p dir="auto">{c.proposal}</p>
                     )
+                  )}
+                  {current === "companyResearch" && c.facts.companySource && (
+                    <a
+                      href={c.facts.companySource}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {c.facts.companySource}
+                    </a>
                   )}
                   <div className="line wrap">
                     <button
@@ -649,139 +869,178 @@ function Conversation({
                   </div>
                 </div>
               )}
-              <form className="composer" onSubmit={message}>
-                {c.proposal && (
-                  <label>
-                    {english
-                      ? "Continue with this answer"
-                      : "Continuer sur cette réponse"}
-                    <select
-                      value={mode}
-                      disabled={locked || voiceActive}
-                      onChange={(e) => Mode(e.target.value)}
-                    >
-                      <option value="replace">
-                        {english
-                          ? "Replace this answer"
-                          : "Proposer une autre réponse"}
-                      </option>
-                      <option value="add">
-                        {english ? "Add a detail" : "Ajouter une précision"}
-                      </option>
-                      <option value="revise">
-                        {english
-                          ? "Request a change"
-                          : "Demander une modification"}
-                      </option>
-                    </select>
-                  </label>
-                )}
-                {live && (
-                  <p className="live-transcript" aria-live="polite" dir="auto">
-                    <AudioLines />
-                    {live}
-                  </p>
-                )}
-                <label htmlFor="chat-input">
-                  {dictated
-                    ? english
-                      ? "Review your transcript"
-                      : "Votre transcription à relire"
-                    : english
-                      ? "Your answer"
-                      : "Votre réponse"}
-                </label>
-                <textarea
-                  id="chat-input"
-                  dir="auto"
-                  rows={3}
-                  maxLength={9000}
-                  value={text}
-                  readOnly={locked || voiceActive}
-                  placeholder={
-                    c.proposal
-                      ? english
-                        ? "Tell Be Smart what you want to change…"
-                        : "Dites à Be Smart ce que vous souhaitez changer…"
-                      : english
-                        ? "Type here or use your microphone…"
-                        : "Écrivez ici ou utilisez le micro…"
-                  }
-                  onChange={(e) => T(e.target.value)}
-                />
-                <Voice
-                  lang={spoken}
-                  setLang={setSpoken}
-                  english={english}
-                  disabled={locked}
-                  cloud={account?.cloudAI}
-                  onInterim={Live}
-                  onState={Phase}
-                  onText={(v) => {
-                    T((p) => [p.trim(), v].filter(Boolean).join(" "));
-                    Dictated((p) => [p, v].filter(Boolean).join(" "));
-                  }}
-                />
-                {!account?.cloudAI && (
-                  <details className="model-options">
-                    <summary>
-                      {english
-                        ? "Rewriting options"
-                        : "Options de reformulation"}
-                    </summary>
+              {current !== "models" && current !== "companyResearch" && (
+                <form className="composer" onSubmit={message}>
+                  {c.proposal && (
                     <label>
-                      {english ? "Writing mode" : "Mode de rédaction"}
+                      {english
+                        ? "Continue with this answer"
+                        : "Continuer sur cette réponse"}
                       <select
-                        value={langMode}
-                        disabled={locked}
-                        onChange={(e) => LangMode(e.target.value)}
+                        value={mode}
+                        disabled={locked || voiceActive}
+                        onChange={(e) => Mode(e.target.value)}
                       >
-                        <option value="auto">
+                        <option value="replace">
                           {english
-                            ? "Automatic · English, French and Derja"
-                            : "Automatique · français, derja et anglais"}
+                            ? "Replace this answer"
+                            : "Proposer une autre réponse"}
                         </option>
-                        <option value="model">
+                        <option value="add">
+                          {english ? "Add a detail" : "Ajouter une précision"}
+                        </option>
+                        <option value="revise">
                           {english
-                            ? "Advanced rewriting"
-                            : "Reformulation linguistique approfondie"}
+                            ? "Request a change"
+                            : "Demander une modification"}
                         </option>
                       </select>
                     </label>
-                    <small>
-                      {english
-                        ? "Short English answers can be revised immediately. Cross-language translation and advanced rewriting download a model on first use."
-                        : "Les réponses courtes en français ou en anglais bénéficient d’une révision immédiate. La traduction et la rédaction approfondie téléchargent un modèle au premier usage."}
-                    </small>
-                  </details>
-                )}
-                <div className="compose-send">
-                  <button
-                    type="submit"
-                    className="primary compact"
-                    disabled={locked || voiceActive || !text.trim()}
-                  >
-                    <Send />
-                    {english ? "Send to Be Smart" : "Envoyer à Be Smart"}
-                  </button>
-                  {!!err && text.trim() && !locked && (
-                    <button type="button" className="textbtn" onClick={manual}>
-                      {english
-                        ? "Use my original text"
-                        : "Proposer mon texte tel quel"}
-                    </button>
                   )}
-                  {ctl.current && (
-                    <button
-                      type="button"
-                      className="textbtn"
-                      onClick={() => ctl.current?.abort()}
+                  {live && (
+                    <p
+                      className="live-transcript"
+                      aria-live="polite"
+                      dir="auto"
                     >
-                      {english ? "Stop" : "Interrompre"}
-                    </button>
+                      <AudioLines />
+                      {live}
+                    </p>
                   )}
-                </div>
-              </form>
+                  <label htmlFor="chat-input">
+                    {dictated
+                      ? english
+                        ? "Review your transcript"
+                        : "Votre transcription à relire"
+                      : english
+                        ? "Your answer"
+                        : "Votre réponse"}
+                  </label>
+                  <textarea
+                    id="chat-input"
+                    dir="auto"
+                    rows={3}
+                    maxLength={9000}
+                    value={text}
+                    readOnly={locked || voiceActive}
+                    placeholder={
+                      c.proposal
+                        ? english
+                          ? "Tell Be Smart what you want to change…"
+                          : "Dites à Be Smart ce que vous souhaitez changer…"
+                        : english
+                          ? "Type here or use your microphone…"
+                          : "Écrivez ici ou utilisez le micro…"
+                    }
+                    onChange={(e) => T(e.target.value)}
+                  />
+                  <Voice
+                    lang={spoken}
+                    setLang={setSpoken}
+                    english={english}
+                    disabled={locked}
+                    cloud={account?.cloudAI}
+                    onInterim={Live}
+                    onState={Phase}
+                    onText={(v) => {
+                      T((p) => [p.trim(), v].filter(Boolean).join(" "));
+                      Dictated((p) => [p, v].filter(Boolean).join(" "));
+                    }}
+                  />
+                  {!account?.cloudAI && (
+                    <details className="model-options">
+                      <summary>
+                        {english
+                          ? "Rewriting options"
+                          : "Options de reformulation"}
+                      </summary>
+                      <label>
+                        {english ? "Writing mode" : "Mode de rédaction"}
+                        <select
+                          value={langMode}
+                          disabled={locked}
+                          onChange={(e) => LangMode(e.target.value)}
+                        >
+                          <option value="auto">
+                            {english
+                              ? "Automatic · English, French and Derja"
+                              : "Automatique · français, derja et anglais"}
+                          </option>
+                          <option value="model">
+                            {english
+                              ? "Advanced rewriting"
+                              : "Reformulation linguistique approfondie"}
+                          </option>
+                        </select>
+                      </label>
+                      <small>
+                        {english
+                          ? "Short English answers can be revised immediately. Cross-language translation and advanced rewriting download a model on first use."
+                          : "Les réponses courtes en français ou en anglais bénéficient d’une révision immédiate. La traduction et la rédaction approfondie téléchargent un modèle au premier usage."}
+                      </small>
+                    </details>
+                  )}
+                  <div className="compose-send">
+                    <button
+                      type="submit"
+                      className="primary compact"
+                      disabled={locked || voiceActive || !text.trim()}
+                    >
+                      <Send />
+                      {english ? "Send to Be Smart" : "Envoyer à Be Smart"}
+                    </button>
+                    {!!err && text.trim() && !locked && (
+                      <button
+                        type="button"
+                        className="textbtn"
+                        onClick={manual}
+                      >
+                        {english
+                          ? "Use my original text"
+                          : "Proposer mon texte tel quel"}
+                      </button>
+                    )}
+                    {ctl.current && (
+                      <button
+                        type="button"
+                        className="textbtn"
+                        onClick={() => ctl.current?.abort()}
+                      >
+                        {english ? "Stop" : "Interrompre"}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+              {canSkip && (
+                <button
+                  type="button"
+                  className="textbtn skip-step"
+                  disabled={locked || voiceActive}
+                  onClick={() =>
+                    advance(
+                      "",
+                      current === "models"
+                        ? { diagrams: [] }
+                        : current === "companyResearch"
+                          ? { companySource: "", companyChecked: "" }
+                          : {},
+                    )
+                  }
+                >
+                  {current === "company"
+                    ? english
+                      ? "Project without a host"
+                      : "Projet sans organisme d’accueil"
+                    : current === "companyResearch"
+                      ? english
+                        ? "Continue with my own notes"
+                        : "Continuer avec mes observations"
+                      : english
+                        ? "Skip this step"
+                        : "Passer cette étape"}
+                </button>
+              )}
             </div>
           ) : (
             <div className="dialogue review">
@@ -815,24 +1074,26 @@ function Conversation({
                     : "Couverture, références et résumés"}
                 </summary>
                 <div className="stack">
-                  {extras.map(([id, label]) => (
-                    <label key={id}>
-                      {english ? extraEnglish[id] : label}
-                      <textarea
-                        disabled={locked}
-                        rows={2}
-                        maxLength={9000}
-                        value={c.facts[id] || ""}
-                        onChange={(e) =>
-                          changes({
-                            ...c,
-                            facts: { ...c.facts, [id]: e.target.value },
-                            signature: "",
-                          })
-                        }
-                      />
-                    </label>
-                  ))}
+                  {extras
+                    .filter(([id]) => !report || id !== "company")
+                    .map(([id, label]) => (
+                      <label key={id}>
+                        {english ? extraEnglish[id] : label}
+                        <textarea
+                          disabled={locked}
+                          rows={2}
+                          maxLength={9000}
+                          value={c.facts[id] || ""}
+                          onChange={(e) =>
+                            changes({
+                              ...c,
+                              facts: { ...c.facts, [id]: e.target.value },
+                              signature: "",
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
                 </div>
               </details>
               {!ready && (
@@ -888,7 +1149,7 @@ function Conversation({
                     type="button"
                     className="primary"
                     onClick={() => finish("generate")}
-                    disabled={locked}
+                    disabled={locked || !allWritten}
                   >
                     <Download />
                     {english
@@ -948,6 +1209,97 @@ function Conversation({
                     ? "General guidance for this format and programme."
                     : "Conseils généraux pour ce format et ce parcours."}
             </p>
+          )}
+          {report && ready && (
+            <LogoPicker
+              key={section}
+              section={section}
+              facts={c.facts}
+              update={updateFacts}
+              en={english}
+              disabled={locked || voiceActive}
+            />
+          )}
+          {report && (
+            <div className="chapter-pref">
+              <label>
+                {english ? "Chapter numbering" : "Numérotation des chapitres"}
+                <select
+                  value={c.facts.chapterStyle || "roman"}
+                  disabled={locked || voiceActive}
+                  onChange={(e) =>
+                    updateFacts({ chapterStyle: e.target.value })
+                  }
+                >
+                  <option value="roman">Chapitre I, II, III</option>
+                  <option value="guide">
+                    {english
+                      ? "Department guide"
+                      : "Suivre le guide du parcours"}
+                  </option>
+                  <option value="decimal">Chapitre 1, 2, 3</option>
+                </select>
+              </label>
+              {ready &&
+                c.facts.chapterStyle === "roman" &&
+                profileFor(section, track, "report").chapterRules
+                  ?.headingNumberScheme?.value === "decimal" && (
+                  <small>
+                    {english
+                      ? "Your programme guide illustrates decimal chapter numbers."
+                      : "Le guide du parcours illustre les chapitres en chiffres arabes."}
+                  </small>
+                )}
+            </div>
+          )}
+          {report && ready && (
+            <details className="studio-sources">
+              <summary>
+                {english ? "Writing references" : "Repères de rédaction"}
+              </summary>
+              {forProfile.map((g) => (
+                <p key={g.id}>
+                  <a href={g.url} target="_blank" rel="noreferrer">
+                    {g.title}
+                  </a>
+                </p>
+              ))}
+              {section === "atofu-8241" &&
+                profileFor(section, track).workshop && (
+                  <p>{profileFor(section, track).formatGuide?.title}</p>
+                )}
+              {softwareProject(c.facts) && (
+                <p>
+                  <a
+                    href="https://www.omg.org/spec/UML/2.5.1"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    OMG · UML 2.5.1
+                  </a>
+                </p>
+              )}
+              {c.facts.delivery === "Scrum" && (
+                <p>
+                  <a
+                    href="https://scrumguides.org/scrum-guide.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Schwaber &amp; Sutherland · Scrum Guide
+                  </a>
+                </p>
+              )}
+              {!forProfile.length &&
+                !profileFor(section, track).workshop &&
+                !softwareProject(c.facts) && (
+                  <p>
+                    {english
+                      ? "General project-writing guidance applies."
+                      : "Repères généraux de rédaction pour ce parcours."}
+                  </p>
+                )}
+            </details>
           )}
           <div className="interview-index">
             <h3>{english ? "Your project brief" : "Votre fiche"}</h3>
@@ -1010,6 +1362,9 @@ function Conversation({
                   changes(
                     freshChat(crypto.randomUUID(), {
                       ...defaultBrief,
+                      ...(report
+                        ? { reportVersion: "2", chapterStyle: "roman" }
+                        : {}),
                       ...(english ? { language: "en" } : {}),
                     }),
                   );

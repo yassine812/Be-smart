@@ -10,3 +10,11 @@ export async function authEndpoint() {
 }
 export const transferEndpoint = authEndpoint;
 export async function attachUpload() {}
+
+export async function renderReportFigures(diagrams, form) {
+  if (!diagrams?.length) return [];
+  const images = JSON.parse(form.get("figureImages") || "[]");
+  if (images.length !== diagrams.length)
+    throw Error("Relisez les diagrammes avant de générer le rapport.");
+  return diagrams.map((d, i) => ({ type: d.type, png: images[i] }));
+}

@@ -68,3 +68,19 @@ export async function authEndpoint(req) {
   return accounts().handler(req);
 }
 export { transferEndpoint, attachUpload } from "./transfers.js";
+
+export async function renderReportFigures(diagrams) {
+  if (!diagrams?.length) return [];
+  const { default: sharp } = await import("sharp");
+  const { diagramSvg } = await import("../lib/project-figures.js");
+  return Promise.all(
+    diagrams.map(async (d) => ({
+      type: d.type,
+      png: (
+        await sharp(Buffer.from(diagramSvg(d)), { density: 115 })
+          .png({ palette: true })
+          .toBuffer()
+      ).toString("base64"),
+    })),
+  );
+}

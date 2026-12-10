@@ -15,7 +15,11 @@ import {
   studentId,
   attachUpload,
   requestOrigin,
+  renderReportFigures,
 } from "#be-smart-platform";
+import { reportFields } from "../../../../lib/report-studio.js";
+import { cleanDiagrams } from "../../../../lib/project-figures.js";
+import { pngInfo } from "../../../../lib/report-media.js";
 import { validSelection, defaultBrief } from "../../../../lib/catalog.js";
 import { openOffice, writeOffice } from "../../../../lib/office.js";
 import {
@@ -113,6 +117,23 @@ function validBrief(b, section) {
   if (b.language != null && !["fr", "en"].includes(b.language))
     throw failure("Langue du projet inconnue.");
   if (b.language === "en") safe.language = "en";
+  if (b.reportVersion === "2") {
+    for (const k of reportFields)
+      safe[k] = typeof b[k] === "string" ? b[k].trim().slice(0, 14000) : "";
+    safe.chapterStyle = ["guide", "decimal", "roman"].includes(b.chapterStyle)
+      ? b.chapterStyle
+      : "roman";
+    try {
+      safe.diagrams = cleanDiagrams(b.diagrams);
+      if (b.logoSchool === section && b.facultyLogo) {
+        pngInfo(b.facultyLogo);
+        safe.facultyLogo = b.facultyLogo;
+        safe.logoSchool = section;
+      }
+    } catch (err) {
+      throw failure(err.message);
+    }
+  }
   safe.parts = {};
   if (b.parts && typeof b.parts === "object")
     for (const [k, v] of Object.entries(b.parts).slice(0, 15))
@@ -283,7 +304,7 @@ export async function POST(req, ctx) {
         )
           throw failure("Parcours invalide.");
         const b = validBrief(JSON.parse(f.get("brief")), section),
-          task = writingTasks(section, track, kind, b.language)[
+          task = writingTasks(section, track, kind, b.language, b)[
             Number(f.get("index"))
           ];
         await approval(f, id, section, track, b, false);
@@ -351,9 +372,24 @@ export async function POST(req, ctx) {
       const b = validBrief(JSON.parse(f.get("brief") || "{}"), section);
       await approval(f, id, section, track, b, action === "approve");
       if (action === "approve") return send({ approved: true });
+      if (
+        kind === "report" &&
+        b.reportVersion &&
+        writingTasks(section, track, kind, b.language, b).some(
+          (t) => !b.parts[t.title],
+        )
+      )
+        throw failure(
+          "Terminez les parties du rapport dans le studio avant le téléchargement.",
+        );
       bytes =
         kind === "report"
-          ? makeReport(b, section, track)
+          ? makeReport(
+              b,
+              section,
+              track,
+              await renderReportFigures(b.diagrams, f),
+            )
           : await makeDeck(
               presentationContent(b, section, track),
               section,

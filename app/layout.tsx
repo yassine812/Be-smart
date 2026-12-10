@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./landing.css";
 import "./atelier-design.css";
+import "./studio.css";
 export const metadata: Metadata = {
   title: "Be Smart · L’atelier PFE tunisien",
   description:

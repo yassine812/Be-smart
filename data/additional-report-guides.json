@@ -717,5 +717,52 @@
         "type": "manual"
       }
     ]
+  },
+  {
+    "id": "isetn-cadrage-rapport",
+    "schoolId": "atofu-8285",
+    "school": "Institut Supérieur des Etudes Technologiques de Nabeul",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "title": "ISET Nabeul · Guide de rédaction du rapport de fin d’études",
+    "year": "Guide institutionnel non daté",
+    "url": "https://www.isetncommunity.clouds.tn/web/content/slide.slide/78/binary_content?download=true",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Cadrage et démarche",
+        "aliases": [],
+        "action": "Décrivez le fonctionnement existant chez l’organisme d’accueil, la difficulté observée et la démarche retenue. Reliez les étapes du travail à vos décisions et conclusions.",
+        "reference": "§ 3.3, p. 2–3",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isett-ti-redaction-2025",
+    "schoolId": "atofu-8225",
+    "school": "Institut Supérieur des Etudes Technologiques de Tozeur",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "programTerms": [
+      "Technologies de l’Informatique"
+    ],
+    "title": "ISET Tozeur · Présentation du guide de rédaction TI",
+    "year": "10 mai 2025",
+    "url": "https://isett.rnu.tn/fr/events/2/guide-de-redaction-des-rapports-pfe-dep-ti",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Guide du département TI",
+        "aliases": [],
+        "action": "La page du département présente son atelier de rédaction. Demandez la version du guide distribuée au département pour vérifier les consignes détaillées de votre promotion.",
+        "reference": "Présentation de l’atelier du 10 mai 2025",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
   }
 ]

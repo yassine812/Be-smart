@@ -1,0 +1,315 @@
+.studio-title {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 20px;
+  align-items: end;
+}
+.studio-title .eyeline,
+.studio-title h1 {
+  grid-column: 1/-1;
+}
+.studio-title .kindtabs {
+  width: fit-content;
+  margin: 0;
+}
+.studio-title .studio-language {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-title .studio-language label span {
+  display: none;
+}
+.studio-title .studio-language select {
+  width: auto;
+}
+.studio.chat-layout {
+  align-items: start;
+}
+.report-conversation .coach-stage {
+  min-height: 135px;
+  padding: 18px 26px;
+  background:
+    radial-gradient(ellipse at 78% 4%, #e0f5de 0, transparent 55%),
+    linear-gradient(117deg, #e9e1fc, #f7f4fd 58%, #e4efe9);
+  border-bottom: 1px solid #e2dced;
+}
+.report-conversation .coach-portrait {
+  width: 94px;
+  height: 94px;
+  box-shadow:
+    0 0 0 5px #fff9,
+    0 0 0 11px #a390d733;
+}
+.report-conversation .coach-stage p {
+  max-width: 52ch;
+  color: #514b60;
+  margin: 0;
+}
+.report-conversation .coach-stage h2 {
+  margin: 4px 0 5px;
+}
+.report-conversation .dialogue {
+  padding: clamp(16px, 2vw, 27px);
+}
+.report-conversation .studio-thread {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: clamp(240px, 42vh, 490px);
+  min-height: 85px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  padding: 6px 8px 10px 4px;
+  gap: 12px;
+}
+.report-conversation .coach-bubble,
+.report-conversation .turn,
+.past-exchange p {
+  width: fit-content;
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-conversation .coach-bubble,
+.report-conversation .turn-assistant {
+  align-self: flex-start;
+  border: 1px solid #ded7f2;
+  background: #f4f0ff;
+  border-bottom-left-radius: 5px;
+}
+.report-conversation .coach-bubble h3 {
+  font: 600 clamp(1rem, 1.6vw, 1.18rem)/1.42 inherit;
+  font-family: inherit;
+  font-size: 1.08rem;
+  line-height: 1.42;
+  margin: 5px 0 0;
+}
+.report-conversation .turn-user,
+.report-conversation .turn-voice,
+.past-exchange p {
+  align-self: flex-end;
+  background: #e4f3ed;
+  border: 1px solid #c8dfd4;
+  border-bottom-right-radius: 5px;
+}
+.past-exchange {
+  align-self: flex-end;
+  max-width: 92%;
+  display: grid;
+  justify-items: end;
+}
+.past-exchange span,
+.coach-bubble small {
+  font-size: 0.76rem;
+  color: #534970;
+  font-weight: 650;
+}
+.past-exchange p {
+  margin-top: 3px;
+  font-size: 0.9rem;
+}
+.answer-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0;
+}
+.answer-choices button,
+.source-search article button {
+  padding: 6px 12px;
+  border: 1px solid #c8b5eb;
+  border-radius: 20px;
+  color: #4a3184;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+.report-conversation .composer {
+  border: 1px solid #ddd9e7;
+  background: #fdfcfe;
+  border-radius: 18px;
+  padding: 15px;
+  box-shadow: 0 4px 18px #24103d07;
+}
+.report-conversation .composer textarea {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 5px 1px;
+  min-height: 54px;
+}
+.report-conversation .skip-step {
+  margin: 12px 0 0;
+}
+.faculty-logo,
+.chapter-pref {
+  display: grid;
+  gap: 8px;
+  padding-block: 14px;
+  border-top: 1px solid #e6e1eb;
+}
+.faculty-logo img {
+  width: auto;
+  max-width: 145px;
+  max-height: 62px;
+  object-fit: contain;
+}
+.file-pick {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  cursor: pointer;
+}
+.file-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.source-search,
+.diagram-builder {
+  padding: 16px;
+  border: 1px solid #dfd9e9;
+  border-radius: 14px;
+  margin: 10px 0;
+}
+.source-search > p,
+.relation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.source-search form {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.source-search form label {
+  flex: 1;
+  min-width: 0;
+}
+.source-search article {
+  padding: 12px 0;
+  border-bottom: 1px solid #e4dfeb;
+}
+.source-search article p {
+  font-size: 0.94rem;
+}
+.source-search article a {
+  margin-right: 12px;
+}
+.source-search a,
+.reply-actions a {
+  overflow-wrap: anywhere;
+}
+.diagram-builder {
+  display: grid;
+  gap: 12px;
+}
+.diagram-builder button {
+  justify-self: start;
+}
+.diagram-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.diagram-builder figure {
+  margin: 6px 0;
+}
+.diagram-builder figure img {
+  display: block;
+  width: 100%;
+  background: white;
+}
+.diagram-builder figcaption {
+  font-weight: 650;
+}
+.relation {
+  justify-content: space-between;
+}
+.drafteditor details {
+  margin: 5px 0;
+}
+.drafteditor details textarea {
+  width: 100%;
+}
+.studio-thread :focus-visible,
+.file-pick:focus-within {
+  outline: 2px solid #7152b8;
+}
+@keyframes studio-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.84) rotate(-7deg);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.03) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-say {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .report-conversation .coach-portrait {
+    animation: studio-arrive 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  .coach-bubble,
+  .studio-thread .turn:last-child {
+    animation: studio-say 0.32s ease-out both;
+  }
+  .report-conversation .is-listening .coach-portrait {
+    animation: listen 1.4s ease-in-out infinite alternate;
+  }
+}
+@media (max-width: 680px) {
+  .studio-title {
+    display: block;
+  }
+  .studio-title .studio-language {
+    margin-top: 12px;
+  }
+  .report-conversation .coach-stage {
+    min-height: 96px;
+    padding: 14px;
+    flex-direction: row;
+  }
+  .report-conversation .coach-portrait {
+    width: 63px;
+    height: 63px;
+  }
+  .report-conversation .coach-stage h2 {
+    font-size: 1.4rem;
+  }
+  .report-conversation .coach-stage p {
+    font-size: 0.8rem;
+  }
+  .source-search form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .report-conversation .coach-bubble,
+  .past-exchange p {
+    max-width: 96%;
+  }
+}
