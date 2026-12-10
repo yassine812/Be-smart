@@ -35,6 +35,7 @@ const media = {
 export default function OfficeWorkspace({
   doc,
   navigationDraft,
+  uiLanguage = "fr",
   owner,
   leave,
   openAnother,
@@ -45,6 +46,20 @@ export default function OfficeWorkspace({
   onPersist,
   openError,
 }) {
+  const [locale, setLocale] = useState(uiLanguage);
+  const english = locale === "en";
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  useEffect(() => {
+    let value;
+    try {
+      value = localStorage.getItem("be-smart-editor-language");
+    } catch {}
+    setLocale(value === "en" || value === "fr" ? value : uiLanguage);
+  }, [uiLanguage]);
+  useEffect(() => {
+    frame.current?.contentWindow?.beSmartOffice?.setLanguage(locale);
+  }, [locale]);
   const picker = useRef(null),
     frame = useRef(null),
     editor = useRef(null),
@@ -150,7 +165,7 @@ export default function OfficeWorkspace({
     try {
       const file = await snapshot();
       download(file, file.name);
-      update(setInfo, "Copie téléchargée.");
+      update(setInfo, english ? "Copy downloaded." : "Copie téléchargée.");
     } catch (e) {
       update(setError, e.message);
     }
@@ -182,52 +197,63 @@ export default function OfficeWorkspace({
     }
   }
   async function diagnose() {
-    await run(async () => {
-      const file = await snapshot(),
-        version = rev.current,
-        [section, track] = actual();
-      const result = await post("inspect", { file, kind: k, section, track });
-      update(setReport, { ...result, section, track, version });
-      update(setStale, version !== rev.current);
-      update(select, "");
-      update(setLimit, 12);
-    }, "Analyse du document…");
+    await run(
+      async () => {
+        const file = await snapshot(),
+          version = rev.current,
+          [section, track] = actual();
+        const result = await post("inspect", { file, kind: k, section, track });
+        update(setReport, { ...result, section, track, version });
+        update(setStale, version !== rev.current);
+        update(select, "");
+        update(setLimit, 12);
+      },
+      english ? "Reviewing document…" : "Analyse du document…",
+    );
   }
   async function correct(issue) {
-    await run(async () => {
-      const file = await snapshot(),
-        [section, track] = actual();
-      if (
-        !report ||
-        report.version !== rev.current ||
-        report.section !== section ||
-        report.track !== track
-      )
-        throw Error(
-          "Actualisez le diagnostic pour appliquer la correction à la dernière version.",
+    await run(
+      async () => {
+        const file = await snapshot(),
+          [section, track] = actual();
+        if (
+          !report ||
+          report.version !== rev.current ||
+          report.section !== section ||
+          report.track !== track
+        )
+          throw Error(
+            "Actualisez le diagnostic pour appliquer la correction à la dernière version.",
+          );
+        const blob = await post(
+          "fix",
+          { file, kind: k, section, track, issue: issue.id, answer },
+          true,
         );
-      const blob = await post(
-        "fix",
-        { file, kind: k, section, track, issue: issue.id, answer },
-        true,
-      );
-      current.current = { ...current.current, blob, time: Date.now() };
-      ++rev.current;
-      saved.current = rev.current;
-      try {
-        await putDraft();
-      } catch {
-        update(setLocal, false);
-      }
-      update(setDirty, false);
-      update(setReady, false);
-      editor.current = null;
-      update(setBoot, (n) => n + 1);
-      update(setReport, null);
-      update(select, "");
-      update(setInfo, "Correction appliquée au document ouvert.");
-      await refresh();
-    }, "Application de la correction…");
+        current.current = { ...current.current, blob, time: Date.now() };
+        ++rev.current;
+        saved.current = rev.current;
+        try {
+          await putDraft();
+        } catch {
+          update(setLocal, false);
+        }
+        update(setDirty, false);
+        update(setReady, false);
+        editor.current = null;
+        update(setBoot, (n) => n + 1);
+        update(setReport, null);
+        update(select, "");
+        update(
+          setInfo,
+          english
+            ? "Correction applied to the open document."
+            : "Correction appliquée au document ouvert.",
+        );
+        await refresh();
+      },
+      english ? "Applying correction…" : "Application de la correction…",
+    );
   }
   function changeProfile(s, t) {
     setProfile([s, t]);
@@ -249,6 +275,7 @@ export default function OfficeWorkspace({
           bytes: await current.current.blob.arrayBuffer(),
           name: current.current.name,
           kind: k,
+          language: localeRef.current,
         },
         {
           ready(api) {
@@ -336,7 +363,9 @@ export default function OfficeWorkspace({
         hidden
         type="file"
         accept=".docx,.pptx,.pdf"
-        aria-label="Choisir un autre document"
+        aria-label={
+          english ? "Choose another document" : "Choisir un autre document"
+        }
         onChange={(e) => {
           const next = e.target.files[0];
           e.target.value = "";
@@ -349,8 +378,8 @@ export default function OfficeWorkspace({
           className="office-back"
           onClick={() => quit(leave)}
           disabled={!!busy}
-          aria-label="Retour à mon atelier"
-          title="Retour à mon atelier"
+          aria-label={english ? "Back to my workspace" : "Retour à mon atelier"}
+          title={english ? "Back to my workspace" : "Retour à mon atelier"}
         >
           <ArrowLeft />
         </button>
@@ -362,8 +391,8 @@ export default function OfficeWorkspace({
             <button
               type="button"
               className="office-rename"
-              aria-label={"Renommer " + doc.name}
-              title="Renommer le document"
+              aria-label={(english ? "Rename " : "Renommer ") + doc.name}
+              title={english ? "Rename document" : "Renommer le document"}
               onClick={() =>
                 setFileTitle(doc.name.replace(/\.(docx|pptx)$/i, ""))
               }
@@ -373,7 +402,7 @@ export default function OfficeWorkspace({
             </button>
           ) : (
             <input
-              aria-label="Nom du document"
+              aria-label={english ? "Document name" : "Nom du document"}
               maxLength={160}
               autoFocus
               onFocus={(event) => event.target.select()}
@@ -388,19 +417,42 @@ export default function OfficeWorkspace({
           )}
           <small aria-live="polite">
             {dirty
-              ? "Enregistrement…"
+              ? english
+                ? "Saving…"
+                : "Enregistrement…"
               : savedLocally
-                ? "Enregistré sur cet appareil"
-                : "Session en mémoire · téléchargez votre copie"}
+                ? english
+                  ? "Saved on this device"
+                  : "Enregistré sur cet appareil"
+                : english
+                  ? "In memory · download your copy"
+                  : "Session en mémoire · téléchargez votre copie"}
           </small>
         </div>
         <div className="office-commands">
+          <select
+            className="office-locale"
+            aria-label="Langue de l’éditeur / Editor language"
+            value={locale}
+            onChange={(event) => {
+              const value = event.target.value;
+              setLocale(value);
+              try {
+                localStorage.setItem("be-smart-editor-language", value);
+              } catch {}
+            }}
+          >
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+          </select>
           <button
             className="office-ghost"
             onClick={() => picker.current?.click()}
             disabled={!!busy}
-            title="Ouvrir un autre fichier"
-            aria-label="Ouvrir un autre fichier"
+            title={english ? "Open another file" : "Ouvrir un autre fichier"}
+            aria-label={
+              english ? "Open another file" : "Ouvrir un autre fichier"
+            }
           >
             <Upload />
           </button>
@@ -413,16 +465,16 @@ export default function OfficeWorkspace({
             }}
           >
             <BookOpenCheck />
-            <span>Diagnostic PFE</span>
+            <span>{english ? "PFE review" : "Diagnostic PFE"}</span>
           </button>
           <button
             className="office-export"
             disabled={!!busy || !ready}
             onClick={exportFile}
-            title="Télécharger une copie"
+            title={english ? "Download a copy" : "Télécharger une copie"}
           >
             <Download />
-            <span>Télécharger</span>
+            <span>{english ? "Download" : "Télécharger"}</span>
           </button>
         </div>
       </div>
@@ -440,7 +492,10 @@ export default function OfficeWorkspace({
       {error && (
         <div className="office-notice" role="alert">
           {error}
-          <button aria-label="Fermer le message" onClick={() => setError("")}>
+          <button
+            aria-label={english ? "Dismiss message" : "Fermer le message"}
+            onClick={() => setError("")}
+          >
             <X />
           </button>
         </div>
@@ -448,7 +503,10 @@ export default function OfficeWorkspace({
       {!error && info && (
         <div className="office-notice ok" role="status">
           {info}
-          <button aria-label="Fermer le message" onClick={() => setInfo("")}>
+          <button
+            aria-label={english ? "Dismiss message" : "Fermer le message"}
+            onClick={() => setInfo("")}
+          >
             <X />
           </button>
         </div>
@@ -460,8 +518,12 @@ export default function OfficeWorkspace({
             key={boot}
             title={
               k === "report"
-                ? "Éditeur de rapport Word"
-                : "Éditeur de présentation PowerPoint"
+                ? english
+                  ? "Word report editor"
+                  : "Éditeur de rapport Word"
+                : english
+                  ? "PowerPoint presentation editor"
+                  : "Éditeur de présentation PowerPoint"
             }
             src="/edition/index.html"
             onLoad={loadFrame}
@@ -479,14 +541,17 @@ export default function OfficeWorkspace({
           )}
         </div>
         {panel && (
-          <aside className="office-panel" aria-label="Diagnostic PFE">
+          <aside
+            className="office-panel"
+            aria-label={english ? "PFE review" : "Diagnostic PFE"}
+          >
             <div className="office-panelhead">
               <span>
                 <ScanLine />
               </span>
-              <h2>Diagnostic PFE</h2>
+              <h2>{english ? "PFE review" : "Diagnostic PFE"}</h2>
               <button
-                aria-label="Fermer le diagnostic"
+                aria-label={english ? "Close review" : "Fermer le diagnostic"}
                 onClick={() => setPanel(false)}
               >
                 <PanelRightClose />
@@ -498,17 +563,22 @@ export default function OfficeWorkspace({
               onClick={() => setProfileEdit(!profileEdit)}
             >
               <span>
-                <small>Référentiel du parcours</small>
+                <small>
+                  {english ? "Programme guidelines" : "Référentiel du parcours"}
+                </small>
                 <strong>
                   {validSelection(...profile)
                     ? programName(...profile)
-                    : "Parcours général"}
+                    : english
+                      ? "General guidelines"
+                      : "Parcours général"}
                 </strong>
               </span>
               <ChevronDown />
             </button>
             {profileEdit && (
               <SelectSection
+                uiLanguage={locale}
                 section={profile[0]}
                 track={profile[1]}
                 change={changeProfile}
@@ -526,13 +596,20 @@ export default function OfficeWorkspace({
               disabled={!!busy || !ready}
             >
               <RefreshCw />
-              {report ? "Actualiser le diagnostic" : "Analyser ce document"}
+              {report
+                ? english
+                  ? "Refresh review"
+                  : "Actualiser le diagnostic"
+                : english
+                  ? "Review this document"
+                  : "Analyser ce document"}
             </button>
             {report && (
               <>
                 <h3>
-                  {report.issues.length} point
-                  {report.issues.length !== 1 ? "s" : ""} à examiner
+                  {report.issues.length} {english ? "item" : "point"}
+                  {report.issues.length !== 1 ? "s" : ""}{" "}
+                  {english ? "to review" : "à examiner"}
                 </h3>
                 {report.issues.slice(0, limit).map((issue) => (
                   <div
@@ -566,7 +643,7 @@ export default function OfficeWorkspace({
                           <>
                             {issue.input && (
                               <label>
-                                Texte à insérer
+                                {english ? "Text to insert" : "Texte à insérer"}
                                 <textarea
                                   rows={3}
                                   value={answer}
@@ -583,7 +660,9 @@ export default function OfficeWorkspace({
                               onClick={() => correct(issue)}
                             >
                               <Check />
-                              Appliquer · 1 crédit
+                              {english
+                                ? "Apply · 1 credit"
+                                : "Appliquer · 1 crédit"}
                             </button>
                           </>
                         )}
@@ -596,7 +675,7 @@ export default function OfficeWorkspace({
                     className="office-refresh"
                     onClick={() => setLimit(limit + 15)}
                   >
-                    Afficher la suite
+                    {english ? "Show more" : "Afficher la suite"}
                   </button>
                 )}
                 <button
@@ -609,7 +688,9 @@ export default function OfficeWorkspace({
                     }, "Ouverture du diagnostic…")
                   }
                 >
-                  Consulter le diagnostic détaillé
+                  {english
+                    ? "Open full review"
+                    : "Consulter le diagnostic détaillé"}
                 </button>
               </>
             )}

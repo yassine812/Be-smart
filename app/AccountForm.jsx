@@ -1,7 +1,9 @@
 "use client";
+import { interfaceText } from "../lib/interface-copy";
 import { useState } from "react";
 
-export default function AccountForm({ onSignedIn }) {
+export default function AccountForm({ onSignedIn, uiLanguage = "fr" }) {
+  const t = interfaceText(uiLanguage);
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -26,23 +28,27 @@ export default function AccountForm({ onSignedIn }) {
       if (!response.ok) {
         setError(
           response.status === 429
-            ? "Trop de tentatives. Réessayez dans quelques minutes."
+            ? t("Trop de tentatives. Réessayez dans quelques minutes.")
             : signup
-              ? "Impossible de créer ce compte. Si vous êtes déjà inscrit, connectez-vous."
-              : "Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe.",
+              ? t(
+                  "Impossible de créer ce compte. Si vous êtes déjà inscrit, connectez-vous.",
+                )
+              : t(
+                  "Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe.",
+                ),
         );
       } else {
         await onSignedIn();
       }
     } catch {
-      setError("Connexion interrompue. Réessayez.");
+      setError(t("Connexion interrompue. Réessayez."));
     } finally {
       setPending(false);
     }
   }
   return (
     <form className="account-form" onSubmit={submit}>
-      <div role="group" aria-label="Compte Be Smart" className="kindtabs">
+      <div role="group" aria-label={t("Compte Be Smart")} className="kindtabs">
         <button
           type="button"
           aria-pressed={!signup}
@@ -53,7 +59,7 @@ export default function AccountForm({ onSignedIn }) {
             setError("");
           }}
         >
-          Connexion
+          {t("Connexion")}
         </button>
         <button
           type="button"
@@ -65,11 +71,11 @@ export default function AccountForm({ onSignedIn }) {
             setError("");
           }}
         >
-          Inscription
+          {t("Inscription")}
         </button>
       </div>
       <label>
-        Adresse e-mail
+        {t("Adresse e-mail")}
         <input
           name="email"
           type="email"
@@ -79,7 +85,7 @@ export default function AccountForm({ onSignedIn }) {
         />
       </label>
       <label>
-        Mot de passe
+        {t("Mot de passe")}
         <input
           key={signup ? "new" : "current"}
           name="password"
@@ -90,7 +96,7 @@ export default function AccountForm({ onSignedIn }) {
           required
         />
       </label>
-      {signup && <small>Utilisez au moins 10 caractères.</small>}
+      {signup && <small>{t("Utilisez au moins 10 caractères.")}</small>}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -98,10 +104,10 @@ export default function AccountForm({ onSignedIn }) {
       )}
       <button className="primary" disabled={pending}>
         {pending
-          ? "Connexion en cours…"
+          ? t("Connexion en cours…")
           : signup
-            ? "Créer mon compte"
-            : "Me connecter"}
+            ? t("Créer mon compte")
+            : t("Me connecter")}
       </button>
     </form>
   );

@@ -13,7 +13,8 @@ export default function DraftEditor({
   onChange,
   onBusy,
 }) {
-  const tasks = writingTasks(section, track, kind),
+  const english = brief.language === "en";
+  const tasks = writingTasks(section, track, kind, brief.language),
     [progress, P] = useState(""),
     [err, E] = useState(""),
     [open, O] = useState(false);
@@ -78,15 +79,23 @@ export default function DraftEditor({
             onChange(e.target.checked ? parts : {});
           }}
         />{" "}
-        Développer le texte avec l’assistant
+        {english
+          ? "Develop sections with the writing assistant"
+          : "Développer le texte avec l’assistant"}
       </label>
       {open && (
         <>
           <p>
-            Relisez chaque proposition avant de l’exporter.
+            {english
+              ? "Review each section before exporting."
+              : "Relisez chaque proposition avant de l’exporter."}
             {cloud
-              ? " La rédaction utilise le service linguistique en ligne."
-              : " Le modèle local télécharge environ 986 Mo à sa première utilisation."}
+              ? english
+                ? " Drafting uses the online language service."
+                : " La rédaction utilise le service linguistique en ligne."
+              : english
+                ? " The on-device model downloads about 986 MB on first use."
+                : " Le modèle local télécharge environ 986 Mo à sa première utilisation."}
           </p>
           <div className="line wrap">
             <button
@@ -98,7 +107,7 @@ export default function DraftEditor({
               onClick={develop}
             >
               <Sparkles />
-              Rédiger les parties
+              {english ? "Draft the sections" : "Rédiger les parties"}
             </button>
             {progress && (
               <button
@@ -106,7 +115,7 @@ export default function DraftEditor({
                 className="textbtn"
                 onClick={() => ctl.current?.abort()}
               >
-                Interrompre
+                {english ? "Stop" : "Interrompre"}
               </button>
             )}
           </div>

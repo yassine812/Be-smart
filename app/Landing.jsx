@@ -1,4 +1,7 @@
 "use client";
+import DemoFilms from "./DemoFilms";
+import { interfaceText } from "../lib/interface-copy";
+import { LanguageSelector } from "./InterfaceLanguage";
 import { useState } from "react";
 import {
   ArrowDown,
@@ -57,7 +60,7 @@ const tools = [
     theme: "peach",
     title: "Studio vocal",
     detail:
-      "Expliquez votre projet en derja ou en français. Relisez la transcription, ajustez la reformulation et validez vos idées avant l’export Word ou PowerPoint.",
+      "Expliquez votre projet en derja, en français ou en anglais. Relisez la transcription, ajustez la reformulation et validez vos idées avant l’export Word ou PowerPoint.",
     action: "Parler de mon sujet",
   },
   {
@@ -117,7 +120,14 @@ const demos = [
   },
 ];
 
-export default function Landing({ enter, schools, programs }) {
+export default function Landing({
+  enter,
+  schools,
+  programs,
+  uiLanguage = "fr",
+  setUiLanguage,
+}) {
+  const t = interfaceText(uiLanguage);
   const [mode, setMode] = useState(0),
     [expanded, setExpanded] = useState(false);
   const demo = demos[mode];
@@ -149,13 +159,13 @@ export default function Landing({ enter, schools, programs }) {
           document.getElementById("bs-main")?.focus();
         }}
       >
-        Aller au contenu
+        {t("Aller au contenu")}
       </a>
       <div className="bs-header" role="banner">
         <div className="bs-wrap bs-headrow">
           <a
             className="bs-logo-link"
-            aria-label="Be Smart, accueil"
+            aria-label={t("Be Smart, accueil")}
             {...link("home")}
           >
             <Brand />
@@ -163,29 +173,30 @@ export default function Landing({ enter, schools, programs }) {
           <nav
             className={"bs-nav" + (expanded ? " bs-nav-open" : "")}
             id="bs-navigation"
-            aria-label="Navigation principale"
+            aria-label={t("Navigation principale")}
           >
+            <LanguageSelector value={uiLanguage} onChange={setUiLanguage} />
             <a href="#editeurs" onClick={() => setExpanded(false)}>
-              <LayoutGrid /> Éditeurs
+              <LayoutGrid /> {t("Éditeurs")}
             </a>
             <a href="#outils" onClick={() => setExpanded(false)}>
-              Outils PFE
+              {t("Outils PFE")}
             </a>
-            <a href="#demo" onClick={() => setExpanded(false)}>
-              Démo
+            <a href="#videos" onClick={() => setExpanded(false)}>
+              {t("Démo")}
             </a>
-            <a {...link("guides")}>Formations et guides</a>
+            <a {...link("guides")}>{t("Formations et guides")}</a>
           </nav>
           <div className="bs-nav-actions">
             <a className="bs-btn bs-btn-ink bs-head-cta" {...link("atelier")}>
-              <FolderOpen /> Mon atelier
+              <FolderOpen /> {t("Mon atelier")}
             </a>
             <button
               type="button"
               aria-expanded={expanded}
               aria-controls="bs-navigation"
               aria-label={
-                expanded ? "Fermer la navigation" : "Ouvrir la navigation"
+                expanded ? t("Fermer la navigation") : t("Ouvrir la navigation")
               }
               className="bs-mobile-toggle"
               onClick={() => setExpanded(!expanded)}
@@ -203,34 +214,34 @@ export default function Landing({ enter, schools, programs }) {
                 <span className="bs-flag" aria-hidden="true">
                   🇹🇳
                 </span>{" "}
-                L’atelier PFE tunisien
+                {t("L’atelier PFE tunisien")}
               </div>
               <h1 id="bs-title">
-                Votre PFE,
+                {t("Votre PFE,")}
                 <br />
-                <em>à vous de jouer.</em>
+                <em>{t("à vous de jouer.")}</em>
               </h1>
               <p>
-                Rédigez votre rapport, composez vos diapositives et répétez
-                votre soutenance dans un atelier pensé pour les étudiants en
-                Tunisie.
+                {t(
+                  "Rédigez votre rapport, composez vos diapositives et répétez votre soutenance dans un atelier pensé pour les étudiants en Tunisie.",
+                )}
               </p>
               <div className="bs-actions">
                 <a className="bs-btn bs-btn-purple" {...link("atelier")}>
-                  <FolderOpen /> Commencer mon PFE
+                  <FolderOpen /> {t("Commencer mon PFE")}
                 </a>
-                <a className="bs-demo-link" href="#demo">
+                <a className="bs-demo-link" href="#videos">
                   <span>
                     <Play fill="currentColor" />
                   </span>
-                  Voir la démo
+                  {t("Voir la démo")}
                 </a>
               </div>
               <div className="bs-trial">
                 <span>
                   <Check />
                 </span>
-                3 essais rapport + 3 essais présentation
+                {t("3 essais rapport + 3 essais présentation")}
               </div>
             </div>
             <div className="bs-visual">
@@ -240,7 +251,9 @@ export default function Landing({ enter, schools, programs }) {
                   width="1402"
                   height="1122"
                   fetchPriority="high"
-                  alt="Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur."
+                  alt={t(
+                    "Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur.",
+                  )}
                 />
               </div>
               <span className="bs-sun" aria-hidden="true">
@@ -251,8 +264,8 @@ export default function Landing({ enter, schools, programs }) {
                   <Mic />
                 </span>
                 <span>
-                  <small>Studio vocal</small>
-                  <strong>Derja / Français</strong>
+                  <small>{t("Studio vocal")}</small>
+                  <strong>Derja · Français · English</strong>
                 </span>
                 <SoundWave />
               </a>
@@ -267,17 +280,18 @@ export default function Landing({ enter, schools, programs }) {
           <div className="home-editors-heading">
             <div>
               <div className="bs-overline">
-                <i /> Espaces de travail
+                <i /> {t("Espaces de travail")}
               </div>
               <h2 id="editeurs-title">
-                Que préparez-<em>vous ?</em>
+                {t("Que préparez-")}
+                <em>{t("vous ?")}</em>
               </h2>
             </div>
             <a {...link("guides")}>
               <GraduationCap />
               <span>
-                {schools.toLocaleString("fr-FR")} établissements ·{" "}
-                {programs.toLocaleString("fr-FR")} formations
+                {schools.toLocaleString(uiLanguage)} {t("établissements ·")}{" "}
+                {programs.toLocaleString(uiLanguage)} {t("formations")}
               </span>
             </a>
           </div>
@@ -287,9 +301,11 @@ export default function Landing({ enter, schools, programs }) {
                 <span className="portal-glyph">
                   <FileText />
                 </span>
-                <h3>Mon rapport</h3>
-                <p>Écrivez, annotez et mettez en page votre document Word.</p>
-                <strong>Ouvrir un rapport</strong>
+                <h3>{t("Mon rapport")}</h3>
+                <p>
+                  {t("Écrivez, annotez et mettez en page votre document Word.")}
+                </p>
+                <strong>{t("Ouvrir un rapport")}</strong>
               </div>
               <img src="/editor-report.svg" width="720" height="400" alt="" />
             </a>
@@ -298,11 +314,13 @@ export default function Landing({ enter, schools, programs }) {
                 <span className="portal-glyph">
                   <Presentation />
                 </span>
-                <h3>Ma présentation</h3>
+                <h3>{t("Ma présentation")}</h3>
                 <p>
-                  Travaillez vos slides, vos visuels et vos notes de soutenance.
+                  {t(
+                    "Travaillez vos slides, vos visuels et vos notes de soutenance.",
+                  )}
                 </p>
-                <strong>Ouvrir une présentation</strong>
+                <strong>{t("Ouvrir une présentation")}</strong>
               </div>
               <img src="/editor-slides.svg" width="720" height="400" alt="" />
             </a>
@@ -316,15 +334,16 @@ export default function Landing({ enter, schools, programs }) {
           <div className="bs-sectionhead">
             <div>
               <div className="bs-overline">
-                <i /> Les fonctionnalités
+                <i /> {t("Les fonctionnalités")}
               </div>
               <h2 id="bs-tools-title">
-                Votre boîte à <em>outils.</em>
+                {t("Votre boîte à")} <em>{t("outils.")}</em>
               </h2>
             </div>
             <p>
-              Un rapport à relire, une idée à formuler, une soutenance à
-              préparer. Choisissez votre point de départ.
+              {t(
+                "Un rapport à relire, une idée à formuler, une soutenance à préparer. Choisissez votre point de départ.",
+              )}
             </p>
           </div>
           <div className="bs-cards">
@@ -338,15 +357,16 @@ export default function Landing({ enter, schools, programs }) {
                     <ArrowUpRight />
                   </span>
                 </div>
-                <h3>{title}</h3>
-                <p>{detail}</p>
+                <h3>{t(title)}</h3>
+                <p>{t(detail)}</p>
                 <strong>
-                  {action} <ArrowRight />
+                  {t(action)} <ArrowRight />
                 </strong>
               </a>
             ))}
           </div>
         </section>
+        <DemoFilms uiLanguage={uiLanguage} />
         <section
           className="bs-demobg"
           id="demo"
@@ -355,31 +375,32 @@ export default function Landing({ enter, schools, programs }) {
           <div className="bs-wrap bs-demo-grid">
             <div className="bs-demo-copy">
               <div className="bs-overline">
-                <i /> Démo interactive
+                <i /> {t("Démo interactive")}
               </div>
               <h2 id="bs-demo-title">
-                Voyez la différence
+                {t("Voyez la différence")}
                 <br />
-                <em>sur un exemple.</em>
+                <em>{t("sur un exemple.")}</em>
               </h2>
               <p>
-                Choisissez un extrait pour voir une correction de rapport, une
-                diapositive allégée ou une idée reformulée depuis la derja.
+                {t(
+                  "Choisissez un extrait pour voir une correction de rapport, une diapositive allégée ou une idée reformulée depuis la derja.",
+                )}
               </p>
               <div
                 className="bs-choices"
                 role="group"
-                aria-label="Choisir un exemple"
+                aria-label={t("Choisir un exemple")}
               >
                 {demos.map(({ name, icon: Icon }, i) => (
                   <button
                     type="button"
                     aria-pressed={i === mode}
-                    key={name}
+                    key={t(name)}
                     onClick={() => setMode(i)}
                   >
                     <Icon />
-                    {name}
+                    {t(name)}
                   </button>
                 ))}
               </div>
@@ -395,30 +416,32 @@ export default function Landing({ enter, schools, programs }) {
                   <i />
                   <i />
                 </span>
-                {demo.meta}
+                {t(demo.meta)}
               </div>
               <div className="bs-examplebody">
                 <small>
-                  {mode === 2 ? "Transcription en derja" : "Extrait initial"}
+                  {mode === 2
+                    ? t("Transcription en derja")
+                    : t("Extrait initial")}
                 </small>
                 <p
-                  lang={mode === 2 ? "ar-TN" : "fr"}
+                  lang={mode === 2 ? "ar-TN" : uiLanguage}
                   dir={mode === 2 ? "rtl" : "ltr"}
                 >
-                  {demo.from}
+                  {t(demo.from)}
                 </p>
                 <div className="bs-example-rule">
                   <ArrowDown />
                 </div>
                 <small>
                   {mode === 2
-                    ? "Reformulation proposée"
-                    : "Proposition dans cet exemple"}
+                    ? t("Reformulation proposée")
+                    : t("Proposition dans cet exemple")}
                 </small>
-                <strong>{demo.to}</strong>
-                <p className="bs-note">{demo.note}</p>
+                <strong>{t(demo.to)}</strong>
+                <p className="bs-note">{t(demo.note)}</p>
                 <a {...link(demo.page, demo.format)}>
-                  {demo.button} <ArrowRight />
+                  {t(demo.button)} <ArrowRight />
                 </a>
               </div>
             </div>
@@ -428,24 +451,23 @@ export default function Landing({ enter, schools, programs }) {
           <div className="bs-end-card">
             <div>
               <div className="bs-overline">
-                <i /> Les essais gratuits
+                <i /> {t("Les essais gratuits")}
               </div>
               <h2>
-                Trois essais <em>par format.</em>
+                {t("Trois essais")} <em>{t("par format.")}</em>
               </h2>
               <p>
-                Le diagnostic et les conseils sont gratuits. À la connexion,
-                vous disposez de trois crédits rapport et trois crédits
-                présentation pour appliquer une correction ou générer un
-                fichier.
+                {t(
+                  "Le diagnostic et les conseils sont gratuits. À la connexion, vous disposez de trois crédits rapport et trois crédits présentation pour appliquer une correction ou générer un fichier.",
+                )}
               </p>
             </div>
             <div className="bs-end-actions">
               <a className="bs-btn bs-btn-ink" {...link("atelier")}>
-                Ouvrir mon atelier <ArrowRight />
+                {t("Ouvrir mon atelier")} <ArrowRight />
               </a>
               <a className="bs-under" {...link("credits")}>
-                Voir mes crédits
+                {t("Voir mes crédits")}
               </a>
             </div>
           </div>
@@ -454,17 +476,17 @@ export default function Landing({ enter, schools, programs }) {
       <div role="contentinfo" className="bs-footer bs-wrap">
         <a
           className="bs-logo-link"
-          aria-label="Be Smart, retour à l’accueil"
+          aria-label={t("Be Smart, retour à l’accueil")}
           {...link("home")}
         >
           <Brand />
         </a>
         <div>
           <a {...link("documents")}>
-            <FolderOpen /> Mes documents
+            <FolderOpen /> {t("Mes documents")}
           </a>
-          <a {...link("guides")}>Formations et guides</a>
-          <a href="#essais">Essais gratuits</a>
+          <a {...link("guides")}>{t("Formations et guides")}</a>
+          <a href="#essais">{t("Essais gratuits")}</a>
         </div>
       </div>
     </div>

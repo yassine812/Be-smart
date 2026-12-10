@@ -1,4 +1,5 @@
 "use client";
+import { interfaceText } from "../lib/interface-copy";
 import { useState } from "react";
 import { BookOpen, ExternalLink, GraduationCap, Search } from "lucide-react";
 import {
@@ -14,21 +15,28 @@ import {
   programName,
 } from "../lib/catalog";
 import { SelectSection } from "./AcademicProfile";
-export function GuideCard({ g }) {
+export function GuideCard({ g, uiLanguage }) {
+  const t = interfaceText(uiLanguage);
+  const english = uiLanguage === "en";
   return (
     <article className="public-guide">
       <small>
-        {g.kind === "report" ? "Rapport" : "Soutenance"} ·{" "}
-        {g.year || "Édition non datée"}
+        {g.kind === "report" ? t("Rapport") : t("Soutenance")} ·{" "}
+        {g.year || t("Édition non datée")}
       </small>
       <h3>{g.title}</h3>
       <p>{g.school}</p>
       <details>
-        <summary>Champ d’application et consignes</summary>
+        <summary>
+          {english
+            ? "Scope and requirements"
+            : "Champ d’application et consignes"}
+        </summary>
         <p>
           {[g.degreeTerms?.join(" / "), g.programTerms?.join(", ")]
             .filter(Boolean)
-            .join(" · ") || "Selon le périmètre indiqué par l’établissement."}
+            .join(" · ") ||
+            t("Selon le périmètre indiqué par l’établissement.")}
         </p>
         <ul>
           {g.rules.map((r, i) => (
@@ -39,12 +47,22 @@ export function GuideCard({ g }) {
         </ul>
       </details>
       <a href={g.url} target="_blank" rel="noreferrer">
-        Consulter la source institutionnelle <ExternalLink size={14} />
+        {english
+          ? "View institutional source"
+          : "Consulter la source institutionnelle"}{" "}
+        <ExternalLink size={14} />
       </a>
     </article>
   );
 }
-export default function Resources({ section, track, change }) {
+export default function Resources({
+  section,
+  track,
+  change,
+  uiLanguage = "fr",
+}) {
+  const t = interfaceText(uiLanguage);
+  const english = uiLanguage === "en";
   const [mode, M] = useState("profil"),
     [q, Q] = useState(""),
     [k, K] = useState("all");
@@ -69,12 +87,25 @@ export default function Resources({ section, track, change }) {
     <>
       <div className="page-title">
         <h1>
-          Annuaire des <em>formations.</em>
+          {english ? (
+            <>
+              Degree <em>directory.</em>
+            </>
+          ) : (
+            <>
+              Annuaire des <em>formations.</em>
+            </>
+          )}
         </h1>
         <p>
-          {schools.length} établissements publics et privés ·{" "}
-          {programCount.toLocaleString("fr-FR")} formations répertoriées dans
-          l’ATOFU.
+          {schools.length}{" "}
+          {english
+            ? "public and private institutions"
+            : "établissements publics et privés"}{" "}
+          · {programCount.toLocaleString(english ? "en-GB" : "fr-FR")}{" "}
+          {english
+            ? "programmes listed in ATOFU."
+            : "formations répertoriées dans l’ATOFU."}
         </p>
       </div>
       <section className="card guidebook">
@@ -87,48 +118,64 @@ export default function Resources({ section, track, change }) {
             }}
           >
             <GraduationCap />
-            Ma formation
+            {english ? "My programme" : "Ma formation"}
           </button>
           <button
             className={mode === "all" ? "selected" : ""}
             onClick={() => M("all")}
           >
             <BookOpen />
-            Guides publics
+            {english ? "Published guides" : "Guides publics"}
           </button>
         </div>
         {mode === "profil" ? (
           <>
-            <SelectSection {...{ section, track, change }} />
+            <SelectSection
+              uiLanguage={uiLanguage}
+              {...{ section, track, change }}
+            />
             <p className="scope">
-              L’annuaire du ministère comprend plusieurs promotions. Vérifiez
-              l’ouverture de la filière auprès de l’établissement.{" "}
+              {english
+                ? "The ministry directory covers several academic years. Check current availability with your institution."
+                : "L’annuaire du ministère comprend plusieurs promotions. Vérifiez l’ouverture de la filière auprès de l’établissement."}{" "}
               <a href={directory.url} target="_blank" rel="noreferrer">
-                Ouvrir l’ATOFU
+                {english ? "Open ATOFU" : "Ouvrir l’ATOFU"}
               </a>
             </p>
             {validSelection(section, track) && (
-              <h2>Guides pour votre parcours</h2>
+              <h2>
+                {english
+                  ? "Guides for your programme"
+                  : "Guides pour votre parcours"}
+              </h2>
             )}
           </>
         ) : (
           <label>
-            Rechercher un guide
+            {english ? "Search for a guide" : "Rechercher un guide"}
             <input
               type="search"
               value={q}
               onChange={(e) => Q(e.target.value)}
-              placeholder="Établissement, diplôme ou discipline"
+              placeholder={
+                english
+                  ? "Institution, degree or discipline"
+                  : "Établissement, diplôme ou discipline"
+              }
             />
           </label>
         )}
         {(mode === "all" || local.length > 0) && (
           <label className="guidefilter">
-            Type de document
+            {english ? "Document type" : "Type de document"}
             <select value={k} onChange={(e) => K(e.target.value)}>
-              <option value="all">Rapport et soutenance</option>
-              <option value="report">Rapport</option>
-              <option value="slides">Soutenance</option>
+              <option value="all">
+                {english ? "Report and defence" : "Rapport et soutenance"}
+              </option>
+              <option value="report">{english ? "Report" : "Rapport"}</option>
+              <option value="slides">
+                {english ? "Defence" : "Soutenance"}
+              </option>
             </select>
           </label>
         )}
@@ -138,13 +185,17 @@ export default function Resources({ section, track, change }) {
               {mode === "profil"
                 ? profileFor(section, track, k === "all" ? "report" : k)
                     .workshop
-                  ? "Aucun guide public pour cette sélection. Le diagnostic utilise les repères de rédaction de l’atelier pour ce parcours."
-                  : "Aucun guide public vérifié pour cette sélection. Le diagnostic utilisera les conseils généraux de l’atelier."
-                : "Aucun guide dans cette sélection."}
+                  ? t(
+                      "Aucun guide public pour cette sélection. Le diagnostic utilise les repères de rédaction de l’atelier pour ce parcours.",
+                    )
+                  : t(
+                      "Aucun guide public vérifié pour cette sélection. Le diagnostic utilisera les conseils généraux de l’atelier.",
+                    )
+                : t("Aucun guide dans cette sélection.")}
             </p>
           )}
         {matches.map((g) => (
-          <GuideCard key={g.id} g={g} />
+          <GuideCard uiLanguage={uiLanguage} key={g.id} g={g} />
         ))}
       </section>
     </>

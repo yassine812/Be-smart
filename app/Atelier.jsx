@@ -1,4 +1,5 @@
 "use client";
+import { interfaceText } from "../lib/interface-copy";
 import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
@@ -41,7 +42,6 @@ import {
 import {
   schools,
   programCount,
-  kinds,
   schoolName,
   programName,
   validSelection,
@@ -58,6 +58,7 @@ import Resources from "./Resources";
 import Integrity from "./Integrity";
 import AccountForm from "./AccountForm";
 import OfficeWorkspace from "./OfficeWorkspace";
+import { LanguageSelector, useUiLanguage } from "./InterfaceLanguage";
 import Landing, { Brand } from "./Landing";
 const nav = [
   ["atelier", "Mon atelier", LayoutDashboard],
@@ -86,7 +87,8 @@ function Wave() {
     </div>
   );
 }
-function Hero() {
+function Hero({ uiLanguage }) {
+  const translate = interfaceText(uiLanguage);
   return (
     <div className="hero">
       <div className="hero-copy">
@@ -94,14 +96,16 @@ function Hero() {
           <span className="flag" aria-hidden="true">
             ☾
           </span>{" "}
-          Tunisie <span className="middot">/</span> Espace étudiant
+          {translate("Tunisie")} <span className="middot">/</span>{" "}
+          {translate("Espace étudiant")}
         </div>
         <h1>
-          Votre atelier <em>PFE.</em>
+          {translate("Votre atelier")} <em>{translate("PFE.")}</em>
         </h1>
         <p>
-          Relisez votre rapport, préparez votre soutenance
-          <br className="widebr" /> et rédigez à partir de vos idées.
+          {translate("Relisez votre rapport, préparez votre soutenance")}
+          <br className="widebr" />{" "}
+          {translate("et rédigez à partir de vos idées.")}
         </p>
       </div>
       <div className="hero-art">
@@ -111,6 +115,8 @@ function Hero() {
   );
 }
 export default function Atelier() {
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
+  const translate = interfaceText(uiLanguage);
   const [view, V] = useState("home"),
     [mobile, M] = useState(false),
     [section, S] = useState(""),
@@ -259,14 +265,16 @@ export default function Atelier() {
         else {
           go("documents");
           E(
-            "Ce document est disponible dans le navigateur et le compte qui l’ont enregistré.",
+            translate(
+              "Ce document est disponible dans le navigateur et le compte qui l’ont enregistré.",
+            ),
           );
         }
       })
       .catch(() => {
         if (!cancelled) {
           go("atelier");
-          E("Impossible de rouvrir la copie locale.");
+          E(translate("Impossible de rouvrir la copie locale."));
         }
       });
     return () => {
@@ -310,15 +318,15 @@ export default function Atelier() {
     if (!f || currentRun.current) return;
     const extension = f.name.split(".").pop().toLowerCase();
     if (!["docx", "pptx", "pdf"].includes(extension)) {
-      E("Choisissez un document DOCX, PPTX ou PDF.");
+      E(translate("Choisissez un document DOCX, PPTX ou PDF."));
       return;
     }
     if (f.size > 10485760) {
-      E("La taille maximale est de 10 Mo.");
+      E(translate("La taille maximale est de 10 Mo."));
       return;
     }
     currentRun.current = true;
-    B("Ouverture du fichier…");
+    B(translate("Ouverture du fichier…"));
     E("");
     N("");
     try {
@@ -334,7 +342,12 @@ export default function Atelier() {
         const { textReport, makeDeck } = await import("../lib/export.js");
         const bytes =
           actualKind === "report"
-            ? textReport(pages, s || genericSchool, t || genericProgram)
+            ? textReport(
+                pages,
+                s || genericSchool,
+                t || genericProgram,
+                uiLanguage,
+              )
             : await makeDeck(
                 pages.map((page) => {
                   const [title, ...lines] = page.split("\n");
@@ -343,6 +356,7 @@ export default function Atelier() {
                 s || genericSchool,
                 true,
                 t || genericProgram,
+                uiLanguage,
               );
         source = new File(
           [bytes],
@@ -376,7 +390,7 @@ export default function Atelier() {
       M(false);
       window.scrollTo(0, 0);
     } catch (e) {
-      E(e.message || "Impossible d’ouvrir le fichier.");
+      E(e.message || translate("Impossible d’ouvrir le fichier."));
     } finally {
       B("");
       currentRun.current = false;
@@ -411,7 +425,7 @@ export default function Atelier() {
       });
       await history();
     } catch {
-      N("La sauvegarde sur cet appareil est indisponible.");
+      N(translate("La sauvegarde sur cet appareil est indisponible."));
     }
   }
   async function save(blob, name, action) {
@@ -429,14 +443,14 @@ export default function Atelier() {
   ) {
     if (!f || currentRun.current) return;
     currentRun.current = true;
-    B("Lecture du document…");
+    B(translate("Lecture du document…"));
     E("");
     N("");
     try {
       const p = { kind: k, section: s, track: t };
       if (f.name.toLowerCase().endsWith(".pdf")) p.pages = await extractPdf(f);
       else p.file = f;
-      B("Vérification du référentiel…");
+      B(translate("Vérification du référentiel…"));
       const r = await post("inspect", p);
       F(f);
       R({ ...r, name: f.name, k, s, t, pdf: !!p.pages, sourceDraftId });
@@ -458,7 +472,7 @@ export default function Atelier() {
   }
   async function createBlank() {
     if (busy || currentRun.current) return;
-    B("Création du document…");
+    B(translate("Création du document…"));
     E("");
     try {
       const { blankOffice } = await import("../lib/export.js");
@@ -466,8 +480,12 @@ export default function Atelier() {
         kind,
         section || genericSchool,
         track || genericProgram,
+        uiLanguage,
       );
-      const label = kind === "report" ? "Mon rapport" : "Ma présentation";
+      const label =
+        kind === "report"
+          ? translate("Mon rapport")
+          : translate("Ma présentation");
       await startEditor(new File([bytes], label + "." + fileEnding(kind)));
     } catch (e) {
       E(e.message);
@@ -479,13 +497,16 @@ export default function Atelier() {
     if (busy) return;
     E("");
     try {
-      const ext = fileEnding(kind),
-        r = await fetch("/exemples/exemple." + ext);
-      if (!r.ok) throw Error("Exemple indisponible.");
-      const f = new File(
-        [await r.blob()],
-        "Exemple de " + kinds[kind].toLowerCase() + "." + ext,
-      );
+      const report = kind === "report";
+      const url = report
+        ? "/demos/rapport-exemple.docx"
+        : "/demos/presentation-exemple.pptx";
+      const name = report
+        ? "Extrait PFE - Amine Chtiwi.docx"
+        : "Atelier KLINIQA.pptx";
+      const response = await fetch(url);
+      if (!response.ok) throw Error(translate("Exemple indisponible."));
+      const f = new File([await response.blob()], name);
       await startEditor(f, kind, section, track);
     } catch (e) {
       E(e.message);
@@ -498,7 +519,7 @@ export default function Atelier() {
   async function fix(issue) {
     if (busy || currentRun.current) return;
     currentRun.current = true;
-    B("Application de la correction…");
+    B(translate("Application de la correction…"));
     E("");
     N("");
     try {
@@ -536,7 +557,9 @@ export default function Atelier() {
       I("");
       U({});
       N(
-        "Correction appliquée. Le diagnostic porte maintenant sur la copie téléchargée.",
+        translate(
+          "Correction appliquée. Le diagnostic porte maintenant sur la copie téléchargée.",
+        ),
       );
     } catch (e) {
       E(e.message);
@@ -548,7 +571,7 @@ export default function Atelier() {
   }
   async function pay() {
     E("");
-    B("Ouverture du paiement…");
+    B(translate("Ouverture du paiement…"));
     try {
       const r = await post("checkout", { kind });
       localStorage.setItem("marsa-order", r.id);
@@ -563,16 +586,20 @@ export default function Atelier() {
   async function verify() {
     const id = localStorage.getItem("marsa-order") || account?.pending;
     if (!id) return;
-    B("Vérification du paiement…");
+    B(translate("Vérification du paiement…"));
     E("");
     try {
       const r = await post("verify", { order: id });
       if (r.settled) {
         localStorage.removeItem("marsa-order");
         await refresh();
-        N("Paiement confirmé. Vos crédits sont disponibles.");
+        N(translate("Paiement confirmé. Vos crédits sont disponibles."));
       } else
-        N("Le règlement est encore en attente de confirmation par Konnect.");
+        N(
+          translate(
+            "Le règlement est encore en attente de confirmation par Konnect.",
+          ),
+        );
     } catch (e) {
       handleError(e);
       E(e.message);
@@ -610,6 +637,8 @@ export default function Atelier() {
   if (view === "home") {
     return (
       <Landing
+        uiLanguage={uiLanguage}
+        setUiLanguage={setUiLanguage}
         schools={schools.length}
         programs={programCount}
         enter={(page, format) => {
@@ -629,12 +658,12 @@ export default function Atelier() {
           document.getElementById("main")?.focus();
         }}
       >
-        Aller au contenu
+        {translate("Aller au contenu")}
       </a>
       {mobile && (
         <button
           className="scrim"
-          aria-label="Fermer le menu"
+          aria-label={translate("Fermer le menu")}
           onClick={() => M(false)}
         />
       )}
@@ -642,11 +671,11 @@ export default function Atelier() {
         <button
           className="brandbtn"
           onClick={() => go("home")}
-          aria-label="Be Smart, accueil"
+          aria-label={translate("Be Smart, accueil")}
         >
           <Brand />
         </button>
-        <span className="side-label">ESPACE DE TRAVAIL</span>
+        <span className="side-label">{translate("ESPACE DE TRAVAIL")}</span>
         <nav>
           {nav.map(([v, l, Icon]) => (
             <button
@@ -662,7 +691,7 @@ export default function Atelier() {
               onClick={() => go(v)}
             >
               <Icon />
-              {l}
+              {translate(l)}
             </button>
           ))}
         </nav>
@@ -672,18 +701,23 @@ export default function Atelier() {
               <div className="coin">
                 <Coins />
               </div>
-              <b>Mes crédits</b>
+              <b>{translate("Mes crédits")}</b>
             </div>
             <p>
               {account?.balances
-                ? account.balances.report +
-                  " rapport · " +
-                  account.balances.slides +
-                  " présentation"
-                : "3 essais gratuits par format"}
+                ? uiLanguage === "en"
+                  ? account.balances.report +
+                    " report · " +
+                    account.balances.slides +
+                    " presentation"
+                  : account.balances.report +
+                    " rapport · " +
+                    account.balances.slides +
+                    " présentation"
+                : translate("3 essais gratuits par format")}
             </p>
             <button className="creditlink" onClick={() => go("credits")}>
-              Voir mon forfait <ChevronRight />
+              {translate("Voir mon forfait")} <ChevronRight />
             </button>
           </div>
           <div className="profile">
@@ -691,8 +725,8 @@ export default function Atelier() {
               <GraduationCap />
             </span>
             <div>
-              <b>Espace étudiant</b>
-              <small>Atelier personnel</small>
+              <b>{translate("Espace étudiant")}</b>
+              <small>{translate("Atelier personnel")}</small>
             </div>
           </div>
         </div>
@@ -702,16 +736,17 @@ export default function Atelier() {
           <div className="line">
             <button
               className="mobilemenu"
-              aria-label="Ouvrir le menu"
+              aria-label={translate("Ouvrir le menu")}
               onClick={() => M(true)}
             >
               <Menu />
             </button>
-            <span className="crumb">Espace étudiant</span>
+            <span className="crumb">{translate("Espace étudiant")}</span>
             <span className="crumb slash">/</span>
-            <b>{labels[view]}</b>
+            <b>{translate(labels[view])}</b>
           </div>
           <div className="line account-actions">
+            <LanguageSelector value={uiLanguage} onChange={setUiLanguage} />
             {account?.ownAccounts && (
               <button
                 className="account-link"
@@ -726,24 +761,26 @@ export default function Atelier() {
                     if (response.ok) {
                       window.location.hash = "atelier";
                       window.location.reload();
-                    } else E("La déconnexion a échoué. Réessayez.");
+                    } else E(translate("La déconnexion a échoué. Réessayez."));
                   } catch {
-                    E("La déconnexion a échoué. Réessayez.");
+                    E(translate("La déconnexion a échoué. Réessayez."));
                   }
                 }}
               >
-                {logged ? "Déconnexion" : "Connexion"}
+                {logged ? translate("Déconnexion") : translate("Connexion")}
               </button>
             )}
             <button className="creditbadge" onClick={() => go("credits")}>
               <span className="creditdot" />
               {account?.balances
-                ? (account.balances[kind] ?? 0) +
-                  " crédit" +
-                  (account.balances[kind] === 1 ? "" : "s") +
-                  " " +
-                  (kind === "report" ? "rapport" : "présentation")
-                : "3 essais par format"}
+                ? uiLanguage === "en"
+                  ? `${account.balances[kind] ?? 0} ${translate(typeLabel(kind)).toLowerCase()} credit${account.balances[kind] === 1 ? "" : "s"}`
+                  : (account.balances[kind] ?? 0) +
+                    " crédit" +
+                    (account.balances[kind] === 1 ? "" : "s") +
+                    " " +
+                    typeLabel(kind).toLowerCase()
+                : translate("3 essais par format")}
             </button>
           </div>
         </header>
@@ -751,6 +788,7 @@ export default function Atelier() {
           {view === "editor" &&
             (openDocumentMatches && accountReady ? (
               <OfficeWorkspace
+                uiLanguage={uiLanguage}
                 key={doc.id}
                 doc={doc}
                 navigationDraft={navigationDraft}
@@ -770,12 +808,12 @@ export default function Atelier() {
               />
             ) : (
               <p className="office-loading" role="status">
-                Ouverture de l’éditeur…
+                {translate("Ouverture de l’éditeur…")}
               </p>
             ))}
           {view === "atelier" && (
             <>
-              <Hero />
+              <Hero uiLanguage={uiLanguage} />
               <div className="workgrid">
                 <section className="card uploadcard">
                   <div className="cardhead">
@@ -783,15 +821,21 @@ export default function Atelier() {
                       <ScanLine />
                     </div>
                     <div>
-                      <h2>Ouvrir un document</h2>
+                      <h2>{translate("Ouvrir un document")}</h2>
                       <p>
-                        Retrouvez vos pages ou vos diapositives, leurs outils
-                        d’édition et les conseils de votre filière.
+                        {translate(
+                          "Retrouvez vos pages ou vos diapositives, leurs outils d’édition et les conseils de votre filière.",
+                        )}
                       </p>
                     </div>
                   </div>
-                  <KindTabs kind={kind} change={chooseKind} />
+                  <KindTabs
+                    uiLanguage={uiLanguage}
+                    kind={kind}
+                    change={chooseKind}
+                  />
                   <SelectSection
+                    uiLanguage={uiLanguage}
                     section={section}
                     track={track}
                     change={choose}
@@ -829,21 +873,27 @@ export default function Atelier() {
                     <strong>
                       {file
                         ? file.name
-                        : "Glissez votre " +
-                          (kind === "report" ? "rapport" : "présentation") +
-                          " ici"}
+                        : uiLanguage === "en"
+                          ? "Drop your " +
+                            translate(typeLabel(kind)).toLowerCase() +
+                            " here"
+                          : "Glissez votre " +
+                            typeLabel(kind).toLowerCase() +
+                            " ici"}
                     </strong>
                     <span>
                       {file ? (
-                        "Cliquer pour changer de fichier"
+                        translate("Cliquer pour changer de fichier")
                       ) : (
                         <>
-                          ou <u>parcourez vos fichiers</u>
+                          {translate("ou")}{" "}
+                          <u>{translate("parcourez vos fichiers")}</u>
                         </>
                       )}
                     </span>
                     <small>
-                      {fileEnding(kind).toUpperCase()} ou PDF · 10 Mo max.
+                      {fileEnding(kind).toUpperCase()}{" "}
+                      {translate("ou PDF · 10 Mo max.")}
                     </small>
                   </button>
                   {status}
@@ -855,8 +905,8 @@ export default function Atelier() {
                   >
                     <FolderOpen />{" "}
                     {kind === "report"
-                      ? "Ouvrir mon rapport"
-                      : "Ouvrir ma présentation"}
+                      ? translate("Ouvrir mon rapport")
+                      : translate("Ouvrir ma présentation")}
                   </button>
                   <div className="office-start-options">
                     <button
@@ -866,15 +916,15 @@ export default function Atelier() {
                     >
                       <Plus size={15} />
                       {kind === "report"
-                        ? "Rapport vierge"
-                        : "Présentation vierge"}
+                        ? translate("Rapport vierge")
+                        : translate("Présentation vierge")}
                     </button>
                     <button
                       className="sample"
                       onClick={sample}
                       disabled={!!busy}
                     >
-                      Essayer avec un exemple
+                      {translate("Essayer avec un exemple")}
                     </button>
                   </div>
                 </section>
@@ -886,48 +936,51 @@ export default function Atelier() {
                       </div>
                       <Wave />
                     </div>
-                    <h2>Studio de rédaction</h2>
+                    <h2>{translate("Studio de rédaction")}</h2>
                     <p>
-                      Expliquez votre sujet en derja ou en français. Préparez
-                      votre rapport ou votre présentation à partir de vos idées.
+                      {translate(
+                        "Expliquez votre sujet en derja, en français ou en anglais. Préparez votre rapport ou votre présentation à partir de vos idées.",
+                      )}
                     </p>
                     <button className="voicebtn" onClick={() => go("studio")}>
                       <NotebookPen />
-                      Ouvrir le studio
+                      {translate("Ouvrir le studio")}
                     </button>
                   </section>
                   <section className="card integrity-launch">
                     <div className="peekhead">
                       <FileSearch />
-                      <h2>Plagiat et style</h2>
+                      <h2>{translate("Plagiat et style")}</h2>
                     </div>
                     <div className="line wrap">
                       <button className="textbtn" onClick={() => go("plagiat")}>
-                        Vérifier les similitudes
+                        {translate("Vérifier les similitudes")}
                       </button>
                       <button
                         className="textbtn"
                         onClick={() => go("humanizer")}
                       >
-                        Reformuler un passage
+                        {translate("Reformuler un passage")}
                       </button>
                     </div>
                   </section>
                   <section className="card national-preview">
                     <div className="peekhead">
                       <GraduationCap />
-                      <h2>Annuaire tunisien</h2>
+                      <h2>{translate("Annuaire tunisien")}</h2>
                     </div>
                     <div className="national-counts">
                       <span>
-                        <b>{schools.length}</b>établissements
+                        <b>{schools.length}</b>
+                        {translate("établissements")}
                       </span>
                       <span>
-                        <b>{programCount.toLocaleString("fr-FR")}</b>formations
+                        <b>{programCount.toLocaleString(uiLanguage)}</b>
+                        {translate("formations")}
                       </span>
                     </div>
                     <button className="textbtn" onClick={() => go("guides")}>
-                      Explorer les formations et les guides
+                      {translate("Explorer les formations et les guides")}
                     </button>
                   </section>
                 </aside>
@@ -935,20 +988,22 @@ export default function Atelier() {
             </>
           )}
           {view === "studio" && !accountReady && (
-            <p role="status">Ouverture du studio…</p>
+            <p role="status">{translate("Ouverture du studio…")}</p>
           )}
           {view === "studio" && accountReady && (
             <Studio
+              uiLanguage={uiLanguage}
               {...{ section, track, kind, account, save, handleError, refresh }}
               change={choose}
               setKind={chooseKind}
             />
           )}
           {["plagiat", "humanizer"].includes(view) && !accountReady && (
-            <p role="status">Ouverture des outils…</p>
+            <p role="status">{translate("Ouverture des outils…")}</p>
           )}
           {["plagiat", "humanizer"].includes(view) && accountReady && (
             <Integrity
+              uiLanguage={uiLanguage}
               key={owner}
               view={view}
               go={go}
@@ -958,16 +1013,20 @@ export default function Atelier() {
             />
           )}
           {view === "guides" && (
-            <Resources {...{ section, track }} change={choose} />
+            <Resources
+              uiLanguage={uiLanguage}
+              {...{ section, track }}
+              change={choose}
+            />
           )}
           {view === "results" && result && (
             <>
               <div className="page-title">
                 <div className="eyeline">
-                  <ClipboardCheck /> RÉSULTAT DE L’ANALYSE
+                  <ClipboardCheck /> {translate("RÉSULTAT DE L’ANALYSE")}
                 </div>
                 <h1>
-                  Votre <em>diagnostic.</em>
+                  {translate("Votre")} <em>{translate("diagnostic.")}</em>
                 </h1>
                 <p>{result.name}</p>
                 <button
@@ -983,7 +1042,7 @@ export default function Atelier() {
                   }
                 >
                   <NotebookPen />
-                  Ouvrir dans l’éditeur
+                  {translate("Ouvrir dans l’éditeur")}
                 </button>
               </div>
               <div className="resulthead card">
@@ -991,46 +1050,62 @@ export default function Atelier() {
                   <span className="profile-caption">
                     {schoolName(result.s)}
                   </span>{" "}
-                  <b>{typeLabel(result.k)}</b>
+                  <b>{translate(typeLabel(result.k))}</b>
                   <p>
-                    {result.count} {result.unit}{" "}
-                    {result.unit === "paragraphes" ? "examinés" : "examinées"} ·{" "}
-                    {programName(result.s, result.t)}
+                    {result.count} {translate(result.unit)}{" "}
+                    {result.unit === "paragraphes"
+                      ? translate("examinés")
+                      : translate("examinées")}{" "}
+                    · {programName(result.s, result.t)}
                   </p>
                 </div>
                 <button className="outline" onClick={() => go("atelier")}>
                   <Plus />
-                  Autre document
+                  {translate("Autre document")}
                 </button>
               </div>
               {result.pdf && (
                 <p className="notice">
-                  <Info /> Le PDF est analysé page par page. La correction
-                  produit une copie texte{" "}
-                  {result.k === "report" ? "Word" : "PowerPoint"}. Pour
-                  conserver les images et la mise en page, importez le fichier
-                  source.
+                  <Info />{" "}
+                  {translate(
+                    "Le PDF est analysé page par page. La correction produit une copie texte",
+                  )}{" "}
+                  {result.k === "report" ? "Word" : "PowerPoint"}
+                  {translate(
+                    ". Pour conserver les images et la mise en page, importez le fichier source.",
+                  )}
                   {result.partial
-                    ? " Certaines pages sont sans texte extractible."
+                    ? translate(" Certaines pages sont sans texte extractible.")
                     : ""}
                 </p>
               )}
               <p className="scope">
                 {result.k === "report"
-                  ? "Les intitulés sont des indices à confirmer. Les marges et les styles de texte identifiables se vérifient sur Word. Les polices de thème, les images et la qualité scientifique demandent une relecture."
-                  : "Vérifiez les numéros intégrés au masque et confirmez avec le jury les attentes de la soutenance."}
+                  ? translate(
+                      "Les intitulés sont des indices à confirmer. Les marges et les styles de texte identifiables se vérifient sur Word. Les polices de thème, les images et la qualité scientifique demandent une relecture.",
+                    )
+                  : translate(
+                      "Vérifiez les numéros intégrés au masque et confirmez avec le jury les attentes de la soutenance.",
+                    )}
               </p>
               <p className="notice">
                 {matchingGuides(result.s, result.t, result.k).length
-                  ? "Consignes institutionnelles applicables à ce parcours et conseils de l’atelier."
+                  ? translate(
+                      "Consignes institutionnelles applicables à ce parcours et conseils de l’atelier.",
+                    )
                   : profileFor(result.s, result.t, result.k).workshop
-                    ? "Repères de rédaction de l’atelier adaptés à votre parcours."
-                    : "Conseils généraux de l’atelier. Aucun guide institutionnel vérifié pour ce parcours et ce format."}
+                    ? translate(
+                        "Repères de rédaction de l’atelier adaptés à votre parcours.",
+                      )
+                    : translate(
+                        "Conseils généraux de l’atelier. Aucun guide institutionnel vérifié pour ce parcours et ce format.",
+                      )}
               </p>
               {!!result.manuals?.length && (
                 <details className="card manual-check">
                   <summary>
-                    Consignes à vérifier à la lecture ({result.manuals.length})
+                    {translate("Consignes à vérifier à la lecture (")}
+                    {result.manuals.length})
                   </summary>
                   {result.manuals.map((r, i) => (
                     <p key={i}>
@@ -1050,20 +1125,23 @@ export default function Atelier() {
                 onClick={() => go("plagiat")}
               >
                 <FileSearch />
-                Vérifier les similitudes de ce document
+                {translate("Vérifier les similitudes de ce document")}
               </button>
               <div className="resultsbar">
                 <h2>
-                  {result.issues.length} point
-                  {result.issues.length !== 1 ? "s" : ""} à examiner
+                  {result.issues.length} {translate("point")}
+                  {result.issues.length !== 1 ? "s" : ""}{" "}
+                  {translate("à examiner")}
                 </h2>
                 <select
                   value={filter}
                   onChange={(e) => Y(e.target.value)}
-                  aria-label="Filtrer les points"
+                  aria-label={translate("Filtrer les points")}
                 >
-                  <option value="all">Tous les points</option>
-                  <option value="fix">Correction disponible</option>
+                  <option value="all">{translate("Tous les points")}</option>
+                  <option value="fix">
+                    {translate("Correction disponible")}
+                  </option>
                 </select>
               </div>
               {!filtered.length && (
@@ -1071,11 +1149,17 @@ export default function Atelier() {
                   <Check />
                   <h3>
                     {filter === "all"
-                      ? "Aucun écart repéré par les contrôles disponibles."
-                      : "Aucune correction automatique dans cette sélection."}
+                      ? translate(
+                          "Aucun écart repéré par les contrôles disponibles.",
+                        )
+                      : translate(
+                          "Aucune correction automatique dans cette sélection.",
+                        )}
                   </h3>
                   <p>
-                    Consultez le guide pour les vérifications complémentaires.
+                    {translate(
+                      "Consultez le guide pour les vérifications complémentaires.",
+                    )}
                   </p>
                 </div>
               )}
@@ -1088,7 +1172,7 @@ export default function Atelier() {
                         (issue.level === "Écart mesuré" ? "measured" : "")
                       }
                     >
-                      {issue.level}
+                      {translate(issue.level)}
                     </span>
                     <small>
                       {issue.url ? (
@@ -1115,7 +1199,7 @@ export default function Atelier() {
                       <div className="applybox">
                         {issue.input && (
                           <label>
-                            Texte à insérer
+                            {translate("Texte à insérer")}
                             <textarea
                               value={answers[issue.id] || ""}
                               rows={3}
@@ -1126,9 +1210,9 @@ export default function Atelier() {
                           </label>
                         )}
                         <small>
-                          Cette correction utilise un crédit{" "}
-                          {typeLabel(result.k).toLowerCase()}. Le fichier
-                          corrigé sera téléchargé.
+                          {uiLanguage === "en"
+                            ? `Applying this change uses one ${translate(typeLabel(result.k)).toLowerCase()} credit and downloads the corrected file.`
+                            : `Cette correction utilise un crédit ${typeLabel(result.k).toLowerCase()}. Le fichier corrigé sera téléchargé.`}
                         </small>
                         <div className="line">
                           <button
@@ -1140,10 +1224,10 @@ export default function Atelier() {
                             onClick={() => fix(issue)}
                           >
                             <Check />
-                            Appliquer et télécharger
+                            {translate("Appliquer et télécharger")}
                           </button>
                           <button className="textbtn" onClick={() => I("")}>
-                            Annuler
+                            {translate("Annuler")}
                           </button>
                         </div>
                       </div>
@@ -1154,8 +1238,8 @@ export default function Atelier() {
                       >
                         <SlidersHorizontal />
                         {issue.input
-                          ? "Compléter et corriger"
-                          : "Corriger automatiquement"}
+                          ? translate("Compléter et corriger")
+                          : translate("Corriger automatiquement")}
                       </button>
                     ))}
                 </article>
@@ -1165,7 +1249,7 @@ export default function Atelier() {
                   className="outline"
                   onClick={() => RL(recentLimit + 10)}
                 >
-                  Afficher les points suivants
+                  {translate("Afficher les points suivants")}
                 </button>
               )}
             </>
@@ -1174,26 +1258,31 @@ export default function Atelier() {
             <>
               <div className="page-title">
                 <div className="eyeline">
-                  <FolderOpen /> BIBLIOTHÈQUE PERSONNELLE
+                  <FolderOpen /> {translate("BIBLIOTHÈQUE PERSONNELLE")}
                 </div>
                 <h1>
-                  Mes <em>documents.</em>
+                  {translate("Mes")} <em>{translate("documents.")}</em>
                 </h1>
-                <p>Vos analyses et vos exports enregistrés sur cet appareil.</p>
+                <p>
+                  {translate(
+                    "Vos analyses et vos exports enregistrés sur cet appareil.",
+                  )}
+                </p>
               </div>
               {status}
               {busytext}
               {!rows.length ? (
                 <div className="card empty">
                   <FolderOpen />
-                  <h2>Votre bibliothèque est vide</h2>
+                  <h2>{translate("Votre bibliothèque est vide")}</h2>
                   <p>
-                    Importez un document ou créez votre premier brouillon dans
-                    le studio.
+                    {translate(
+                      "Importez un document ou créez votre premier brouillon dans le studio.",
+                    )}
                   </p>
                   <button className="primary" onClick={() => go("atelier")}>
                     <Plus />
-                    Analyser un document
+                    {translate("Analyser un document")}
                   </button>
                 </div>
               ) : (
@@ -1210,9 +1299,12 @@ export default function Atelier() {
                       <div className="docname">
                         <h3>{x.name}</h3>
                         <small>
-                          {x.action} ·{" "}
+                          {translate(x.action)} ·{" "}
                           {schoolName(historicalProfile(x.section, x.track)[0])}{" "}
-                          · {new Date(x.time).toLocaleDateString("fr-TN")}
+                          ·{" "}
+                          {new Date(x.time).toLocaleDateString(
+                            uiLanguage === "en" ? "en-GB" : "fr-TN",
+                          )}
                         </small>
                       </div>
                       <button
@@ -1220,11 +1312,14 @@ export default function Atelier() {
                         disabled={!!busy}
                         onClick={() => openDoc(x)}
                       >
-                        Ouvrir dans l’éditeur
+                        {translate("Ouvrir dans l’éditeur")}
                       </button>
                       <button
                         className="iconbtn"
-                        aria-label={"Télécharger " + x.name}
+                        aria-label={
+                          (uiLanguage === "en" ? "Download " : "Télécharger ") +
+                          x.name
+                        }
                         onClick={() => download(x.blob, x.name)}
                       >
                         <Download />
@@ -1239,14 +1334,15 @@ export default function Atelier() {
             <>
               <div className="page-title">
                 <div className="eyeline">
-                  <Coins /> FORFAIT ÉTUDIANT
+                  <Coins /> {translate("FORFAIT ÉTUDIANT")}
                 </div>
                 <h1>
-                  Mes <em>crédits.</em>
+                  {translate("Mes")} <em>{translate("crédits.")}</em>
                 </h1>
                 <p>
-                  Trois utilisations offertes pour le rapport et trois pour la
-                  présentation.
+                  {translate(
+                    "Trois utilisations offertes pour le rapport et trois pour la présentation.",
+                  )}
                 </p>
               </div>
               <div className="two">
@@ -1259,45 +1355,54 @@ export default function Atelier() {
                     >
                       {k === "report" ? <FileText /> : <Presentation />}
                     </div>
-                    <h2>{typeLabel(k)}</h2>
+                    <h2>{translate(typeLabel(k))}</h2>
                     <strong>{account?.balances?.[k] ?? "3"}</strong>
                     <p>
                       {logged
-                        ? "crédits disponibles"
-                        : "utilisations offertes à la connexion"}
+                        ? translate("crédits disponibles")
+                        : translate("utilisations offertes à la connexion")}
                     </p>
                   </div>
                 ))}
               </div>
               <div className="card billing">
-                <h2>Utilisation des crédits</h2>
+                <h2>{translate("Utilisation des crédits")}</h2>
                 <p>
-                  L’analyse et la consultation des conseils sont gratuites. Une
-                  correction appliquée ou un document généré utilise un crédit
-                  du format choisi. Une nouvelle tentative à contenu identique
-                  est gratuite.
+                  {translate(
+                    "L’analyse et la consultation des conseils sont gratuites. Une correction appliquée ou un document généré utilise un crédit du format choisi. Une nouvelle tentative à contenu identique est gratuite.",
+                  )}
                 </p>
                 {!logged ? (
                   <button className="outline" onClick={() => Q("login")}>
                     <LogIn />
-                    Accéder à mon solde
+                    {translate("Accéder à mon solde")}
                   </button>
                 ) : account?.offer ? (
                   <>
-                    <KindTabs kind={kind} change={chooseKind} />
+                    <KindTabs
+                      uiLanguage={uiLanguage}
+                      kind={kind}
+                      change={chooseKind}
+                    />
                     <p>
-                      {account.offer.credits} crédits{" "}
-                      {typeLabel(kind).toLowerCase()} ·{" "}
-                      {(account.offer.amount / 1000).toLocaleString("fr-TN")} DT
+                      {uiLanguage === "en"
+                        ? `${account.offer.credits} ${translate(typeLabel(kind)).toLowerCase()} credits`
+                        : `${account.offer.credits} crédits ${typeLabel(kind).toLowerCase()}`}{" "}
+                      ·{" "}
+                      {(account.offer.amount / 1000).toLocaleString(
+                        uiLanguage === "en" ? "en-GB" : "fr-TN",
+                      )}{" "}
+                      DT
                     </p>
                     <button className="primary" onClick={pay} disabled={!!busy}>
-                      Payer avec Konnect
+                      {translate("Payer avec Konnect")}
                     </button>
                   </>
                 ) : (
                   <p className="notice">
-                    L’achat de crédits ouvrira après la configuration du compte
-                    marchand et du tarif.
+                    {translate(
+                      "L’achat de crédits ouvrira après la configuration du compte marchand et du tarif.",
+                    )}
                   </p>
                 )}
                 {(account?.pending ||
@@ -1309,7 +1414,7 @@ export default function Atelier() {
                     disabled={!!busy}
                   >
                     <RefreshCw />
-                    Vérifier mon paiement
+                    {translate("Vérifier mon paiement")}
                   </button>
                 )}
                 {status}
@@ -1320,13 +1425,17 @@ export default function Atelier() {
           )}
         </main>
         <footer>
-          <span>Be Smart · Atelier PFE</span>
-          <span>Enseignement supérieur · Tunisie</span>
+          <span>{translate("Be Smart · Atelier PFE")}</span>
+          <span>{translate("Enseignement supérieur · Tunisie")}</span>
         </footer>
       </div>
       {modal && (
         <dialog ref={dialog} onCancel={() => Q("")}>
-          <button className="close" aria-label="Fermer" onClick={() => Q("")}>
+          <button
+            className="close"
+            aria-label={translate("Fermer")}
+            onClick={() => Q("")}
+          >
             <X />
           </button>
           <div className="iconbox blue">
@@ -1334,21 +1443,27 @@ export default function Atelier() {
           </div>
           <h2>
             {modal === "login"
-              ? "Connexion à votre atelier"
-              : "Crédits épuisés"}
+              ? translate("Connexion à votre atelier")
+              : translate("Crédits épuisés")}
           </h2>
           <p>
             {modal === "login"
               ? account?.ownAccounts
-                ? "Retrouvez vos crédits avec votre compte Be Smart."
-                : "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail."
-              : "Les trois utilisations gratuites de ce format ont été consommées."}
+                ? translate("Retrouvez vos crédits avec votre compte Be Smart.")
+                : translate(
+                    "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail.",
+                  )
+              : translate(
+                  "Les trois utilisations gratuites de ce format ont été consommées.",
+                )}
           </p>
           {modal === "login" && account?.ownAccounts ? (
             <AccountForm
+              uiLanguage={uiLanguage}
               onSignedIn={async () => {
                 const updated = await refresh();
-                if (!updated?.signed) throw new Error("Connexion interrompue.");
+                if (!updated?.signed)
+                  throw new Error(translate("Connexion interrompue."));
                 Q("");
                 E("");
               }}
@@ -1361,7 +1476,7 @@ export default function Atelier() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Se connecter
+                {translate("Se connecter")}
               </a>
               <button
                 className="outline"
@@ -1370,10 +1485,11 @@ export default function Atelier() {
                   if (a?.signed) {
                     Q("");
                     E("");
-                  } else E("La connexion n’a pas encore été confirmée.");
+                  } else
+                    E(translate("La connexion n’a pas encore été confirmée."));
                 }}
               >
-                Vérifier ma connexion
+                {translate("Vérifier ma connexion")}
               </button>
             </div>
           ) : (
@@ -1384,7 +1500,7 @@ export default function Atelier() {
                 go("credits");
               }}
             >
-              Voir mes crédits
+              {translate("Voir mes crédits")}
             </button>
           )}
         </dialog>

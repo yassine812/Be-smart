@@ -2,11 +2,20 @@
 import { useRef, useState, useEffect } from "react";
 import { Mic, Square } from "lucide-react";
 import { post } from "../lib/client";
-export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
+import { speechLanguages } from "../lib/languages";
+export default function Voice({
+  onText,
+  onInterim,
+  onState,
+  cloud,
+  disabled,
+  lang,
+  setLang,
+  english,
+}) {
   const [phase, P] = useState("idle"),
     [detail, D] = useState(""),
-    [error, E] = useState(""),
-    [lang, L] = useState("ar-TN");
+    [error, E] = useState("");
   const alive = useRef(true),
     active = useRef(false),
     stop = useRef(null),
@@ -53,7 +62,10 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
         stream.getTracks().forEach((t) => t.stop());
         stop.current = null;
         if (!alive.current) return;
-        status("transcribing", "Transcription de votre voix…");
+        status(
+          "transcribing",
+          english ? "Transcribing your voice…" : "Transcription de votre voix…",
+        );
         try {
           const audio = new Blob(chunks, { type: recorder.mimeType });
           const text = cloud
@@ -63,22 +75,37 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
               ).transcribe(audio, lang, (s) => status("transcribing", s));
           if (!text?.trim())
             throw Error(
-              "Aucune parole reconnue. Réessayez ou saisissez le texte.",
+              english
+                ? "No speech recognised. Try again or type your answer."
+                : "Aucune parole reconnue. Réessayez ou saisissez le texte.",
             );
           if (alive.current) callbacks.current.onText(text.trim());
         } catch (e) {
-          if (alive.current) E(e.message || "La transcription a échoué.");
+          if (alive.current)
+            E(
+              e.message ||
+                (english
+                  ? "Transcription failed."
+                  : "La transcription a échoué."),
+            );
         } finally {
           finish();
         }
       };
       recorder.start();
-      status("listening", "Enregistrement · 90 secondes maximum");
+      status(
+        "listening",
+        english
+          ? "Recording · up to 90 seconds"
+          : "Enregistrement · 90 secondes maximum",
+      );
     } catch {
       stream?.getTracks().forEach((t) => t.stop());
       if (alive.current)
         E(
-          "Vérifiez que le micro est connecté et autorisé dans votre navigateur.",
+          english
+            ? "Check your microphone connection and browser permissions."
+            : "Vérifiez que le micro est connecté et autorisé dans votre navigateur.",
         );
       finish();
     }
@@ -91,7 +118,10 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
     if (active.current || disabled) return;
     active.current = true;
     E("");
-    status("requesting", "Ouverture du micro…");
+    status(
+      "requesting",
+      english ? "Opening microphone…" : "Ouverture du micro…",
+    );
     const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Engine || cloud || local) {
       await record();
@@ -106,7 +136,11 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
       rec.lang = lang;
       rec.continuous = true;
       rec.interimResults = true;
-      rec.onstart = () => status("listening", "Dictez votre réponse");
+      rec.onstart = () =>
+        status(
+          "listening",
+          english ? "Dictate your answer" : "Dictez votre réponse",
+        );
       rec.onresult = (e) => {
         if (!alive.current) return;
         const results = Array.from(e.results);
@@ -125,8 +159,12 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
         if (alive.current)
           E(
             e.error === "not-allowed"
-              ? "Autorisez le micro dans votre navigateur."
-              : "La dictée du navigateur est indisponible. Essayez le mode local.",
+              ? english
+                ? "Allow microphone access in your browser."
+                : "Autorisez le micro dans votre navigateur."
+              : english
+                ? "Browser dictation is unavailable. Try on-device dictation."
+                : "La dictée du navigateur est indisponible. Essayez le mode local.",
           );
       };
       rec.onend = () => {
@@ -140,7 +178,11 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
       timer = setTimeout(() => stop.current?.(), 90000);
     } catch {
       clearTimeout(timer);
-      E("Le micro est indisponible. Essayez le mode local.");
+      E(
+        english
+          ? "Microphone unavailable. Try on-device dictation."
+          : "Le micro est indisponible. Essayez le mode local.",
+      );
       finish();
     }
   }
@@ -156,16 +198,25 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
           onClick={() => start()}
         >
           {phase === "listening" ? <Square /> : <Mic />}
-          {phase === "listening" ? "Terminer la dictée" : "Dicter ma réponse"}
+          {phase === "listening"
+            ? english
+              ? "Finish dictation"
+              : "Terminer la dictée"
+            : english
+              ? "Dictate my answer"
+              : "Dicter ma réponse"}
         </button>
         <select
-          aria-label="Langue de dictée"
+          aria-label={english ? "Dictation language" : "Langue de dictée"}
           value={lang}
-          onChange={(e) => L(e.target.value)}
+          onChange={(e) => setLang(e.target.value)}
           disabled={disabled || phase !== "idle"}
         >
-          <option value="ar-TN">Derja tunisienne</option>
-          <option value="fr-FR">Français</option>
+          {Object.entries(speechLanguages).map(([value, language]) => (
+            <option key={value} value={value}>
+              {language.label}
+            </option>
+          ))}
         </select>
       </div>
       {detail && <small role="status">{detail}</small>}
@@ -175,11 +226,17 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
         </p>
       )}
       <details>
-        <summary>Options de transcription</summary>
+        <summary>
+          {english ? "Transcription options" : "Options de transcription"}
+        </summary>
         <small>
           {cloud
-            ? "L’enregistrement est envoyé au service de transcription Groq."
-            : "La dictée native dépend de votre navigateur. Le mode local utilise Whisper sur cet appareil et télécharge environ 150 Mo au premier usage."}
+            ? english
+              ? "The recording is sent to Groq for transcription."
+              : "L’enregistrement est envoyé au service de transcription Groq."
+            : english
+              ? "Browser dictation depends on your browser. On-device dictation downloads the Whisper model (about 150 MB) the first time you use it."
+              : "La dictée native dépend de votre navigateur. Le mode local utilise Whisper sur cet appareil et télécharge environ 150 Mo au premier usage."}
         </small>
         {!cloud && (
           <button
@@ -188,7 +245,9 @@ export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
             onClick={() => start(true)}
             disabled={disabled || phase !== "idle"}
           >
-            Utiliser le micro en mode local
+            {english
+              ? "Use on-device dictation"
+              : "Utiliser le micro en mode local"}
           </button>
         )}
       </details>

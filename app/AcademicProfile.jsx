@@ -1,4 +1,5 @@
 "use client";
+import { interfaceText } from "../lib/interface-copy";
 import { useId, useState } from "react";
 import { Search, GraduationCap, BookOpen, Check } from "lucide-react";
 import {
@@ -40,7 +41,9 @@ function Picker({
   placeholder,
   customPrefix,
   disabled,
+  uiLanguage,
 }) {
+  const t = interfaceText(uiLanguage);
   const [open, O] = useState(false),
     [q, Q] = useState(""),
     id = useId();
@@ -117,7 +120,7 @@ function Picker({
           ))}
           {matches.length > 45 && (
             <small>
-              Affinez votre recherche pour voir les autres résultats.
+              {t("Affinez votre recherche pour voir les autres résultats.")}
             </small>
           )}
           {q.trim().length >= 2 &&
@@ -128,11 +131,11 @@ function Picker({
                 onClick={() => pick("libre:" + q.trim().slice(0, 220))}
               >
                 {customPrefix} « {q.trim()} »
-                <small>Parcours déclaré · conseils généraux</small>
+                <small>{t("Parcours déclaré · conseils généraux")}</small>
               </button>
             )}
           {!matches.length && !q.trim() && (
-            <small>Saisissez le nom de votre parcours.</small>
+            <small>{t("Saisissez le nom de votre parcours.")}</small>
           )}
         </div>
       )}
@@ -145,21 +148,24 @@ const options = schools.map((s) => ({
   detail: [s.university, s.sector].filter(Boolean).join(" · "),
   find: labels.get(s.id),
 }));
-export function SelectSection({ section, track, change }) {
+export function SelectSection({ section, track, change, uiLanguage = "fr" }) {
+  const t = interfaceText(uiLanguage);
   const s = schoolFor(section);
   return (
     <div className="selectors profile-selectors">
       <Picker
-        label="Établissement"
+        uiLanguage={uiLanguage}
+        label={t("Établissement")}
         value={section}
         options={options}
-        placeholder="Rechercher une faculté, un institut…"
-        customPrefix="Utiliser l’établissement"
+        placeholder={t("Rechercher une faculté, un institut…")}
+        customPrefix={t("Utiliser l’établissement")}
         onPick={(id) => change(id, id === section ? track : "")}
       />
       <Picker
+        uiLanguage={uiLanguage}
         key={section}
-        label="Diplôme et filière"
+        label={t("Diplôme et filière")}
         value={track}
         disabled={!section}
         options={(s?.programs || []).map((p) => ({
@@ -170,10 +176,10 @@ export function SelectSection({ section, track, change }) {
         }))}
         placeholder={
           section
-            ? "Rechercher votre formation…"
-            : "Choisissez votre établissement"
+            ? t("Rechercher votre formation…")
+            : t("Choisissez votre établissement")
         }
-        customPrefix="Utiliser la filière"
+        customPrefix={t("Utiliser la filière")}
         onPick={(key) => change(section, key)}
       />
     </div>

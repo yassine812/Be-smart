@@ -2,6 +2,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 const root = createRoot(document.getElementById("office"));
 let token = 0;
+let redraw = null;
+let locale = "fr";
 class Boundary extends React.Component {
   state = { fault: false };
   static getDerivedStateFromError() {
@@ -19,7 +21,14 @@ class Boundary extends React.Component {
   }
 }
 window.beSmartOffice = {
+  setLanguage(value) {
+    locale = value === "en" ? "en" : "fr";
+    document.documentElement.lang = locale;
+    redraw?.();
+  },
   async open(file, host) {
+    locale = file.language === "en" ? "en" : "fr";
+    document.documentElement.lang = locale;
     const key = ++token;
     const adapter =
       file.kind === "report"
@@ -27,14 +36,18 @@ window.beSmartOffice = {
         : await import("./slides.jsx");
     if (key !== token) return;
     const Editor = adapter.default;
-    root.render(
-      <Boundary key={key} onError={host.error}>
-        <Editor
-          bytes={new Uint8Array(file.bytes)}
-          title={file.name}
-          host={host}
-        />
-      </Boundary>,
-    );
+    const bytes = new Uint8Array(file.bytes);
+    redraw = () =>
+      root.render(
+        <Boundary key={key} onError={host.error}>
+          <Editor
+            bytes={bytes}
+            language={locale}
+            title={file.name}
+            host={host}
+          />
+        </Boundary>,
+      );
+    redraw();
   },
 };

@@ -4,7 +4,7 @@ import { PptxEditor, useFonts } from "@pptx-editor.dev/react";
 import "@pptx-editor.dev/core/styles/editor.css";
 import french from "./slides-fr.js";
 const fontPack = packagedFonts();
-export default function Slides({ bytes, host }) {
+export default function Slides({ bytes, host, language }) {
   const fonts = useFonts(fontPack);
   const ref = useRef(null),
     revision = useRef(null);
@@ -14,7 +14,7 @@ export default function Slides({ bytes, host }) {
       fonts={fonts}
       document={bytes}
       mode="edit"
-      locale={french}
+      locale={language === "en" ? undefined : french}
       menu
       colorMode="light"
       onReady={(editor) =>
