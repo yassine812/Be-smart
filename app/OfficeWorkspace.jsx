@@ -24,6 +24,7 @@ import {
   programName,
 } from "../lib/catalog";
 import ReportReview from "./ReportReview";
+import PdfReader from "./PdfReader";
 import DefenseReview from "./DefenseReview";
 import PersonalGuide from "./PersonalGuide";
 import { readReport } from "../lib/read-report";
@@ -81,7 +82,22 @@ export default function OfficeWorkspace({
     [ready, setReady] = useState(false),
     [dirty, setDirty] = useState(false),
     [savedLocally, setLocal] = useState(!doc.volatile);
-  const [panel, setPanel] = useState(true),
+  const hasPdf =
+    doc.kind === "report" && !!doc.originalPdf && !!doc.pdfPageSizes?.length;
+  const reader = useRef(null),
+    awaitingLocation = useRef(null);
+  const [view, setView] = useState(hasPdf ? "pdf" : "word");
+  const [wordStarted, setWordStarted] = useState(!hasPdf);
+  const original = hasPdf && view === "pdf";
+  const reviewReady = ready || original;
+  const pdfName = doc.originalPdf?.name || doc.name.replace(/\.docx$/i, ".pdf");
+  function showWord() {
+    setWordStarted(true);
+    setView("word");
+  }
+  const [panel, setPanel] = useState(
+      () => !(hasPdf && window.matchMedia("(max-width: 760px)").matches),
+    ),
     [profile, setProfile] = useState([doc.section || "", doc.track || ""]),
     [profileEdit, setProfileEdit] = useState(false),
     [report, setReport] = useState(null),
@@ -205,7 +221,7 @@ export default function OfficeWorkspace({
     }
   }
   useEffect(() => {
-    if (!panel || !ready) return;
+    if (!panel || !reviewReady) return;
     const controller = new AbortController();
     const version = rev.current;
     const [section, track] = validSelection(...profile)
@@ -238,7 +254,7 @@ export default function OfficeWorkspace({
         if (!controller.signal.aborted) setReading(false);
       });
     return () => controller.abort();
-  }, [k, ready, panel, profile, reviewRequest]);
+  }, [k, reviewReady, panel, profile, reviewRequest, boot]);
   async function correct(issue) {
     await run(
       async () => {
@@ -277,6 +293,14 @@ export default function OfficeWorkspace({
         update(setDirty, false);
         update(setReady, false);
         editor.current = null;
+        if (hasPdf) {
+          awaitingLocation.current = {
+            where: issue.where,
+            anchor: issue.anchor,
+          };
+          showWord();
+          if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+        }
         update(setBoot, (n) => n + 1);
         update(setReport, null);
         update(select, "");
@@ -318,6 +342,13 @@ export default function OfficeWorkspace({
             if (alive()) {
               editor.current = api;
               setReady(true);
+              if (awaitingLocation.current?.anchor) {
+                const target = awaitingLocation.current;
+                awaitingLocation.current = null;
+                requestAnimationFrame(() => {
+                  if (alive()) api.focusLocation?.(target.where, target.anchor);
+                });
+              }
             }
           },
           changed() {
@@ -405,8 +436,33 @@ export default function OfficeWorkspace({
     )
       locate(issue.anchor, issue.where);
   }
+  function editAt(anchor, where) {
+    if (stale) return;
+    showWord();
+    if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+    if (ready)
+      requestAnimationFrame(() =>
+        editor.current?.focusLocation?.(where, anchor),
+      );
+    else awaitingLocation.current = { where, anchor };
+  }
   function locate(anchor, where) {
     if (stale) return;
+    if (original && anchor?.page && reader.current?.focusLocation(anchor)) {
+      setLocateNotice(
+        (english ? "Original PDF · page " : "PDF original · page ") +
+          anchor.page,
+      );
+      if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+      return;
+    }
+    if (original) {
+      awaitingLocation.current = { where, anchor };
+      showWord();
+      if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+      if (!ready) return;
+      awaitingLocation.current = null;
+    }
     const found = editor.current?.focusLocation?.(where, anchor);
     setLocateNotice(
       found && k === "slides"
@@ -460,7 +516,9 @@ export default function OfficeWorkspace({
           <Icon />
         </span>
         <div className="office-identity">
-          {fileTitle === null ? (
+          {original ? (
+            <strong title={pdfName}>{pdfName}</strong>
+          ) : fileTitle === null ? (
             <button
               type="button"
               className="office-rename"
@@ -542,19 +600,70 @@ export default function OfficeWorkspace({
           </button>
           <button
             className="office-export"
-            disabled={!!busy || !ready}
-            onClick={exportFile}
-            title={english ? "Download a copy" : "Télécharger une copie"}
+            disabled={!!busy || !reviewReady}
+            onClick={
+              original ? () => download(doc.originalPdf, pdfName) : exportFile
+            }
+            title={
+              original
+                ? english
+                  ? "Download original PDF"
+                  : "Télécharger le PDF original"
+                : english
+                  ? "Download a copy"
+                  : "Télécharger une copie"
+            }
           >
             <Download />
             <span>{english ? "Download" : "Télécharger"}</span>
           </button>
         </div>
       </div>
-      {doc.converted && (
+      {hasPdf && (
+        <div
+          className="pdf-switch"
+          role="group"
+          aria-label={english ? "Document view" : "Vue du rapport"}
+        >
+          <button
+            type="button"
+            aria-pressed={original}
+            onClick={() => setView("pdf")}
+          >
+            <ScanLine size={16} />
+            {english ? "Original PDF" : "PDF original"}
+          </button>
+          <button type="button" aria-pressed={!original} onClick={showWord}>
+            <Pencil size={15} />
+            {english ? "Word copy" : "Copie Word"}
+          </button>
+          <small>
+            {original
+              ? english
+                ? "Original layout"
+                : "Mise en page d’origine"
+              : english
+                ? "Editable document"
+                : "Document modifiable"}
+          </small>
+        </div>
+      )}
+      {doc.converted && !hasPdf && (
         <div className="office-pdf-note">
-          Copie éditable du texte extrait du PDF. Le fichier PDF original
-          conserve sa mise en page.
+          {k === "report" ? (
+            <>
+              {english
+                ? "Earlier text import. Reopen the PDF to see its pages and measure the headings."
+                : "Ancien import texte. Rouvrez le PDF pour retrouver ses pages et mesurer les titres."}
+              <button onClick={() => picker.current?.click()}>
+                {english ? "Open PDF" : "Ouvrir le PDF"}
+              </button>
+            </>
+          ) : english ? (
+            "Editable copy of the text extracted from the PDF."
+          ) : (
+            "Copie éditable du texte extrait du PDF."
+          )}
         </div>
       )}
       {openError && (
@@ -586,24 +695,40 @@ export default function OfficeWorkspace({
       )}
       <div className="office-body">
         <div className="office-canvas">
-          <iframe
-            ref={frame}
-            key={boot}
-            title={
-              k === "report"
-                ? english
-                  ? "Word report editor"
-                  : "Éditeur de rapport Word"
-                : english
-                  ? "PowerPoint presentation editor"
-                  : "Éditeur de présentation PowerPoint"
-            }
-            src="/edition/index.html"
-            onLoad={loadFrame}
-            allow="fullscreen; clipboard-write"
-            allowFullScreen
-            inert={!!busy}
-          />
+          {hasPdf && (
+            <div
+              style={{ height: "100%", display: original ? "block" : "none" }}
+            >
+              <PdfReader
+                file={doc.originalPdf}
+                sizes={doc.pdfPageSizes}
+                ref={reader}
+                english={english}
+              />
+            </div>
+          )}
+          {wordStarted && (
+            <iframe
+              className={original ? "office-word-hidden" : undefined}
+              aria-hidden={original || undefined}
+              ref={frame}
+              key={boot}
+              title={
+                k === "report"
+                  ? english
+                    ? "Word report editor"
+                    : "Éditeur de rapport Word"
+                  : english
+                    ? "PowerPoint presentation editor"
+                    : "Éditeur de présentation PowerPoint"
+              }
+              src="/edition/index.html"
+              onLoad={loadFrame}
+              allow="fullscreen; clipboard-write"
+              allowFullScreen
+              inert={!!busy || original}
+            />
+          )}
           {busy && (
             <div className="office-wait">
               <span>
@@ -678,12 +803,15 @@ export default function OfficeWorkspace({
                 english={english}
                 report={report}
                 locate={locate}
-                disabled={stale || !ready}
+                disabled={stale || !reviewReady}
                 onTiming={setPersonalTime}
               />
             )}
             {k === "report" ? (
               <ReportReview
+                original={original}
+                textPages={doc.pdfTextPages}
+                onEdit={editAt}
                 report={report}
                 english={english}
                 selected={selected}
@@ -694,7 +822,7 @@ export default function OfficeWorkspace({
                 setAnswer={setAnswer}
                 busy={busy || reading}
                 stale={stale}
-                ready={ready}
+                ready={reviewReady}
                 onRefresh={() => setReviewRequest((n) => n + 1)}
                 locateNotice={locateNotice}
               />
@@ -712,7 +840,7 @@ export default function OfficeWorkspace({
                 setAnswer={setAnswer}
                 busy={busy || reading}
                 stale={stale}
-                ready={ready}
+                ready={reviewReady}
                 onRefresh={() => setReviewRequest((n) => n + 1)}
                 locateNotice={locateNotice}
                 onDetail={() =>
@@ -738,7 +866,7 @@ export default function OfficeWorkspace({
               ].map(([tool, ToolIcon, label]) => (
                 <button
                   key={tool}
-                  disabled={!!busy || !ready}
+                  disabled={!!busy || !reviewReady}
                   onClick={() =>
                     run(
                       async () => reviewText(await snapshot(), tool),

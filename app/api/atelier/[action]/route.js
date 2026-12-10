@@ -382,7 +382,7 @@ export async function POST(req, ctx) {
       if (selected.input && !answer)
         throw failure("Ajoutez le texte à insérer.");
       if (kind === "report")
-        applyWord(o, selected.id, answer, section, track, converted);
+        applyWord(o, selected.id, answer, section, track, converted, selected);
       else applySlide(o, selected.id, answer, selected.title, selected);
       bytes = writeOffice(o);
       if (kind === "slides" && selected.id.startsWith("dense-")) {

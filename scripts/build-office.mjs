@@ -36,3 +36,11 @@ await cp(
   local("../public/edition/licences/"),
   { recursive: true },
 );
+
+// The PDF viewer and importer share PDF.js's version-matched local resources.
+for (const dir of ["cmaps", "standard_fonts", "wasm", "iccs"])
+  await cp(
+    local("../node_modules/pdfjs-dist/" + dir),
+    local("../public/edition/pdf/" + dir),
+    { recursive: true },
+  );

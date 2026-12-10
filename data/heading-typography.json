@@ -1,0 +1,188 @@
+{
+  "ISET de Zaghouan · Technologies de l’informatique, 2026": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "reference": "p. 7, § 2.6",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "italic": false,
+      "underline": false,
+      "reference": "p. 7, § 2.6",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "italic": false,
+      "underline": false,
+      "reference": "p. 7, § 2.6",
+      "requirement": "required"
+    }
+  ],
+  "ISET de Zaghouan · Génie des procédés, 2020–2021": [
+    {
+      "level": 1,
+      "allowedSizes": [
+        12,
+        14
+      ],
+      "reference": "p. 9, § e",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "allowedSizes": [
+        12,
+        14
+      ],
+      "reference": "p. 9, § e",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "allowedSizes": [
+        12,
+        14
+      ],
+      "reference": "p. 9, § e",
+      "requirement": "required"
+    }
+  ],
+  "esip-gafsa-ingenieur-report": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "reference": "PDF p. 6, § 4.1",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 7, § 4.1",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "size": 12,
+      "bold": true,
+      "reference": "PDF p. 7, § 4.1",
+      "requirement": "required"
+    }
+  ],
+  "esct-pfe-report": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "reference": "p. 7, Règles typographiques",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "p. 7, Règles typographiques",
+      "requirement": "required"
+    }
+  ],
+  "iseahm-education-report": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "reference": "PDF p. 19, Mise en forme",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 19, Mise en forme",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "size": 12,
+      "bold": true,
+      "reference": "PDF p. 19, Mise en forme",
+      "requirement": "required"
+    }
+  ],
+  "isgis-format-report": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "reference": "PDF p. 9 (p. 6 du guide), § 4.1",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 9 (p. 6 du guide), § 4.1",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "size": 12,
+      "bold": true,
+      "reference": "PDF p. 9 (p. 6 du guide), § 4.1",
+      "requirement": "required"
+    }
+  ],
+  "fphm-pharmacie-report": [
+    {
+      "level": 1,
+      "size": 16,
+      "bold": true,
+      "reference": "PDF p. 9, § 1.2.1",
+      "requirement": "required"
+    },
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 9, § 1.2.1",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 9, § 1.2.1",
+      "requirement": "required"
+    },
+    {
+      "level": 4,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 9, § 1.2.1",
+      "requirement": "required"
+    }
+  ],
+  "fphm-masteres-report": [
+    {
+      "level": 2,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 5, §§ 4.4–4.5",
+      "requirement": "required"
+    },
+    {
+      "level": 3,
+      "size": 14,
+      "bold": true,
+      "reference": "PDF p. 5, §§ 4.4–4.5",
+      "requirement": "required"
+    }
+  ]
+}

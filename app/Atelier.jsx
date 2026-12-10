@@ -355,27 +355,42 @@ export default function Atelier() {
         extension === "docx" ? "report" : extension === "pptx" ? "slides" : k;
       let source = f,
         converted = previous?.converted || false;
-      if (extension === "pdf") {
+      let originalPdf = previous?.originalPdf,
+        pdfPageSizes = previous?.pdfPageSizes,
+        pdfTextPages = previous?.pdfTextPages;
+      if (extension === "pdf" && actualKind === "report") {
+        const { importPdfReport } = await import("../lib/import-pdf-report.js");
+        const prepared = await importPdfReport(
+          f,
+          s || genericSchool,
+          t || genericProgram,
+          uiLanguage,
+          (page, total) => {
+            B(
+              uiLanguage === "en"
+                ? `Reading PDF pages · ${page}/${total}`
+                : `Lecture du PDF · ${page}/${total}`,
+            );
+          },
+        );
+        source = prepared.file;
+        originalPdf = f;
+        pdfPageSizes = prepared.pageSizes;
+        pdfTextPages = prepared.textPages;
+        converted = true;
+      } else if (extension === "pdf") {
         const pages = JSON.parse(await extractPdf(f));
-        const { textReport, makeDeck } = await import("../lib/export.js");
-        const bytes =
-          actualKind === "report"
-            ? textReport(
-                pages,
-                s || genericSchool,
-                t || genericProgram,
-                uiLanguage,
-              )
-            : await makeDeck(
-                pages.map((page) => {
-                  const [title, ...lines] = page.split("\n");
-                  return { title: title || " ", body: lines.join("\n") };
-                }),
-                s || genericSchool,
-                true,
-                t || genericProgram,
-                uiLanguage,
-              );
+        const { makeDeck } = await import("../lib/export.js");
+        const bytes = await makeDeck(
+          pages.map((page) => {
+            const [title, ...lines] = page.split("\n");
+            return { title: title || " ", body: lines.join("\n") };
+          }),
+          s || genericSchool,
+          true,
+          t || genericProgram,
+          uiLanguage,
+        );
         source = new File(
           [bytes],
           f.name.replace(/\.pdf$/i, "." + fileEnding(actualKind)),
@@ -392,6 +407,9 @@ export default function Atelier() {
         section: s,
         track: t,
         converted,
+        originalPdf,
+        pdfPageSizes,
+        pdfTextPages,
         time: Date.now(),
       };
       try {
@@ -466,7 +484,13 @@ export default function Atelier() {
     N("");
     try {
       const p = { kind: k, section: s, track: t };
-      if (f.name.toLowerCase().endsWith(".pdf")) p.pages = await extractPdf(f);
+      if (f.name.toLowerCase().endsWith(".pdf") && k === "report") {
+        const { importPdfReport } = await import("../lib/import-pdf-report.js");
+        const prepared = await importPdfReport(f, s, t, uiLanguage);
+        p.file = prepared.file;
+        p.converted = true;
+      } else if (f.name.toLowerCase().endsWith(".pdf"))
+        p.pages = await extractPdf(f);
       else p.file = f;
       B(translate("Vérification du référentiel…"));
       const r = await post("inspect", p);

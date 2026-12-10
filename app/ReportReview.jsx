@@ -19,6 +19,7 @@ import {
 import { documentHeading } from "../lib/document-language";
 import { interfaceText } from "../lib/interface-copy";
 import { reportEnglish, reportLocation } from "./report-review-copy";
+import HeadingReview from "./HeadingReview";
 import "./report-review.css";
 
 const filters = ["all", "structure", "format", "writing"];
@@ -69,7 +70,17 @@ function Outline({ entries, english, onLocate, disabled }) {
               >
                 <span>{entry.title}</span>
                 {location && (
-                  <small aria-label={location}>¶ {number + 1}</small>
+                  <small
+                    aria-label={
+                      entry.anchor?.page
+                        ? "Page " + entry.anchor.page
+                        : location
+                    }
+                  >
+                    {entry.anchor?.page
+                      ? "p. " + entry.anchor.page
+                      : "¶ " + (number + 1)}
+                  </small>
                 )}
               </button>
             </li>
@@ -191,7 +202,10 @@ function ReviewItem({
   const original = issue.original ?? issue.before ?? issue.anchor?.text;
   const hasBefore = category === "writing" && !!original;
   return (
-    <li className={"rr-item rr-" + category + (open ? " rr-open" : "")}>
+    <li
+      data-issue-id={issue.id}
+      className={"rr-item rr-" + category + (open ? " rr-open" : "")}
+    >
       <button
         type="button"
         className="rr-item-toggle"
@@ -224,7 +238,7 @@ function ReviewItem({
               onClick={() => onLocate(issue.anchor, issue.where)}
             >
               <Crosshair size={15} aria-hidden="true" />
-              {english ? "Show in Word" : "Voir dans Word"}
+              {english ? "Show passage" : "Voir le passage"}
             </button>
           )}
           <p className="rr-action">{translate(copy.action)}</p>
@@ -298,6 +312,9 @@ function ReviewItem({
 
 export default function ReportReview({
   report,
+  original,
+  textPages,
+  onEdit,
   english,
   selected,
   onSelect,
@@ -325,6 +342,7 @@ export default function ReportReview({
   const review = report?.review;
   const disabled = !!busy || !ready || stale;
   const counts = [];
+  if (review?.pageCount) counts.push(review.pageCount + " pages");
   if (Number.isInteger(review?.paragraphCount)) {
     const n = review.paragraphCount;
     counts.push(
@@ -379,9 +397,13 @@ export default function ReportReview({
             : "Aucun paragraphe lisible pour le moment"}
         </strong>
         <p>
-          {english
-            ? "Add text in Word, then refresh the review. For a scanned report, run text recognition on the source PDF first."
-            : "Ajoutez du texte dans Word, puis actualisez la relecture. Pour un document scanné, effectuez d’abord une reconnaissance de texte sur le PDF source."}
+          {textPages === 0
+            ? english
+              ? "The scanned pages are visible in the original PDF. Import a PDF with text recognition (OCR) to measure and correct its headings."
+              : "Les pages scannées sont visibles dans le PDF original. Importez un PDF avec reconnaissance de texte (OCR) pour mesurer et corriger ses titres."
+            : english
+              ? "Add text in Word, then refresh the review. For a scanned report, run text recognition on the source PDF first."
+              : "Ajoutez du texte dans Word, puis actualisez la relecture. Pour un document scanné, effectuez d’abord une reconnaissance de texte sur le PDF source."}
         </p>
         <button
           type="button"
@@ -438,7 +460,14 @@ export default function ReportReview({
               "Repères de rédaction de l’atelier pour ce parcours."}
         </p>
       )}
-      {review?.converted && (
+      {review?.pageCount && textPages > 0 && textPages < review.pageCount && (
+        <p className="rr-scope">
+          {english
+            ? `Readable text on ${textPages} of ${review.pageCount} pages. The other pages need OCR.`
+            : `Texte lisible sur ${textPages} des ${review.pageCount} pages. Les autres pages nécessitent une reconnaissance de texte.`}
+        </p>
+      )}
+      {review?.converted && !review?.measuredPdf && (
         <p className="rr-scope">
           <ScanText size={14} aria-hidden="true" />
           {english
@@ -455,6 +484,36 @@ export default function ReportReview({
             {english ? "Refresh review" : "Actualiser le diagnostic"}
           </button>
         </p>
+      )}
+      {(!review?.converted || review.measuredPdf) && (
+        <HeadingReview
+          titles={review?.titles}
+          onEdit={onEdit}
+          guide={review?.headingGuide}
+          english={english}
+          original={original}
+          disabled={disabled}
+          onLocate={onLocate}
+          onIssue={(id) => {
+            const issue = issues.find((x) => x.id === id);
+            if (!issue) return;
+            setFilter("format");
+            setLimit(
+              Math.max(
+                8,
+                issues
+                  .filter((x) => issueCategory(x) === "format")
+                  .findIndex((x) => x.id === id) + 1,
+              ),
+            );
+            if (selected !== id) onSelect(issue);
+            requestAnimationFrame(() =>
+              document
+                .querySelector('[data-issue-id="' + id + '"]')
+                ?.scrollIntoView({ block: "nearest" }),
+            );
+          }}
+        />
       )}
       <Outline
         entries={review?.outline || []}

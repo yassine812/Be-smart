@@ -1,15 +1,29 @@
 import React, { useRef, useState } from "react";
 import { DocxEditor, useFonts } from "@docx-editor.dev/react";
 import { focusReportLocation, clearReportLocation } from "./word-location.js";
+import { customFonts } from "@docx-editor.dev/core/editor";
 import { packagedFonts } from "@docx-editor.dev/fonts";
 import fr from "@docx-editor.dev/i18n/fr";
 import "@docx-editor.dev/core/styles/editor.css";
 const fontPack = packagedFonts();
+const latinModern = customFonts({
+  sources: [
+    ["regular", 400, "normal"],
+    ["italic", 400, "italic"],
+    ["bold", 700, "normal"],
+    ["bolditalic", 700, "italic"],
+  ].map(([face, weight, style]) => ({
+    family: "Latin Modern Roman",
+    weight,
+    style,
+    url: "/fonts/latin-modern/lmroman10-" + face + ".otf",
+  })),
+});
 const fit = { type: "fit", fit: "pageWidth", maxZoom: 1 };
 export default function Word({ bytes, title, host, language }) {
   const [documentTitle, setDocumentTitle] = useState(title);
   const ref = useRef(null),
-    fonts = useFonts(fontPack);
+    fonts = useFonts(latinModern, fontPack);
   return (
     <DocxEditor
       ref={ref}
