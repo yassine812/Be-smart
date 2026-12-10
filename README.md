@@ -29,7 +29,9 @@ Les repères de soutenance proviennent de [l’ISET Siliana, 2025](https://isets
 
 Le studio recueille le sujet, l’explication de l’étudiant, la démarche, sa réalisation, les résultats et les limites. Les faits confirmés permettent un export Word ou PowerPoint. La rédaction assistée développe séparément les parties que l’étudiant peut réviser avant l’export. Les références et les résultats doivent provenir du travail réellement effectué. Actualiser les tables automatiques dans Word après ouverture.
 
-La dictée utilise le moteur vocal du navigateur en ar-TN ou fr-FR. Le mode de dictée local utilise Whisper multilingue. La reformulation et la rédaction locale utilisent Qwen2.5 1.5B Instruct dans le navigateur. Le premier téléchargement du modèle de texte représente environ 986 Mo. Chrome ou Edge sur ordinateur avec de l’espace disponible convient à ce mode. L’étudiant peut toujours saisir et éditer ses notes.
+La dictée utilise le moteur vocal du navigateur en ar-TN ou fr-FR. Le mode de dictée local utilise Whisper multilingue. Pour une explication en caractères arabes, le logiciel normalise des expressions tunisiennes usuelles, puis utilise le traducteur OPUS-MT de l’Université d’Helsinki, export ONNX OptimaMT (environ 115 Mo, CC BY 4.0). Les propositions contenant un nouveau chiffre sont écartées. [Modèle et attribution](https://huggingface.co/OptimaMT/ar-fr)
+
+Les autres reformulations et la rédaction locale utilisent Qwen2.5 1.5B Instruct dans le navigateur. Le premier téléchargement du modèle de texte représente environ 986 Mo. Chrome ou Edge sur ordinateur avec de l’espace disponible convient à ce mode. L’étudiant peut toujours saisir et éditer ses notes.
 
 Le moteur distant facultatif utilise `GROQ_API_KEY` et, si nécessaire, `GROQ_TEXT_MODEL`. Après activation, les notes ou l’audio soumis à ces fonctions sont transmis à Groq. Les identifiants restent côté serveur. La formulation et la transcription restent à valider, notamment pour les noms et les passages alternant derja et français.
 

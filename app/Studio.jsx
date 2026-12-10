@@ -12,6 +12,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import DraftEditor from "./DraftEditor";
+import { arabicNotes, verifyNumbers } from "../lib/translate";
 import Voice from "./Voice";
 import { guides, tracks, defaultBrief, titlesFor } from "../lib/catalog";
 import { post, localRewrite } from "../lib/client";
@@ -124,7 +125,7 @@ export default function Studio({
       const out = account?.cloudAI
         ? (await post("rewrite", { notes: b.explanation })).text
         : await localRewrite(b.explanation, V, cancel.current.signal);
-      D(out);
+      D(verifyNumbers(b.explanation, out));
     } catch (e) {
       if (e.name !== "AbortError") E(e.message || "Reformulation interrompue.");
     } finally {
@@ -263,8 +264,9 @@ export default function Studio({
                 />
                 {!account?.cloudAI && local && (
                   <p className="notice">
-                    Le modèle local télécharge environ 986 Mo la première fois.
-                    Vos notes restent sur cet appareil.
+                    Le premier chargement du modèle représente environ{" "}
+                    {arabicNotes(b.explanation) ? "115" : "986"} Mo. Vos notes
+                    restent sur cet appareil.
                   </p>
                 )}
                 <div className="line wrap">
