@@ -297,6 +297,7 @@ export default function OfficeWorkspace({
           awaitingLocation.current = {
             where: issue.where,
             anchor: issue.anchor,
+            edit: true,
           };
           showWord();
           if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
@@ -346,7 +347,12 @@ export default function OfficeWorkspace({
                 const target = awaitingLocation.current;
                 awaitingLocation.current = null;
                 requestAnimationFrame(() => {
-                  if (alive()) api.focusLocation?.(target.where, target.anchor);
+                  if (alive())
+                    api.focusLocation?.(
+                      target.where,
+                      target.anchor,
+                      target.edit,
+                    );
                 });
               }
             }
@@ -442,9 +448,9 @@ export default function OfficeWorkspace({
     if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
     if (ready)
       requestAnimationFrame(() =>
-        editor.current?.focusLocation?.(where, anchor),
+        editor.current?.focusLocation?.(where, anchor, true),
       );
-    else awaitingLocation.current = { where, anchor };
+    else awaitingLocation.current = { where, anchor, edit: true };
   }
   function locate(anchor, where) {
     if (stale) return;

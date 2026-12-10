@@ -42,8 +42,8 @@ export default function Word({ bytes, title, host, language }) {
         host.ready({
           save: () => ref.current.save(),
           rename: setDocumentTitle,
-          focusLocation: (where, anchor) =>
-            focusReportLocation(editor, where, anchor),
+          focusLocation: (where, anchor, edit) =>
+            focusReportLocation(editor, where, anchor, edit),
           clearLocation: () => clearReportLocation(editor),
         })
       }

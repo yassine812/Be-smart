@@ -68,3 +68,27 @@ test("Les séparateurs Word restent repérables lorsque le texte XML concatène 
     ["mark", "table-cell"],
   ]);
 });
+
+test("Modifier dans Word sélectionne le texte du titre pour le ruban de mise en forme", () => {
+  const editor = exampleEditor();
+  editor.selectMatch = (range) => {
+    editor.changes.push(["selection", range]);
+    return { ok: true };
+  };
+  assert.equal(
+    focusReportLocation(
+      editor,
+      "",
+      { paragraph: 12, occurrence: 1, text: "Résultats" },
+      true,
+    ),
+    true,
+  );
+  assert.deepEqual(editor.changes, [
+    ["scroll", "chapter"],
+    [
+      "selection",
+      { blockId: "chapter", start: 0, length: 9, expectedText: "Résultats" },
+    ],
+  ]);
+});

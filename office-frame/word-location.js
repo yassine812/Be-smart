@@ -30,7 +30,7 @@ function matchingParagraphs(editor, expected, partial) {
   return [...matches.values()].sort((a, b) => a.index - b.index);
 }
 
-export function focusReportLocation(editor, where, anchor) {
+export function focusReportLocation(editor, where, anchor, edit = false) {
   editor.clearHighlights(mark);
   let match;
   if (anchor) {
@@ -75,13 +75,19 @@ export function focusReportLocation(editor, where, anchor) {
   )
     return false;
   if (text.length) {
-    editor.setHighlights(
-      mark,
-      [{ blockId, start: 0, length: text.length, expectedText: text }],
-      {
-        color: "rgba(126, 87, 221, 0.24)",
-      },
-    );
+    const range = {
+      blockId,
+      start: 0,
+      length: text.length,
+      expectedText: text,
+    };
+    if (edit) {
+      // Formatting commands and the toolbar read the editor selection.
+      return editor.selectMatch(range).ok;
+    }
+    editor.setHighlights(mark, [range], {
+      color: "rgba(126, 87, 221, 0.24)",
+    });
   }
   return true;
 }
