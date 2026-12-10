@@ -1,75 +1,117 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Mic,
   AudioLines,
-  FileText,
-  Presentation,
-  Sparkles,
   Check,
-  BookOpen,
+  CheckCheck,
   Download,
+  FileText,
+  GraduationCap,
   LoaderCircle,
+  Mic,
+  PenLine,
+  Presentation,
+  Send,
 } from "lucide-react";
-import DraftEditor from "./DraftEditor";
-import { arabicNotes, verifyNumbers } from "../lib/translate";
 import Voice from "./Voice";
-import { guides, tracks, defaultBrief, titlesFor } from "../lib/catalog";
-import { post, localRewrite } from "../lib/client";
-export function SelectSection({ section, track, change, showTrack = true }) {
-  return (
-    <div className="selectors">
-      <label>
-        Filière
-        <select
-          value={section}
-          onChange={(e) => change(e.target.value, tracks[e.target.value][0])}
-        >
-          {Object.entries(guides).map(([k, g]) => (
-            <option key={k} value={k}>
-              {k} · {g.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {showTrack && section === "TI" && (
-        <label>
-          Parcours
-          <select
-            value={track}
-            onChange={(e) => change(section, e.target.value)}
-          >
-            {tracks.TI.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-      )}
-    </div>
-  );
-}
+import DraftEditor from "./DraftEditor";
+import { SelectSection } from "./AcademicProfile";
+import { post, localRewrite, localCompletion } from "../lib/client";
+import { verifyNumbers } from "../lib/translate";
+import {
+  validSelection,
+  matchingGuides,
+  profileFor,
+  defaultBrief,
+} from "../lib/catalog";
+import {
+  interview,
+  freshChat,
+  approveTurn,
+  polishFrench,
+  needsTranslation,
+} from "../lib/conversation";
 export function KindTabs({ kind, change }) {
   return (
     <div className="kindtabs" aria-label="Format du document">
       {[
         ["report", "Rapport", FileText],
         ["slides", "Présentation", Presentation],
-      ].map(([k, t, I]) => (
+      ].map(([key, title, Icon]) => (
         <button
           type="button"
-          aria-pressed={kind === k}
-          className={kind === k ? "selected" : ""}
-          key={k}
-          onClick={() => change(k)}
+          aria-pressed={kind === key}
+          className={kind === key ? "selected" : ""}
+          key={key}
+          onClick={() => change(key)}
         >
-          <I />
-          {t}
+          <Icon />
+          {title}
         </button>
       ))}
     </div>
   );
 }
-export default function Studio({
+const extras = [
+  ["company", "Organisme d’accueil"],
+  ["supervisor", "Encadrement"],
+  ["year", "Année universitaire"],
+  ["sources", "Références consultées"],
+  ["literature", "Travaux antérieurs étudiés"],
+  ["ack", "Remerciements"],
+  ["summary", "Résumé en français"],
+  ["abstractEn", "Résumé en anglais"],
+  ["abstractAr", "Résumé en arabe"],
+  ["keywords", "Mots-clés en français"],
+  ["keywordsEn", "Mots-clés en anglais"],
+  ["keywordsAr", "Mots-clés en arabe"],
+];
+function Avatar({ phase, busy }) {
+  const listening = phase === "listening",
+    label = listening
+      ? "À votre écoute"
+      : phase === "transcribing"
+        ? "Transcription en cours"
+        : phase === "requesting"
+          ? "Ouverture du micro"
+          : busy
+            ? "En cours de rédaction"
+            : "Disponible";
+  return (
+    <div className={"coach-stage " + (listening ? "is-listening" : "")}>
+      <div className="coach-portrait">
+        <img
+          src="/coach-avatar.webp"
+          width="132"
+          height="132"
+          alt="Marsa, votre interlocutrice, porte un casque audio"
+        />
+      </div>
+      <div>
+        <span className="coach-state" role="status">
+          <i />
+          {label}
+        </span>
+        <h2>En conversation avec Marsa</h2>
+        <p>
+          Racontez votre PFE en derja ou en français. Vous gardez le dernier mot
+          sur chaque formulation.
+        </p>
+      </div>
+      <div className="sound-bars" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((n) => (
+          <i key={n} style={{ animationDelay: n * 0.13 + "s" }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+export default function Studio(props) {
+  const owner = props.account?.account || "visiteur";
+  return <Conversation key={owner} {...props} owner={owner} />;
+}
+function Conversation({
+  owner,
   section,
   track,
   change,
@@ -80,120 +122,268 @@ export default function Studio({
   handleError,
   refresh,
 }) {
-  const [b, B] = useState(defaultBrief),
-    [step, S] = useState(1),
-    [draft, D] = useState(""),
-    [busy, V] = useState(""),
+  const key = "marsa-interview-v1-" + owner;
+  const [c, setC] = useState(null),
+    [text, T] = useState(""),
+    [dictated, Dictated] = useState(""),
+    [live, Live] = useState(""),
+    [phase, Phase] = useState("idle"),
+    [busy, B] = useState(""),
     [err, E] = useState(""),
-    [local, L] = useState(false),
-    [complete, C] = useState("");
-  const [parts, Parts] = useState({}),
-    [composing, Composing] = useState(false);
-  const cancel = useRef(null),
-    loaded = useRef(false);
-  const key = "marsa-brief-" + (account?.account || "visiteur");
+    [done, Done] = useState(""),
+    [mode, Mode] = useState("replace"),
+    [editing, Edit] = useState(false),
+    [langMode, LangMode] = useState("auto"),
+    [parts, Parts] = useState({}),
+    [composing, Composing] = useState(false),
+    [savedError, SE] = useState(false);
+  const ctl = useRef(null),
+    lock = useRef(false),
+    turnList = useRef(null),
+    mounted = useRef(true);
   useEffect(() => {
-    loaded.current = false;
+    mounted.current = true;
+    let initial;
     try {
-      const x =
-        sessionStorage.getItem(key) ||
-        sessionStorage.getItem("marsa-brief-visiteur");
-      if (x) {
-        const d = JSON.parse(x);
-        B({ ...defaultBrief, ...d });
-      } else B(defaultBrief);
+      initial = JSON.parse(sessionStorage.getItem(key) || "null");
     } catch {}
-    loaded.current = true;
-  }, [key]);
-  useEffect(() => () => cancel.current?.abort(), []);
-  function upd(k, v) {
-    Parts({});
-    B((prev) => {
-      const next = { ...prev, [k]: v };
+    if (!initial?.chat || !Array.isArray(initial.turns)) {
+      let previous = {};
       try {
-        sessionStorage.setItem(key, JSON.stringify(next));
+        previous =
+          JSON.parse(sessionStorage.getItem("marsa-brief-" + owner) || "{}") ||
+          {};
       } catch {}
-      return next;
+      initial = freshChat(crypto.randomUUID(), {
+        ...defaultBrief,
+        ...previous,
+      });
+    }
+    setC(initial);
+    T(
+      initial.composer ||
+        (!initial.proposal && initial.facts[initial.current]) ||
+        "",
+    );
+    Dictated(initial.dictated || "");
+    Mode(initial.mode || "replace");
+    return () => {
+      mounted.current = false;
+      ctl.current?.abort();
+    };
+  }, [key, owner]);
+  useEffect(() => {
+    if (c)
+      try {
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({ ...c, composer: text, dictated, mode }),
+        );
+        SE(false);
+      } catch {
+        SE(true);
+      }
+  }, [c, key, text, dictated, mode]);
+  useEffect(() => {
+    Parts({});
+    Done("");
+  }, [section, track, kind]);
+  useEffect(() => {
+    if (turnList.current)
+      turnList.current.scrollTop = turnList.current.scrollHeight;
+  }, [c?.turns.length, c?.current]);
+  if (!c) return <p role="status">Ouverture du studio…</p>;
+  const current = c.current,
+    step = interview.find(([id]) => id === current),
+    ready = validSelection(section, track),
+    signature = JSON.stringify([section, track, c.facts]),
+    approved = ready && !current && c.signature === signature;
+  const locked = !!busy || composing,
+    voiceActive = phase !== "idle";
+  const forProfile = ready ? matchingGuides(section, track, kind) : [];
+  const changes = (next) => {
+    setC(next);
+    Parts({});
+    Done("");
+    E("");
+  };
+  function revisit(id) {
+    if (locked || voiceActive) return;
+    changes({
+      ...c,
+      current: id,
+      proposal: c.facts[id] || "",
+      approvedFields: c.approvedFields.filter((v) => v !== id),
+      signature: "",
     });
-    C("");
+    T("");
+    Dictated("");
+    Mode("replace");
+    Edit(false);
   }
-  async function rewrite() {
-    E("");
-    V("Reformulation…");
-    cancel.current = new AbortController();
-    try {
-      const out = account?.cloudAI
-        ? (await post("rewrite", { notes: b.explanation })).text
-        : await localRewrite(b.explanation, V, cancel.current.signal);
-      D(verifyNumbers(b.explanation, out));
-    } catch (e) {
-      if (e.name !== "AbortError") E(e.message || "Reformulation interrompue.");
-    } finally {
-      V("");
-      cancel.current = null;
-    }
+  function accept() {
+    const next = approveTurn(c);
+    changes(next);
+    T(next.facts[next.current] || "");
+    Dictated("");
+    Mode("replace");
+    Edit(false);
   }
-  const field = (
-    key,
-    title,
-    placeholder = "",
-    required = false,
-    short = false,
-  ) => (
-    <label key={key}>
-      {title}
-      {required && <span className="required"> *</span>}
-      {short ? (
-        <input
-          value={b[key] || ""}
-          maxLength={180}
-          required={required}
-          placeholder={placeholder}
-          onChange={(e) => upd(key, e.target.value)}
-        />
-      ) : (
-        <textarea
-          value={b[key] || ""}
-          maxLength={12000}
-          required={required}
-          rows={3}
-          placeholder={placeholder}
-          dir="auto"
-          onChange={(e) => upd(key, e.target.value)}
-        />
-      )}
-    </label>
-  );
-  async function submit(e) {
+  async function message(e) {
     e.preventDefault();
+    const notes = text.trim();
+    if (!notes || lock.current || voiceActive) return;
+    lock.current = true;
+    const controller = new AbortController();
+    ctl.current = controller;
+    const prior = c.proposal,
+      operation = prior ? mode : "replace",
+      userTurn = {
+        role: dictated ? "voice" : "user",
+        text: notes,
+        raw: dictated && dictated !== notes ? dictated : "",
+        field: current,
+        operation,
+      };
+    const turns = [...c.turns, userTurn];
+    setC({ ...c, turns, signature: "" });
+    T("");
+    Dictated("");
+    Edit(false);
     E("");
-    if (step < 3) {
-      S(step + 1);
-      return;
-    }
-    V("Création du document…");
+    Done("");
+    B("Reformulation…");
     try {
-      const blob = await post(
-        "generate",
-        { kind, section, track, brief: JSON.stringify({ ...b, parts }) },
-        true,
+      let out;
+      if (operation === "revise") {
+        const replace = notes.match(
+          /^(?:remplace[rz]?|remplacer)\s+[«“"]?(.+?)[»”"]?\s+par\s+[«“"]?(.+?)[»”"]?[.!]?$/i,
+        );
+        const where = replace
+          ? prior
+              .toLocaleLowerCase("fr")
+              .indexOf(replace[1].toLocaleLowerCase("fr"))
+          : -1;
+        if (where >= 0)
+          out =
+            prior.slice(0, where) +
+            replace[2] +
+            prior.slice(where + replace[1].length);
+        else if (account?.cloudAI)
+          out = (await post("rewrite", { notes, previous: prior })).text;
+        else
+          out = await localCompletion(
+            "Révise la proposition en français selon la précision de l’étudiant. Conserve tous les faits encore valides. Réponds uniquement avec le nouveau texte.",
+            JSON.stringify({ proposition: prior, precision: notes }),
+            B,
+            controller.signal,
+          );
+      } else {
+        if (current === "student") out = notes;
+        else if (account?.cloudAI)
+          out = (await post("rewrite", { notes })).text;
+        else if (
+          langMode === "model" ||
+          needsTranslation(notes) ||
+          (langMode === "auto" && notes.split(/\s+/).length > 45)
+        )
+          out = await localRewrite(notes, B, controller.signal);
+        else out = polishFrench(notes, current);
+        if (operation === "add") out = [prior, out].join(" ");
+      }
+      if (controller.signal.aborted || !mounted.current) return;
+      out = verifyNumbers(
+        operation === "replace" ? notes : prior + " " + notes,
+        String(out || "").trim(),
       );
-      await save(
-        blob,
-        b.subject + "." + (kind === "report" ? "docx" : "pptx"),
-        "Génération",
-      );
-      await refresh();
-      C(
-        "Votre fichier a été téléchargé. Il est aussi disponible dans Mes documents.",
-      );
-    } catch (e) {
-      E(e.message);
-      handleError(e);
+      if (!out)
+        throw Error(
+          "La reformulation est vide. Réessayez ou saisissez votre proposition.",
+        );
+      setC((p) => ({
+        ...p,
+        proposal: out,
+        turns: [...turns, { role: "assistant", text: out, field: current }],
+      }));
+      Mode("replace");
+    } catch (ex) {
+      if (mounted.current) {
+        T(notes);
+        Dictated(userTurn.role === "voice" ? userTurn.raw || notes : "");
+        E(
+          controller.signal.aborted
+            ? "Reformulation interrompue. Votre réponse est conservée."
+            : ex.message || "La reformulation a échoué.",
+        );
+      }
     } finally {
-      V("");
+      if (mounted.current) {
+        B("");
+        lock.current = false;
+        ctl.current = null;
+      }
     }
   }
+  function manual() {
+    const out = text.trim();
+    if (!out) return;
+    changes({
+      ...c,
+      signature: "",
+      proposal: out,
+      turns: [
+        ...c.turns,
+        { role: "user", text: out, field: current },
+        { role: "manual", text: out, field: current },
+      ],
+    });
+    T("");
+    Dictated("");
+    Edit(false);
+  }
+  async function finish(action) {
+    if (lock.current || !ready || current) return;
+    lock.current = true;
+    E("");
+    Done("");
+    B(
+      action === "approve"
+        ? "Enregistrement de votre accord…"
+        : "Création du document…",
+    );
+    try {
+      const params = {
+        section,
+        track,
+        kind,
+        chat: c.chat,
+        brief: JSON.stringify(
+          action === "approve" ? c.facts : { ...c.facts, parts },
+        ),
+      };
+      if (action === "approve") {
+        await post(action, params);
+        setC((p) => ({ ...p, signature }));
+      } else {
+        const file = await post(action, params, true);
+        await save(
+          file,
+          c.facts.subject + "." + (kind === "report" ? "docx" : "pptx"),
+          "Génération",
+        );
+        await refresh();
+        Done("Le fichier a été téléchargé et ajouté à Mes documents.");
+      }
+    } catch (ex) {
+      E(ex.message);
+      if (ex.status === 409) setC((p) => ({ ...p, signature: "" }));
+      handleError(ex);
+    } finally {
+      lock.current = false;
+      B("");
+    }
+  }
+  const messages = c.turns.filter((t) => t.field === current);
   return (
     <>
       <div className="page-title">
@@ -203,305 +393,389 @@ export default function Studio({
         <h1>
           Racontez votre <em>projet.</em>
         </h1>
-        <p>
-          De vos notes de stage à un document que vous pouvez relire et
-          modifier.
-        </p>
       </div>
-      <div className="workgrid studio">
-        <section className="card">
-          <div className="steps">
-            {["Sujet", "Travail réalisé", "Export"].map((s, i) => (
-              <button
-                type="button"
-                disabled={busy || composing || i + 1 >= step}
-                className={i + 1 === step ? "current" : ""}
-                onClick={() => {
-                  Parts({});
-                  S(i + 1);
-                }}
-                key={s}
-              >
-                {i + 1 < step ? <Check /> : <span>{i + 1}</span>}
-                {s}
-              </button>
-            ))}
-          </div>
-          <form onSubmit={submit} className="stack form">
-            {step === 1 && (
-              <>
-                <h2>Quel est votre sujet de PFE ?</h2>
-                <SelectSection {...{ section, track, change }} />
-                {field(
-                  "subject",
-                  "Titre du projet",
-                  "Ex. Suivi des consommations d’eau en atelier",
-                  true,
-                  true,
+      <div className="workgrid studio chat-layout">
+        <section className="card chat-card">
+          <Avatar phase={phase} busy={busy} />
+          {current ? (
+            <div className="dialogue">
+              <div className="question-line">
+                <small>
+                  {step[1]} ·{" "}
+                  {interview.findIndex(([key]) => key === current) + 1} sur{" "}
+                  {interview.length}
+                </small>
+                <h3>{step[2]}</h3>
+              </div>
+              <div ref={turnList} className="messages" aria-live="polite">
+                {messages.map((t, i) => (
+                  <div key={i} className={"turn turn-" + t.role}>
+                    <small>
+                      {
+                        {
+                          voice: "Votre transcription",
+                          user: "Votre message",
+                          assistant: "Reformulation de Marsa",
+                          approval: "Version approuvée",
+                          manual: "Votre formulation",
+                        }[t.role]
+                      }
+                    </small>
+                    {t.raw && <p dir="auto">{t.raw}</p>}
+                    {t.raw && <small>Votre transcription corrigée</small>}
+                    <p dir="auto">{t.text}</p>
+                  </div>
+                ))}
+              </div>
+              {c.proposal && (
+                <div className="reply-actions">
+                  {editing ? (
+                    <label>
+                      Ajuster la proposition
+                      <textarea
+                        rows={3}
+                        value={c.proposal}
+                        onChange={(e) =>
+                          setC({
+                            ...c,
+                            proposal: e.target.value,
+                            signature: "",
+                          })
+                        }
+                      />
+                    </label>
+                  ) : (
+                    (!messages.length ||
+                      messages.at(-1)?.text !== c.proposal) && (
+                      <p dir="auto">{c.proposal}</p>
+                    )
+                  )}
+                  <div className="line wrap">
+                    <button
+                      type="button"
+                      className="primary compact"
+                      onClick={accept}
+                      disabled={locked || voiceActive || !c.proposal.trim()}
+                    >
+                      <Check />
+                      Approuver cette réponse
+                    </button>
+                    <button
+                      className="textbtn"
+                      type="button"
+                      onClick={() => Edit(!editing)}
+                      disabled={locked || voiceActive}
+                    >
+                      <PenLine />
+                      {editing ? "Fermer l’édition" : "Modifier le texte"}
+                    </button>
+                  </div>
+                </div>
+              )}
+              <form className="composer" onSubmit={message}>
+                {c.proposal && (
+                  <label>
+                    Continuer sur cette réponse
+                    <select
+                      value={mode}
+                      disabled={locked || voiceActive}
+                      onChange={(e) => Mode(e.target.value)}
+                    >
+                      <option value="replace">
+                        Proposer une autre réponse
+                      </option>
+                      <option value="add">Ajouter une précision</option>
+                      <option value="revise">Demander une modification</option>
+                    </select>
+                  </label>
                 )}
-                {field(
-                  "explanation",
-                  "Expliquez votre projet avec vos mots",
-                  "Quel problème avez-vous rencontré et que voulez-vous améliorer ?",
-                  true,
-                )}
-                <Voice
-                  cloud={account?.cloudAI}
-                  onText={(s) =>
-                    B((prev) => {
-                      const next = {
-                        ...prev,
-                        explanation: [prev.explanation, s]
-                          .filter(Boolean)
-                          .join(" "),
-                      };
-                      try {
-                        sessionStorage.setItem(key, JSON.stringify(next));
-                      } catch {}
-                      return next;
-                    })
-                  }
-                />
-                {!account?.cloudAI && local && (
-                  <p className="notice">
-                    Le premier chargement du modèle représente environ{" "}
-                    {arabicNotes(b.explanation) ? "115" : "986"} Mo. Vos notes
-                    restent sur cet appareil.
+                {live && (
+                  <p className="live-transcript" aria-live="polite" dir="auto">
+                    <AudioLines />
+                    {live}
                   </p>
                 )}
-                <div className="line wrap">
+                <label htmlFor="chat-input">
+                  {dictated ? "Votre transcription à relire" : "Votre réponse"}
+                </label>
+                <textarea
+                  id="chat-input"
+                  dir="auto"
+                  rows={3}
+                  maxLength={9000}
+                  value={text}
+                  readOnly={locked || voiceActive}
+                  placeholder={
+                    c.proposal
+                      ? "Dites à Marsa ce que vous souhaitez changer…"
+                      : "Écrivez ici ou utilisez le micro…"
+                  }
+                  onChange={(e) => T(e.target.value)}
+                />
+                <Voice
+                  disabled={locked}
+                  cloud={account?.cloudAI}
+                  onInterim={Live}
+                  onState={Phase}
+                  onText={(v) => {
+                    T((p) => [p.trim(), v].filter(Boolean).join(" "));
+                    Dictated((p) => [p, v].filter(Boolean).join(" "));
+                  }}
+                />
+                {!account?.cloudAI && (
+                  <details className="model-options">
+                    <summary>Options de reformulation</summary>
+                    <label>
+                      Mode de rédaction
+                      <select
+                        value={langMode}
+                        disabled={locked}
+                        onChange={(e) => LangMode(e.target.value)}
+                      >
+                        <option value="auto">
+                          Automatique · français et derja
+                        </option>
+                        <option value="model">
+                          Reformulation linguistique approfondie
+                        </option>
+                      </select>
+                    </label>
+                    <small>
+                      Les réponses courtes en français bénéficient d’une
+                      révision immédiate. La traduction arabe charge environ 115
+                      Mo et le modèle pour l’arabizi, les révisions libres et la
+                      rédaction approfondie, environ 986 Mo au premier usage.
+                    </small>
+                  </details>
+                )}
+                <div className="compose-send">
                   <button
-                    type="button"
-                    className="outline"
-                    disabled={!!busy || !b.explanation.trim()}
-                    onClick={() => {
-                      if (!account?.cloudAI && !local) {
-                        L(true);
-                        return;
-                      }
-                      rewrite();
-                    }}
+                    type="submit"
+                    className="primary compact"
+                    disabled={locked || voiceActive || !text.trim()}
                   >
-                    <Sparkles />
-                    {local && !account?.cloudAI
-                      ? "Lancer la reformulation locale"
-                      : "Reformuler en français"}
+                    <Send />
+                    Envoyer à Marsa
                   </button>
-                  {busy && cancel.current && (
+                  {!!err && text.trim() && !locked && (
+                    <button type="button" className="textbtn" onClick={manual}>
+                      Proposer mon texte tel quel
+                    </button>
+                  )}
+                  {ctl.current && (
                     <button
                       type="button"
                       className="textbtn"
-                      onClick={() => cancel.current.abort()}
+                      onClick={() => ctl.current?.abort()}
                     >
-                      Annuler
+                      Interrompre
                     </button>
                   )}
                 </div>
-                {draft && (
-                  <label className="proposal">
-                    Proposition à valider
-                    <textarea
-                      value={draft}
-                      rows={5}
-                      onChange={(e) => D(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="outline compact"
-                      onClick={() => {
-                        upd("explanation", draft);
-                        D("");
-                      }}
-                    >
-                      <Check />
-                      Utiliser cette version
-                    </button>
-                  </label>
-                )}
-              </>
-            )}
-            {step === 2 && (
-              <>
-                <h2>Votre contribution</h2>
-                <p className="muted">
-                  Ces éléments alimentent les chapitres et les diapositives.
-                  Indiquez un résultat en attente s’il n’a pas encore été
-                  mesuré.
-                </p>
-                <div className="two">
-                  {field(
-                    "student",
-                    "Nom de l’étudiant",
-                    "Prénom et nom",
-                    true,
-                    true,
-                  )}
-                  {field(
-                    "company",
-                    "Organisme d’accueil",
-                    "Entreprise ou laboratoire",
-                    false,
-                    true,
-                  )}
-                </div>
-                {field(
-                  "method",
-                  "Démarche et outils",
-                  "Quelles méthodes avez-vous choisies, et pourquoi ?",
-                  true,
-                )}
-                {field(
-                  "implementation",
-                  "Réalisation personnelle",
-                  "Décrivez vos étapes, décisions et livrables.",
-                  true,
-                )}
-                {section === "GPR" &&
-                  field(
-                    "literature",
-                    "Synthèse bibliographique",
-                    "Quels travaux avez-vous étudiés pour choisir votre méthode ?",
-                    true,
-                  )}
-                {field(
-                  "results",
-                  "Résultats et validation",
-                  "Qu’avez-vous observé ? Quelles mesures ou preuves avez-vous ?",
-                  true,
-                )}
-                {field(
-                  "limits",
-                  "Limites et perspectives",
-                  "Quelles difficultés subsistent ? Quelle serait la prochaine étape ?",
-                  true,
-                )}
-                {field(
-                  "sources",
-                  "Références effectivement consultées",
-                  "Une référence par ligne, avec sa date de consultation si nécessaire.",
-                )}
-                <details>
-                  <summary>Compléter la couverture et les résumés</summary>
-                  <div className="stack">
-                    {field(
-                      "supervisor",
-                      "Encadrement",
-                      "Noms et fonctions",
-                      false,
-                      true,
-                    )}
-                    {field("year", "Année universitaire", "", false, true)}
-                    {field("ack", "Remerciements")}
-                    {field("summary", "Résumé en français")}
-                    {field("abstractEn", "Résumé en anglais")}
-                    {field("abstractAr", "Résumé en arabe")}
-                    {field("keywords", "Mots-clés français", "", false, true)}
-                    {field("keywordsEn", "Mots-clés anglais", "", false, true)}
-                    {field("keywordsAr", "Mots-clés arabes", "", false, true)}
-                  </div>
-                </details>
-              </>
-            )}
-            {step === 3 && (
-              <>
-                <h2>Générer votre document</h2>
-                <KindTabs
-                  kind={kind}
-                  change={(k) => {
-                    if (!composing) {
-                      setKind(k);
-                      Parts({});
-                    }
-                  }}
-                />
-                <div className="inset">
-                  <h3>{b.subject}</h3>
-                  <p>{b.explanation}</p>
-                  <small>
-                    {section} · {track} · {b.student}
-                  </small>
-                </div>
-                <p className="muted">
-                  {kind === "report"
-                    ? "Le fichier Word reprend vos faits, vos références et le plan de votre filière. Les rubriques non renseignées sont signalées dans le brouillon."
-                    : "Le PowerPoint organise votre exposé avec une page de titre, le plan, votre démarche, vos résultats et vos perspectives."}
-                </p>
-                <DraftEditor
-                  key={section + track + kind}
-                  brief={b}
-                  {...{ section, track, kind }}
-                  cloud={account?.cloudAI}
-                  onChange={Parts}
-                  onBusy={Composing}
-                />
-                <small>
-                  Un export utilise un crédit du format choisi. Retélécharger la
-                  même version est gratuit.
-                </small>
-              </>
-            )}
-            {err && (
-              <p className="error" role="alert">
-                {err}
-              </p>
-            )}
-            {busy && (
-              <p role="status" className="loading">
-                <LoaderCircle />
-                {busy}
-              </p>
-            )}
-            {complete && (
-              <p className="success" role="status">
-                {complete}
-              </p>
-            )}
-            <div className="line wrap">
-              {step > 1 && (
-                <button
-                  className="outline"
-                  type="button"
-                  disabled={!!busy || composing}
-                  onClick={() => {
-                    Parts({});
-                    S(step - 1);
-                  }}
-                >
-                  Retour
-                </button>
-              )}
-              <button
-                className="primary"
-                disabled={!!busy || !!draft || composing}
-                type="submit"
-              >
-                {step === 3 ? <Download /> : <Check />}
-                {step === 3
-                  ? "Générer et télécharger"
-                  : step === 1
-                    ? "Valider mon explication"
-                    : "Préparer l’export"}
-              </button>
+              </form>
             </div>
-          </form>
+          ) : (
+            <div className="dialogue review">
+              <h2>Relisez votre fiche projet</h2>
+              <dl>
+                {interview.map(([id, label]) => (
+                  <div key={id}>
+                    <dt>
+                      {label}
+                      <button
+                        disabled={locked}
+                        className="textbtn"
+                        type="button"
+                        onClick={() => revisit(id)}
+                      >
+                        Reprendre
+                      </button>
+                    </dt>
+                    <dd dir="auto">{c.facts[id]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <details>
+                <summary>Couverture, références et résumés</summary>
+                <div className="stack">
+                  {extras.map(([id, label]) => (
+                    <label key={id}>
+                      {label}
+                      <textarea
+                        disabled={locked}
+                        rows={2}
+                        maxLength={9000}
+                        value={c.facts[id] || ""}
+                        onChange={(e) =>
+                          changes({
+                            ...c,
+                            facts: { ...c.facts, [id]: e.target.value },
+                            signature: "",
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              </details>
+              {!ready && (
+                <p className="notice">
+                  Sélectionnez votre établissement et votre formation pour
+                  valider cette fiche.
+                </p>
+              )}
+              {!approved ? (
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={!ready || locked}
+                  onClick={() => finish("approve")}
+                >
+                  <CheckCheck />
+                  J’approuve la fiche du projet
+                </button>
+              ) : (
+                <div className="stack export-pane">
+                  <p className="success">
+                    <CheckCheck size={17} /> Fiche projet approuvée
+                  </p>
+                  <KindTabs
+                    kind={kind}
+                    change={(k) => {
+                      if (!locked) setKind(k);
+                    }}
+                  />
+                  <DraftEditor
+                    key={kind + signature}
+                    brief={c.facts}
+                    {...{ section, track, kind }}
+                    chat={c.chat}
+                    cloud={account?.cloudAI}
+                    onChange={Parts}
+                    onBusy={Composing}
+                  />
+                  <small>
+                    Le téléchargement utilise un crédit du format choisi. Un
+                    nouvel export identique est gratuit.
+                  </small>
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={() => finish("generate")}
+                    disabled={locked}
+                  >
+                    <Download />
+                    Générer et télécharger
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {busy && (
+            <p className="chat-feedback loading" role="status">
+              <LoaderCircle />
+              {busy}
+            </p>
+          )}
+          {err && (
+            <p className="chat-feedback error" role="alert">
+              {err}
+            </p>
+          )}
+          {done && (
+            <p className="chat-feedback success" role="status">
+              {done}
+            </p>
+          )}
+          {savedError && (
+            <p className="chat-feedback notice">
+              Le stockage de cet onglet est plein. Gardez-le ouvert jusqu’à
+              l’export.
+            </p>
+          )}
         </section>
-        <aside className="card sidecard">
+        <aside className="card sidecard chat-sidebar">
           <div className="iconbox purple">
-            <BookOpen />
+            <GraduationCap />
           </div>
-          <h2>Plan du projet</h2>
-          <p>
-            {guides[section].name} · {track}
-          </p>
-          <ol className="outline-list">
-            {titlesFor(section, track).map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
-          <small>
-            Structure proposée selon le guide {section} de{" "}
-            {guides[section].year}.
-          </small>
+          <h2>Votre parcours</h2>
+          <fieldset disabled={locked} className="profile-fieldset">
+            <SelectSection {...{ section, track, change }} />
+          </fieldset>
+          {ready && (
+            <p className="scope">
+              {forProfile.length
+                ? "Consignes institutionnelles disponibles pour ce format."
+                : profileFor(section, track, kind).workshop
+                  ? "Repères de rédaction adaptés à votre parcours."
+                  : "Conseils généraux pour ce format et ce parcours."}
+            </p>
+          )}
+          <div className="interview-index">
+            <h3>Votre fiche</h3>
+            <ol>
+              {interview.map(([id, label]) => (
+                <li key={id} className={current === id ? "active" : ""}>
+                  <button
+                    type="button"
+                    onClick={() => revisit(id)}
+                    disabled={
+                      locked || voiceActive || !c.approvedFields.includes(id)
+                    }
+                  >
+                    {c.approvedFields.includes(id) ? (
+                      <Check size={15} />
+                    ) : (
+                      <i />
+                    )}
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {c.turns.length > 0 && (
+            <details className="archive-chat">
+              <summary>Historique de l’échange</summary>
+              {c.turns.map((t, i) => (
+                <p key={i} dir="auto">
+                  <b>
+                    {interview.find(([id]) => id === t.field)?.[1]} ·{" "}
+                    {t.role === "assistant"
+                      ? "Marsa"
+                      : t.role === "approval"
+                        ? "Approbation"
+                        : "Vous"}
+                  </b>
+                  <br />
+                  {t.raw && t.raw + " · "}
+                  {t.text}
+                </p>
+              ))}
+            </details>
+          )}
+          {!current && (
+            <button
+              type="button"
+              className="textbtn"
+              disabled={locked}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Commencer un nouveau projet et remplacer la conversation de cet onglet ?",
+                  )
+                ) {
+                  changes(freshChat(crypto.randomUUID(), defaultBrief));
+                  T("");
+                  Dictated("");
+                  Edit(false);
+                  Mode("replace");
+                }
+              }}
+            >
+              Commencer un nouveau projet
+            </button>
+          )}
         </aside>
       </div>
     </>

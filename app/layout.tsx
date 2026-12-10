@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Marsa · Atelier PFE",
   description:
-    "Relisez votre rapport ou présentation et préparez votre projet de fin d’études selon les guides de votre filière.",
+    "Relisez votre rapport ou présentation et préparez votre projet de fin d’études avec les consignes disponibles pour votre formation.",
   icons: { icon: "/favicon.svg" },
 };
 export default function RootLayout({

@@ -1,0 +1,327 @@
+[
+  {
+    "id": "esct-master-recherche-garde",
+    "schoolId": "atofu-7481",
+    "school": "Ecole Supérieure de Commerce de Tunis",
+    "schoolAliases": [
+      "ESCT",
+      "ESC Tunis"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère de Recherche"
+    ],
+    "title": "Modèle obligatoire de la page de garde du mémoire de mastère de recherche",
+    "year": "Modèle PDF de 2022",
+    "url": "https://esct.rnu.tn/userfiles/files/Page%20de%20garde%20MR.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Identification de la formation",
+        "aliases": [],
+        "action": "En haut de la garde, reprenez les mentions de tutelle du modèle, dont l’Université de la Manouba et l’ESCT. Indiquez la filière du mastère de recherche et donnez son titre au mémoire.",
+        "reference": "p. 1, haut de la garde",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Auteur, encadrant et année",
+        "aliases": [],
+        "action": "À la suite du titre, ajoutez votre nom et celui de l’encadrant académique. Complétez l’année universitaire au bas de la page.",
+        "reference": "p. 1, bas de la garde",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fshst-master-couverture",
+    "schoolId": "atofu-8065",
+    "school": "Faculté des Sciences Humaines et Sociales de Tunis",
+    "schoolAliases": [
+      "FSHST",
+      "Faculté des sciences humaines et sociales de Tunis"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère Professionnel",
+      "Mastère de Recherche"
+    ],
+    "title": "Gabarits de la couverture de mémoire de mastère en français et en arabe",
+    "year": "Modèles actuellement proposés, fichiers mis en ligne en 2024 et 2025",
+    "url": "https://www.fshst.rnu.tn/telechargements/",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Titre du mémoire sur la couverture",
+        "aliases": [],
+        "action": "Pour une couverture en français, le modèle place le titre au centre dans un cadre, en Times ou Arial de 22 à 24 points. Pour une couverture en arabe, la plage indiquée est de 24 à 26 points. Appliquez ce réglage au titre de la garde.",
+        "reference": "Téléchargements, « Dimensions de la page de garde » en français ou en arabe, p. 1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Mentions de la couverture",
+        "aliases": [],
+        "action": "Complétez les mentions de l’établissement, du diplôme, du candidat, de la direction du mémoire et de la session dans le modèle correspondant à la langue du manuscrit. Remplacez la session donnée en exemple par la vôtre.",
+        "reference": "Gabarits de couverture français et arabe, p. 1",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ihec-carthage-master-pro-depot",
+    "schoolId": "atofu-7689",
+    "school": "Institut des Hautes Etudes Commerciales de Carthage",
+    "schoolAliases": [
+      "IHEC Carthage"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère Professionnel"
+    ],
+    "title": "Guide de l’étudiant · dépôt du rapport de mastère professionnel",
+    "year": "2024–2025",
+    "url": "https://ihec.rnu.tn/userfiles/files/Guide-de-lEtudiant-de-lIHEC-Carthage%20%282%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Formats du dépôt de stage",
+        "aliases": [],
+        "action": "Pour la procédure de cette édition, préparez le rapport de stage en PDF et en un exemplaire papier. Confirmez le calendrier de votre promotion auprès du service des mastères et des stages.",
+        "reference": "p. 22–23, colonne Master Professionnel",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Pièces accompagnant le rapport",
+        "aliases": [],
+        "action": "Pour le dossier, rassemblez la convention, le cahier et la grille de stage visés, les autorisations de dépôt académique et professionnelle, ainsi que le rapport de similitude délivré par l’encadrant académique.",
+        "reference": "p. 23, colonne Master Professionnel",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ihec-carthage-master-recherche-depot",
+    "schoolId": "atofu-7689",
+    "school": "Institut des Hautes Etudes Commerciales de Carthage",
+    "schoolAliases": [
+      "IHEC Carthage"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère de Recherche"
+    ],
+    "title": "Guide de l’étudiant · dépôt du mémoire de recherche",
+    "year": "2024–2025",
+    "url": "https://ihec.rnu.tn/userfiles/files/Guide-de-lEtudiant-de-lIHEC-Carthage%20%282%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Exemplaires du mémoire de recherche",
+        "aliases": [],
+        "action": "Préparez la version PDF du mémoire et une copie imprimée. La période de dépôt indiquée dans cette édition concerne la promotion 2024–2025.",
+        "reference": "p. 22–23, colonne Master Recherche",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Autorisation de dépôt",
+        "aliases": [],
+        "action": "Joignez au dossier l’autorisation signée et le rapport de similitude fourni par la direction du mémoire. La même colonne donne la liste des pièces administratives à remettre.",
+        "reference": "p. 23, colonne Master Recherche",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ihec-sousse-master-pro-depot",
+    "schoolId": "atofu-7897",
+    "school": "Institut des Hautes Etudes Commerciales de Sousse",
+    "schoolAliases": [
+      "IHEC Sousse"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère Professionnel"
+    ],
+    "title": "Procédure administrative de dépôt du mémoire de stage obligatoire",
+    "year": "Procédure 2022, référencée dans la rubrique Mastère professionnel mise à jour en 2025",
+    "url": "https://ihecso.rnu.tn/userfiles/files/Proc%C3%A9dure%20administrative%20des%20stages%20obligatoires%202022%20final%20%282%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Fichier à déposer sur l’extranet",
+        "aliases": [],
+        "action": "Réunissez l’intégralité du rapport de stage dans un seul PDF pour l’envoi à l’encadrant sur l’extranet. Vérifiez la date prévue pour votre promotion.",
+        "reference": "p. 6, dépôt électronique",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Validation avant soutenance",
+        "aliases": [],
+        "action": "Après validation électronique, imprimez l’autorisation de dépôt. Rassemblez le rapport, le cahier de stage, la feuille de présence et la fiche d’évaluation dans le dossier.",
+        "reference": "p. 8",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "ihec-sousse-master-recherche-bibliotheque",
+    "schoolId": "atofu-7897",
+    "school": "Institut des Hautes Etudes Commerciales de Sousse",
+    "schoolAliases": [
+      "IHEC Sousse"
+    ],
+    "programTerms": [
+      "Finance",
+      "Marketing"
+    ],
+    "degreeTerms": [
+      "Mastère de Recherche"
+    ],
+    "title": "Avis aux mastères de recherche en finance et en marketing · dépôt en bibliothèque après soutenance",
+    "year": "Avis sans date, référencé sur la page des mémoires mise à jour en 2025",
+    "url": "https://ihecso.rnu.tn/userfiles/files/biblio%20%281%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Version à remettre après réussite",
+        "aliases": [],
+        "action": "Pour le dépôt en bibliothèque après la soutenance, l’avis demande deux copies papier et deux copies numériques du mémoire en PDF. Conservez l’attestation de dépôt visée par la bibliothèque.",
+        "reference": "p. 1, avis en arabe",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "mit-master-memoire-rapport",
+    "schoolId": "atofu-8333",
+    "school": "Faculté Méditerranéenne Privée des Sciences Informatiques, d’Economie et de Gestion de Tunis (UMLT)",
+    "schoolAliases": [
+      "MIT Tunis",
+      "MIT Monplaisir"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère Professionnel",
+      "Mastère de Recherche"
+    ],
+    "title": "Mémoire de fin d’études · consignes de rédaction pour le mémoire de deuxième année de mastère",
+    "year": "Fascicule en ligne, édition non précisée",
+    "url": "https://admin.mit-monplaisir.tn/media/uploads/2022/04/27/note-memoirefindetudes-1.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières"
+        ],
+        "action": "Placez en tête un sommaire détaillé avec sa pagination.",
+        "reference": "p. 10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Synthèse",
+        "aliases": [
+          "Synthèse",
+          "Résumé"
+        ],
+        "action": "Au début du mémoire, rédigez une synthèse autonome de trois pages maximum. Reliez question, méthode, résultats et préconisations.",
+        "reference": "p. 6, 10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction générale",
+          "Introduction"
+        ],
+        "action": "Introduisez la question de recherche, son intérêt et le cheminement du mémoire. Le fascicule prévoit une à deux pages.",
+        "reference": "p. 7",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Bibliographie",
+          "Références bibliographiques",
+          "Sources"
+        ],
+        "action": "Classez les références par nom de premier auteur. Vérifiez la correspondance entre les citations du texte et la bibliographie.",
+        "reference": "p. 8–11",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Limites de longueur et pagination",
+        "aliases": [],
+        "action": "Le fascicule fixe un maximum de 60 pages, annexes comprises, avec sept pages d’annexes au plus. Placez le numéro en bas au centre, y compris dans les annexes.",
+        "reference": "p. 10",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "fonts": [
+        "Times New Roman"
+      ],
+      "fontSize": 12,
+      "lineSpacing": 1.5,
+      "margins": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "pages": "10"
+    }
+  },
+  {
+    "id": "mit-master-memoire-soutenance",
+    "schoolId": "atofu-8333",
+    "school": "Faculté Méditerranéenne Privée des Sciences Informatiques, d’Economie et de Gestion de Tunis (UMLT)",
+    "schoolAliases": [
+      "MIT Tunis",
+      "MIT Monplaisir"
+    ],
+    "programTerms": [],
+    "degreeTerms": [
+      "Mastère Professionnel",
+      "Mastère de Recherche"
+    ],
+    "title": "Livret des mastères · critères de la soutenance finale",
+    "year": "2024–2025 (couverture et pied de page)",
+    "url": "https://admin.mit-monplaisir.tn/media/uploads/2022/04/25/livret_masters2021-2022.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Présentation de la démarche",
+        "aliases": [],
+        "action": "Préparez une explication synthétique de la démarche effectivement suivie dans le mémoire. Entraînez-vous à justifier vos choix lors des questions du jury.",
+        "reference": "p. 24, appréciation de la présentation orale",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Illustrations et durée",
+        "aliases": [],
+        "action": "Choisissez des illustrations ou graphiques lisibles pour appuyer l’argumentation et chronométrez l’exposé selon le temps communiqué par le jury.",
+        "reference": "p. 24, critères de la soutenance",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  }
+]

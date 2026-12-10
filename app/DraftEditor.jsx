@@ -6,6 +6,7 @@ import { post, localCompletion } from "../lib/client";
 export default function DraftEditor({
   brief,
   section,
+  chat,
   track,
   kind,
   cloud,
@@ -40,6 +41,7 @@ export default function DraftEditor({
               await post("compose", {
                 kind,
                 section,
+                chat,
                 track,
                 brief: JSON.stringify(brief),
                 index: i,

@@ -1328,3 +1328,487 @@ dialog p {
 .drafteditor .line + label {
   margin-top: 12px;
 }
+.profile-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.picker {
+  position: relative;
+  min-width: 0;
+}
+.picker-input {
+  position: relative;
+}
+.picker-input > svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #687993;
+  pointer-events: none;
+}
+.picker-input input {
+  padding-left: 35px;
+}
+.picklist {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  overflow: auto;
+  max-height: 265px;
+  background: #fff;
+  border: 1px solid #cdd5e1;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #15274422;
+}
+.picklist > button,
+.picklist > small {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 9px 12px;
+  line-height: 1.35;
+  font-size: 0.84rem;
+}
+.picklist button:hover,
+.picklist button:focus-visible {
+  background: #edf2ff;
+}
+.picklist button small {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.picklist .custom-option {
+  color: var(--blue);
+  border-top: 1px solid var(--border);
+}
+.national-preview .peekhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.national-counts {
+  display: flex;
+  gap: 28px;
+  margin: 17px 0;
+}
+.national-counts span {
+  display: grid;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.national-counts b {
+  font:
+    2.05rem/1.1 "Instrument Serif",
+    Georgia,
+    serif;
+  color: var(--ink);
+}
+.guidebook {
+  display: grid;
+  gap: 17px;
+  max-width: 950px;
+}
+.guidebook .kindtabs {
+  max-width: 440px;
+  width: 100%;
+}
+.guidebook .selectors {
+  grid-template-columns: 1fr 1fr;
+}
+.scope,
+.public-guide p {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.scope a,
+.public-guide a,
+.source-link {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.guidefilter {
+  max-width: 320px;
+}
+.public-guide {
+  border-top: 1px solid var(--border);
+  padding: 16px 0 4px;
+}
+.public-guide h3 {
+  margin: 4px 0;
+}
+.public-guide details {
+  margin: 8px 0;
+}
+.public-guide li {
+  margin: 7px 0;
+}
+.public-guide a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+.public-guide details p {
+  margin-top: 10px;
+}
+.manuals {
+  margin-top: 16px;
+}
+.manuals li {
+  margin: 8px 0;
+}
+.chat-layout {
+  grid-template-columns: minmax(0, 1.9fr) minmax(235px, 1fr);
+}
+.chat-card {
+  padding: 0;
+  overflow: hidden;
+}
+.coach-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  min-height: 162px;
+  background: linear-gradient(115deg, #f9dfca, #fff1df 64%, #faf2e7);
+  border-bottom: 1px solid #ebd9c8;
+  padding: 18px 23px;
+  overflow: hidden;
+}
+.coach-stage h2 {
+  font:
+    2rem/1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  position: relative;
+  margin: 8px 0;
+}
+.coach-stage p {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  max-width: 33ch;
+  color: #675647;
+}
+.coach-portrait {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  background: #f2c9ab;
+  box-shadow:
+    0 0 0 5px #fff5,
+    0 0 0 8px #e7bba65c;
+}
+.coach-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+.coach-state {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.73rem;
+  font-weight: 650;
+  color: #426044;
+}
+.coach-state i,
+.interview-index i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sound-bars {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  opacity: 0.36;
+  z-index: -1;
+}
+.sound-bars i {
+  width: 3px;
+  height: 14px;
+  background: #c57d68;
+  border-radius: 5px;
+}
+.sound-bars i:nth-child(2n) {
+  height: 24px;
+}
+.sound-bars i:nth-child(3) {
+  height: 32px;
+}
+.is-listening .sound-bars i {
+  animation: bars 0.85s ease-in-out infinite alternate;
+}
+.is-listening .coach-portrait {
+  animation: listen 1.25s infinite alternate;
+}
+.is-listening .coach-state i {
+  background: #1f7d49;
+}
+@keyframes listen {
+  to {
+    box-shadow:
+      0 0 0 8px #fff9,
+      0 0 0 14px #dca28555;
+  }
+}
+@keyframes bars {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+.dialogue {
+  padding: 22px 25px;
+  display: grid;
+  gap: 17px;
+}
+.question-line small,
+.turn small {
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.question-line h3 {
+  font-size: 1.22rem;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+.messages {
+  display: grid;
+  gap: 11px;
+  max-height: 48vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.messages:empty {
+  display: none;
+}
+.turn {
+  background: #f1f3f8;
+  border-radius: 12px 12px 12px 3px;
+  padding: 11px 15px;
+  width: fit-content;
+  max-width: 91%;
+  overflow-wrap: anywhere;
+}
+.turn p,
+.review dd,
+.archive-chat p {
+  white-space: pre-line;
+}
+.turn p {
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+.turn-user,
+.turn-voice {
+  justify-self: end;
+  background: #e8eefc;
+  border-radius: 12px 12px 3px 12px;
+}
+.turn-approval,
+.turn-manual {
+  background: #eaf4ef;
+}
+.composer {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.composer > textarea {
+  margin: 0;
+}
+.compose-send,
+.reply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.reply-actions label,
+.reply-actions > p {
+  width: 100%;
+}
+.voice .line select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  font-size: 0.84rem;
+  padding: 7px 26px 7px 10px;
+}
+.voice details small,
+.model-options small,
+.archive-chat p {
+  display: block;
+  margin: 7px 0;
+}
+.model-options,
+.archive-chat {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.live-transcript {
+  background: #eff5f0;
+  padding: 10px;
+  border-radius: 7px;
+}
+.live-transcript svg {
+  display: inline;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.chat-feedback {
+  margin: 0 20px 17px;
+}
+.chat-sidebar .iconbox {
+  margin-bottom: 8px;
+}
+.chat-sidebar .scope {
+  margin-top: 12px;
+}
+.interview-index {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 14px;
+}
+.interview-index h3 {
+  font-size: 0.94rem;
+}
+.interview-index ol {
+  padding: 0;
+  margin: 9px 0;
+  list-style: none;
+}
+.interview-index button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.85rem;
+  color: #747b87;
+  text-align: left;
+  padding: 5px 1px;
+}
+.interview-index button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.interview-index button:not(:disabled),
+.interview-index .active button {
+  color: var(--blue);
+}
+.interview-index .active button {
+  font-weight: 700;
+}
+.interview-index i {
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+}
+.archive-chat {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+.review dl {
+  margin: 0;
+}
+.review dl > div {
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0;
+}
+.review dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.review dd {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.review details > .stack {
+  margin: 12px 0;
+}
+.chat-card button svg {
+  width: 16px;
+  height: 16px;
+}
+.chat-card summary,
+.public-guide summary {
+  cursor: pointer;
+}
+.chat-feedback,
+.review dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .coach-stage {
+    padding: 16px;
+    gap: 14px;
+  }
+  .coach-portrait {
+    width: 88px;
+    height: 88px;
+  }
+  .coach-stage h2 {
+    font-size: 1.75rem;
+  }
+  .dialogue {
+    padding: 18px;
+  }
+  .chat-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(210px, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .chat-layout,
+  .guidebook .selectors {
+    grid-template-columns: 1fr;
+  }
+  .coach-stage {
+    min-height: 132px;
+  }
+  .coach-portrait {
+    width: 75px;
+    height: 75px;
+  }
+  .coach-stage h2 {
+    font-size: 1.5rem;
+  }
+  .coach-stage p {
+    font-size: 0.8rem;
+  }
+  .dialogue {
+    padding: 15px;
+  }
+  .chat-sidebar {
+    order: 1;
+  }
+  .chat-card {
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-listening .sound-bars i,
+  .is-listening .coach-portrait {
+    animation: none;
+  }
+}

@@ -1,0 +1,1628 @@
+[
+  {
+    "id": "iseahm-education-report",
+    "school": "Institut supérieur des études appliquées en humanités de Mahdia",
+    "schoolAliases": [
+      "ISEAHM",
+      "ISEAH Mahdia",
+      "ISEAH de Mahdia"
+    ],
+    "programTerms": [
+      "Éducation et enseignement",
+      "Sciences de l’éducation et de l’enseignement"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Tutoriel de rédaction et de présentation du PFE en éducation et enseignement",
+    "year": "2025–2026",
+    "url": "https://iseahm.rnu.tn/userfiles/files/GIDE%20PFE%20ISEAHM%202025-2026.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières"
+        ],
+        "action": "Après les remerciements, indiquez la page correspondant à chaque titre et sous-titre.",
+        "reference": "p. 2, 5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction générale",
+        "aliases": [
+          "Introduction générale",
+          "Introduction",
+          "General introduction",
+          "المقدمة"
+        ],
+        "action": "Délimitez la question de recherche et précisez le contexte éducatif.",
+        "reference": "p. 2, 7",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion générale",
+        "aliases": [
+          "Conclusion générale",
+          "Conclusion",
+          "الخاتمة"
+        ],
+        "action": "Revenez sur la question étudiée et formulez les suites envisageables.",
+        "reference": "p. 2, 8",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Références bibliographiques",
+        "aliases": [
+          "Références bibliographiques",
+          "Bibliographie",
+          "Références",
+          "References",
+          "المراجع"
+        ],
+        "action": "Rassemblez les documents cités avec les informations qui permettent de les retrouver.",
+        "reference": "p. 2, 4, 9–11",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Quatrième de couverture trilingue",
+        "aliases": [],
+        "action": "Vérifiez le titre, le résumé et les mots-clés en arabe, français et anglais sur la quatrième de couverture. Le guide limite les mots-clés à cinq.",
+        "reference": "p. 12",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Volume et langue du mémoire",
+        "aliases": [],
+        "action": "Vérifiez la fourchette de 35 à 45 pages. Pour le corps du texte, la taille prescrite est de 12 pt en français et de 14 pt en arabe. L’annexe I précise les consignes en anglais.",
+        "reference": "p. 12",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "margins": {
+        "top": 2,
+        "bottom": 2,
+        "left": 2,
+        "right": 2
+      },
+      "pages": "12"
+    }
+  },
+  {
+    "id": "iseahm-education-slides",
+    "school": "Institut supérieur des études appliquées en humanités de Mahdia",
+    "schoolAliases": [
+      "ISEAHM",
+      "ISEAH Mahdia",
+      "ISEAH de Mahdia"
+    ],
+    "programTerms": [
+      "Éducation et enseignement",
+      "Sciences de l’éducation et de l’enseignement"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Tutoriel de rédaction et de présentation du PFE en éducation et enseignement",
+    "year": "2025–2026",
+    "url": "https://iseahm.rnu.tn/userfiles/files/GIDE%20PFE%20ISEAHM%202025-2026.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Première diapositive",
+        "aliases": [],
+        "action": "Faites figurer le titre de l’exposé, les auteurs, l’établissement et le département dès la première diapositive.",
+        "reference": "p. 17",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Une idée par diapositive",
+        "aliases": [],
+        "action": "Réduisez chaque diapositive à une idée principale et à 25 mots maximum, titre compris.",
+        "reference": "p. 17",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Conclusions de l’exposé",
+        "aliases": [],
+        "action": "Terminez en rappelant l’objectif et les points essentiels de votre recherche.",
+        "reference": "p. 17",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Démarche et limites",
+        "aliases": [],
+        "action": "Présentez brièvement la méthode, les résultats principaux, les limites et les suites possibles.",
+        "reference": "p. 16",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "slideWords": {
+      "max": 25,
+      "reference": "p. 17"
+    }
+  },
+  {
+    "id": "isamsl-design-report",
+    "school": "Institut supérieur des arts et métiers de Siliana",
+    "schoolAliases": [
+      "ISAM Siliana",
+      "ISAMSL",
+      "ISAM de Siliana"
+    ],
+    "programTerms": [
+      "Design image",
+      "Design d’image",
+      "Design de l’image",
+      "Design espace",
+      "Design d’espace",
+      "Design de l’espace"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide de rédaction du rapport de stage en design image et espace",
+    "year": "2025–2026",
+    "url": "https://isamsl.rnu.tn/userfiles/files/GUIDE%20REDACTION%20stage%20en%20design%2025-26.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières",
+          "الفهرس"
+        ],
+        "action": "Indiquez les pages des parties consacrées à l’organisme d’accueil, aux missions et au bilan.",
+        "reference": "p. 5, 11",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction",
+          "Introduction générale",
+          "مقدمة"
+        ],
+        "action": "En une page au maximum, expliquez vos objectifs pédagogiques et le choix de l’organisme d’accueil.",
+        "reference": "p. 5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Description de chaque mission",
+        "aliases": [],
+        "action": "Pour chaque réalisation, précisez le commanditaire, les contraintes, les outils, la date, votre part de contribution et la validation éventuelle par le client.",
+        "reference": "p. 6",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Conclusion",
+        "aliases": [
+          "Conclusion",
+          "Conclusion générale",
+          "خاتمة"
+        ],
+        "action": "Présentez les difficultés rencontrées, les compétences acquises et vos perspectives professionnelles.",
+        "reference": "p. 7",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Marges selon la langue",
+        "aliases": [],
+        "action": "En français, prévoyez 3,5 cm à gauche et 2 cm à droite. Inversez ces deux valeurs pour un rapport en arabe. Les marges haute et basse sont de 2,5 cm.",
+        "reference": "p. 9",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "lineSpacing": 1.5,
+      "pages": "9"
+    }
+  },
+  {
+    "id": "isamsl-design-image-slides",
+    "school": "Institut supérieur des arts et métiers de Siliana",
+    "schoolAliases": [
+      "ISAM Siliana",
+      "ISAMSL",
+      "ISAM de Siliana"
+    ],
+    "programTerms": [
+      "Design image",
+      "Design d’image",
+      "Design de l’image"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Guide de rédaction du rapport de stage en design image et espace",
+    "year": "2025–2026",
+    "url": "https://isamsl.rnu.tn/userfiles/files/GUIDE%20REDACTION%20stage%20en%20design%2025-26.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Durée de l’exposé",
+        "aliases": [],
+        "action": "Chronométrez votre intervention à dix minutes. Le jury dispose ensuite de dix minutes pour les questions, suivies de cinq minutes de droit de réponse.",
+        "reference": "p. 15",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Présentation orale sans affichage de travaux",
+        "aliases": [],
+        "action": "Préparez une présentation orale qui permette de comprendre votre intégration à l’équipe et les connaissances mobilisées au stage, sans affichage de travaux.",
+        "reference": "p. 15",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fphm-masteres-report",
+    "school": "Faculté de pharmacie de Monastir",
+    "schoolAliases": [
+      "FPHM",
+      "FPH Monastir",
+      "Faculté de Pharmacie Monastir"
+    ],
+    "programTerms": [
+      "Biologie médicale et technologie de la santé",
+      "Développement des médicaments",
+      "Hémobiologie, transfusion et thérapie cellulaire",
+      "Innovation technologique, management et ingénierie appliqués à l’industrie pharmaceutique",
+      "Management de la qualité dans le domaine de la santé",
+      "Gouvernance et innovation en santé"
+    ],
+    "degreeTerms": [
+      "Mastère de recherche",
+      "Master de recherche",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide de rédaction de mémoire de mastère",
+    "year": "2022–2023",
+    "url": "https://fphm.rnu.tn/userfiles/files/Mast%C3%A8res/organigramme/Guide%20de%20redaction%20Memoire%20mastere%20FPHM%2020260613.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières",
+          "Contents"
+        ],
+        "action": "Développez le sommaire jusqu’au troisième niveau de titres.",
+        "reference": "p. 2 imprimée, §5.2",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Matériel et méthodes",
+        "aliases": [
+          "Matériel et méthodes",
+          "Matériels et méthodes",
+          "Patients et méthodes",
+          "Méthodes",
+          "Materials and methods",
+          "Methods"
+        ],
+        "action": "Exposez la méthode, les caractéristiques de la population et les critères de sélection utilisés dans votre étude.",
+        "reference": "p. 3 imprimée, §5.8",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résultats",
+        "aliases": [
+          "Résultats",
+          "Results"
+        ],
+        "action": "Présentez chaque résultat une seule fois et donnez les unités dans les colonnes des tableaux.",
+        "reference": "p. 3 imprimée, §5.9",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Discussion",
+        "aliases": [
+          "Discussion"
+        ],
+        "action": "Interprétez vos résultats en les confrontant aux travaux antérieurs et à la question initiale.",
+        "reference": "p. 4 imprimée, §5.10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Références bibliographiques",
+        "aliases": [
+          "Références bibliographiques",
+          "Bibliographie",
+          "Références",
+          "References"
+        ],
+        "action": "Numérotez les références selon leur ordre de première apparition et conservez ce numéro à chaque réutilisation, suivant le style Vancouver.",
+        "reference": "p. 4–5 imprimées, §5.13",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résumés au verso",
+        "aliases": [],
+        "action": "Prévoyez en français et en anglais un résumé de 250 à 300 mots, ainsi que trois à cinq mots-clés.",
+        "reference": "p. 1 imprimée, §2",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "margins": {
+        "top": 2,
+        "bottom": 2,
+        "left": 3,
+        "right": 2
+      },
+      "fontSize": 12,
+      "fonts": [
+        "Times New Roman",
+        "Arial"
+      ],
+      "pages": "2 imprimée, §4"
+    },
+    "summaryWords": "250 à 300"
+  },
+  {
+    "id": "mit-licences-report",
+    "school": "Faculté méditerranéenne des sciences informatiques, économiques et de gestion de Tunis",
+    "schoolAliases": [
+      "MIT Tunis",
+      "MIT Tunisie",
+      "MIT Monplaisir",
+      "Faculté Méditerranéenne Privée des Sciences Informatiques, d’Economie et de Gestion de Tunis (UMLT)"
+    ],
+    "programTerms": [
+      "Sciences de gestion",
+      "Sciences économiques",
+      "Comptabilité",
+      "Finance",
+      "Management",
+      "Gestion des ressources humaines",
+      "Marketing",
+      "Monnaie finance banque et assurance",
+      "Génie logiciel et systèmes d’information",
+      "Informatique décisionnelle",
+      "Génie Logiciel et Système d'Information",
+      "Business Intelligence",
+      "Monnaie, Finance, Banque, Assurance"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Livret de l’étudiant des licences LMD",
+    "year": "2024–2025",
+    "url": "https://admin.mit-monplaisir.tn/media/uploads/2022/04/25/livret_licences2021-2022-2-1-1.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières",
+          "Table of contents"
+        ],
+        "action": "Indiquez un sommaire en début de mémoire ou une table des matières à la fin.",
+        "reference": "p. 25, §4.3.4",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Bibliographie",
+          "Sources et bibliographie",
+          "Références bibliographiques",
+          "References"
+        ],
+        "action": "Regroupez les sources consultées et reliez les références aux passages concernés.",
+        "reference": "p. 25–26, §4.3.4–5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Quatrième de couverture",
+        "aliases": [],
+        "action": "Ajoutez des résumés d’environ 300 mots et cinq à dix mots-clés en français et en anglais, ou dans une autre langue vivante adaptée au sujet.",
+        "reference": "p. 26, §4.3.4",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Identification du rapport",
+        "aliases": [],
+        "action": "Faites correspondre la couverture et la page de titre. Vérifiez le logo, le nom, le parcours, l’encadrement et l’année universitaire.",
+        "reference": "p. 25, §4.3.4",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "mit-licences-slides",
+    "school": "Faculté méditerranéenne des sciences informatiques, économiques et de gestion de Tunis",
+    "schoolAliases": [
+      "MIT Tunis",
+      "MIT Tunisie",
+      "MIT Monplaisir",
+      "Faculté Méditerranéenne Privée des Sciences Informatiques, d’Economie et de Gestion de Tunis (UMLT)"
+    ],
+    "programTerms": [
+      "Sciences de gestion",
+      "Sciences économiques",
+      "Comptabilité",
+      "Finance",
+      "Management",
+      "Gestion des ressources humaines",
+      "Marketing",
+      "Monnaie finance banque et assurance",
+      "Génie logiciel et systèmes d’information",
+      "Informatique décisionnelle",
+      "Génie Logiciel et Système d'Information",
+      "Business Intelligence",
+      "Monnaie, Finance, Banque, Assurance"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Livret de l’étudiant des licences LMD",
+    "year": "2024–2025",
+    "url": "https://admin.mit-monplaisir.tn/media/uploads/2022/04/25/livret_licences2021-2022-2-1-1.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Démarche du projet",
+        "aliases": [],
+        "action": "Préparez une explication synthétique de la démarche effectivement suivie dans le mémoire.",
+        "reference": "p. 27, §4.3.5",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Qualité du support",
+        "aliases": [],
+        "action": "Vérifiez que les illustrations et graphiques de votre diaporama sont compréhensibles pendant l’exposé.",
+        "reference": "p. 27, §4.3.5",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Temps et questions",
+        "aliases": [],
+        "action": "Répétez avec le temps alloué par votre jury et préparez des réponses précises sur vos choix.",
+        "reference": "p. 27, §4.3.5",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetsl-licences-slides",
+    "school": "Institut supérieur des études technologiques de Siliana",
+    "schoolAliases": [
+      "ISET Siliana",
+      "ISET de Siliana",
+      "ISETSL"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Technologie de l’informatique",
+      "Génie électrique",
+      "Génie mécanique",
+      "Génie civil",
+      "Sciences économiques et de gestion",
+      "Management",
+      "Comptabilité et finance",
+      "Commerce et distribution"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Stages et préparation de la soutenance de PFE",
+    "year": "7 mars 2025",
+    "url": "https://isetsl.rnu.tn/fr/article/656/stages",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Numéros des diapositives",
+        "aliases": [],
+        "action": "Vérifiez que les numéros sont visibles pendant la projection.",
+        "reference": "§7, Préparer sa soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Durée de l’exposé",
+        "aliases": [],
+        "action": "Chronométrez un passage complet pour tenir dans les 15 à 20 minutes prévues.",
+        "reference": "§7, Préparer sa soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Lisibilité du support",
+        "aliases": [],
+        "action": "Allégez les diapositives chargées et vérifiez que les caractères restent lisibles depuis le fond de la salle.",
+        "reference": "§7, Préparer sa soutenance",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetsf-licences-report",
+    "school": "Institut supérieur des études technologiques de Sfax",
+    "schoolAliases": [
+      "ISET Sfax",
+      "ISET de Sfax",
+      "ISETSF"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Génie des procédés",
+      "Génie civil",
+      "Génie mécanique",
+      "Commerce et distribution",
+      "Comptabilité et finance",
+      "Management"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Stages de fin d’études",
+    "year": "9 avril 2026",
+    "url": "https://isetsf.rnu.tn/fr/article/649/stages-de-fin-detudes",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Modèle de couverture de licence",
+        "aliases": [],
+        "action": "Reprenez le modèle de page de garde « Licence Nationale » proposé en bas de la page du service des stages.",
+        "reference": "Livrables à fournir et Modèles de pages de garde",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Problème, réalisation et impact",
+        "aliases": [],
+        "action": "Précisez le problème de l’entreprise, la solution livrée et les éléments utilisés pour en évaluer les effets.",
+        "reference": "Objectifs spécifiques, points 1 et 3",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Choix et contraintes",
+        "aliases": [],
+        "action": "Justifiez les décisions importantes et précisez les contraintes de qualité, de coût ou de délai rencontrées.",
+        "reference": "Objectifs spécifiques, point 4",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isgis-pfe-report",
+    "school": "Institut supérieur de gestion industrielle de Sfax",
+    "schoolAliases": [
+      "ISGIS",
+      "ISGI de Sfax",
+      "ISGI Sfax"
+    ],
+    "programTerms": [
+      "Logistique industrielle",
+      "Planification et organisation du transport",
+      "Automatique et informatique industrielle",
+      "Maintenance industrielle",
+      "Management des systèmes industriels",
+      "Maîtrise et management de la qualité",
+      "Business intelligence",
+      "Génie des systèmes industriels et logistique",
+      "Management et maintenance des systèmes industriels",
+      "Management intégré qualité sécurité environnement",
+      "Ingénierie et management des énergies renouvelables"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Charte des PFE à l’ISGIS, ID.MA66, version 02",
+    "year": "4 septembre 2026",
+    "url": "https://isgis.rnu.tn/userfiles/files/charte%20pfe%20isgis%281%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Remerciements",
+        "aliases": [
+          "Remerciements",
+          "Acknowledgements",
+          "شكر"
+        ],
+        "action": "Insérez la page consacrée aux personnes qui ont contribué au travail.",
+        "reference": "art. 12, p. 2–3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résumé",
+        "aliases": [
+          "Résumé",
+          "Abstract",
+          "ملخص"
+        ],
+        "action": "Présentez le projet dans un résumé accompagné de mots-clés.",
+        "reference": "art. 12, p. 3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Table des matières",
+        "aliases": [
+          "Table des matières",
+          "Sommaire",
+          "Contents",
+          "فهرس"
+        ],
+        "action": "Présentez les parties du rapport et leurs pages.",
+        "reference": "art. 12, p. 3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction générale",
+        "aliases": [
+          "Introduction générale",
+          "Introduction",
+          "المقدمة"
+        ],
+        "action": "Introduisez le projet avant de présenter le cadre théorique, la démarche et les résultats.",
+        "reference": "art. 12, p. 3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion générale",
+        "aliases": [
+          "Conclusion générale",
+          "Conclusion",
+          "الخاتمة"
+        ],
+        "action": "Terminez le développement par une conclusion générale.",
+        "reference": "art. 12, p. 3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Bibliographie",
+          "Références bibliographiques",
+          "References",
+          "المراجع"
+        ],
+        "action": "Ajoutez les sources utilisées après la conclusion.",
+        "reference": "art. 12, p. 3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Volume hors annexes",
+        "aliases": [],
+        "action": "Comptez les pages du rapport en excluant les annexes et vérifiez que le total est de 60 pages au plus.",
+        "reference": "art. 12, p. 2",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isgis-pfe-slides",
+    "school": "Institut supérieur de gestion industrielle de Sfax",
+    "schoolAliases": [
+      "ISGIS",
+      "ISGI de Sfax",
+      "ISGI Sfax"
+    ],
+    "programTerms": [
+      "Logistique industrielle",
+      "Planification et organisation du transport",
+      "Automatique et informatique industrielle",
+      "Maintenance industrielle",
+      "Management des systèmes industriels",
+      "Maîtrise et management de la qualité",
+      "Business intelligence",
+      "Génie des systèmes industriels et logistique",
+      "Management et maintenance des systèmes industriels",
+      "Management intégré qualité sécurité environnement",
+      "Ingénierie et management des énergies renouvelables"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Charte des PFE à l’ISGIS, ID.MA66, version 02",
+    "year": "4 septembre 2026",
+    "url": "https://isgis.rnu.tn/userfiles/files/charte%20pfe%20isgis%281%29.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Questions du jury",
+        "aliases": [],
+        "action": "Après l’exposé, préparez des réponses argumentées sur vos décisions et vos résultats. La grille réserve huit points à l’ensemble présentation, expression orale et pertinence des réponses.",
+        "reference": "art. 18–19, p. 4 et fiche d’évaluation p. 7",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "esct-pfe-report",
+    "school": "École supérieure de commerce de Tunis",
+    "schoolAliases": [
+      "ESCT",
+      "ESC Tunis",
+      "ESC de Tunis"
+    ],
+    "programTerms": [
+      "Sciences de gestion",
+      "Sciences économiques",
+      "Finance",
+      "Management",
+      "Marketing",
+      "Économie et logistique du transport",
+      "Économie du transport et logistique",
+      "Entrepreneuriat et développement d’activités innovantes en régions",
+      "Data science",
+      "Big data et analyse de données",
+      "Géopolitique et relations internationales"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide d’élaboration et de rédaction des mémoires et PFE de licence et de mastère professionnel",
+    "year": "Édition non datée",
+    "url": "https://esct.rnu.tn/userfiles/files/Guide%20de%20stage%20LA%2BMP.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction",
+          "Introduction générale"
+        ],
+        "action": "Présentez la problématique, la méthode et les chapitres à venir.",
+        "reference": "p. 9, Structure du mémoire",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion générale",
+        "aliases": [
+          "Conclusion générale",
+          "Conclusion"
+        ],
+        "action": "Consacrez une à deux pages aux principaux résultats, aux limites et aux pistes de recherche.",
+        "reference": "p. 10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Références bibliographiques",
+        "aliases": [
+          "Références bibliographiques",
+          "Bibliographie",
+          "Références"
+        ],
+        "action": "Classez par auteur les références effectivement citées dans le document.",
+        "reference": "p. 10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Présentation des tableaux et des figures",
+        "aliases": [],
+        "action": "Indiquez la source de chaque tableau ou figure en bas à droite et vérifiez sa numérotation.",
+        "reference": "p. 11",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "fontSize": 12,
+      "fonts": [
+        "Times New Roman"
+      ],
+      "lineSpacing": 1.5,
+      "margins": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "pages": "6–7"
+    }
+  },
+  {
+    "id": "esct-pfe-slides",
+    "school": "École supérieure de commerce de Tunis",
+    "schoolAliases": [
+      "ESCT",
+      "ESC Tunis",
+      "ESC de Tunis"
+    ],
+    "programTerms": [
+      "Sciences de gestion",
+      "Sciences économiques",
+      "Finance",
+      "Management",
+      "Marketing",
+      "Économie et logistique du transport",
+      "Économie du transport et logistique",
+      "Entrepreneuriat et développement d’activités innovantes en régions",
+      "Data science",
+      "Big data et analyse de données",
+      "Géopolitique et relations internationales"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide d’élaboration et de rédaction des mémoires et PFE de licence et de mastère professionnel",
+    "year": "Édition non datée",
+    "url": "https://esct.rnu.tn/userfiles/files/Guide%20de%20stage%20LA%2BMP.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Taille du diaporama",
+        "aliases": [],
+        "action": "Vérifiez que le support PowerPoint comporte entre 25 et 35 diapositives.",
+        "reference": "p. 12, La soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Durée personnelle",
+        "aliases": [],
+        "action": "Chronométrez l’exposé seul sur 10 à 15 minutes. La durée de toute la séance inclut aussi les questions et les délibérations.",
+        "reference": "p. 12, La soutenance",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Contenu de l’oral",
+        "aliases": [],
+        "action": "Faites ressortir la question, les objectifs, votre méthode, les résultats et les limites de l’étude.",
+        "reference": "p. 12, La soutenance",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "supcom-ingenieur-report",
+    "school": "École supérieure des communications de Tunis",
+    "schoolAliases": [
+      "SUP’COM",
+      "SUPCOM",
+      "SUP COM Tunis"
+    ],
+    "programTerms": [
+      "Télécommunications"
+    ],
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Cycle ingénieur, rubrique Projet de fin d’études",
+    "year": "Page de formation, plan 2025–2026",
+    "url": "https://www.supcom.tn/formations/Ing%C3%A9nieurs",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Travaux et résultats réalisés",
+        "aliases": [],
+        "action": "Décrivez les travaux effectivement réalisés et analysez les résultats obtenus avant de conclure.",
+        "reference": "Projet de fin d’études, Définition et Déroulement",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Choix de conception",
+        "aliases": [],
+        "action": "Situez le problème, indiquez les références mobilisées et expliquez pourquoi la conception proposée peut être mise en œuvre.",
+        "reference": "Projet de fin d’études, Définition",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "supcom-ingenieur-slides",
+    "school": "École supérieure des communications de Tunis",
+    "schoolAliases": [
+      "SUP’COM",
+      "SUPCOM",
+      "SUP COM Tunis"
+    ],
+    "programTerms": [
+      "Télécommunications"
+    ],
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Cycle ingénieur, rubrique Projet de fin d’études",
+    "year": "Page de formation, plan 2025–2026",
+    "url": "https://www.supcom.tn/formations/Ing%C3%A9nieurs",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Travaux présentés au jury",
+        "aliases": [],
+        "action": "Identifiez votre réalisation et les résultats pertinents à exposer. Préparez une présentation claire de leur apport.",
+        "reference": "Projet de fin d’études, Définition et Déroulement",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "suptech-gte6-report",
+    "school": "École supérieure privée de technologie et de management de Tunis",
+    "schoolAliases": [
+      "SUPTECH",
+      "SUPTECH Tunis",
+      "Ecole Supérieure Privée de Technologie et de Management / Tunis (SUPTECH)"
+    ],
+    "programTerms": [
+      "Ingénieur en informatique",
+      "Ingénieur en télécommunications",
+      "Télécommunications"
+    ],
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Fiche GTE6, stages et projet de fin d’études",
+    "year": "2 octobre 2023",
+    "url": "https://suptech.tn/course/stages-projet-de-fin-detudes-pfe/",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "État de l’art et limites",
+        "aliases": [],
+        "action": "Comparez les travaux existants pertinents et précisez les limites auxquelles répond le projet.",
+        "reference": "GTE6, Éléments de contenu, phase 1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Architecture et choix techniques",
+        "aliases": [],
+        "action": "Présentez l’architecture générale et justifiez les technologies retenues.",
+        "reference": "GTE6, Éléments de contenu, phase 3",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Réalisation et validation",
+        "aliases": [],
+        "action": "Expliquez la mise en œuvre puis les essais ou expériences ayant servi à la validation.",
+        "reference": "GTE6, Éléments de contenu, phase 4",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "suptech-gte6-slides",
+    "school": "École supérieure privée de technologie et de management de Tunis",
+    "schoolAliases": [
+      "SUPTECH",
+      "SUPTECH Tunis",
+      "Ecole Supérieure Privée de Technologie et de Management / Tunis (SUPTECH)"
+    ],
+    "programTerms": [
+      "Ingénieur en informatique",
+      "Ingénieur en télécommunications",
+      "Télécommunications"
+    ],
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Fiche GTE6, stages et projet de fin d’études",
+    "year": "2 octobre 2023",
+    "url": "https://suptech.tn/course/stages-projet-de-fin-detudes-pfe/",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Contribution personnelle",
+        "aliases": [],
+        "action": "Précisez ce que vous avez réalisé et préparez des justifications de vos principaux choix. La grille consacre une rubrique à l’exposé et une autre aux réponses.",
+        "reference": "GTE6, Modalité d’évaluation",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fphm-pharmacie-report",
+    "school": "Faculté de pharmacie de Monastir",
+    "schoolAliases": [
+      "FPHM",
+      "FPH Monastir"
+    ],
+    "programTerms": [
+      "Pharmacie"
+    ],
+    "degreeTerms": [
+      "Diplôme national de docteur en pharmacie"
+    ],
+    "title": "Guide de thèse du diplôme national de docteur en pharmacie",
+    "year": "2025–2026",
+    "url": "https://fphm.rnu.tn/userfiles/files/Th%C3%A8se/guide%20de%20th%C3%A8se%20version%202025-2026.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Titre de la thèse",
+        "aliases": [],
+        "action": "Retirez les abréviations et les noms commerciaux du titre. Vérifiez que l’année indiquée sur la couverture correspond à la sixième année d’études.",
+        "reference": "Étape 2, §1.1.1, p. 8",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Résumés français et anglais",
+        "aliases": [],
+        "action": "Au verso, prévoyez dans chaque langue un résumé de 250 à 300 mots et trois à cinq mots-clés.",
+        "reference": "Étape 2, §1.1.2, p. 8–9",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Longueur du manuscrit",
+        "aliases": [],
+        "action": "De l’introduction à la conclusion, comptez 50 à 80 pages pour une thèse expérimentale, 60 à 80 pour une thèse bibliographique.",
+        "reference": "Étape 2, §1.2.2, p. 9",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "fontSize": 14,
+      "fonts": [
+        "Times New Roman"
+      ],
+      "lineSpacing": 1.5,
+      "margins": {
+        "left": 3,
+        "right": 2,
+        "top": 2,
+        "bottom": 2
+      },
+      "pages": "9, §1.2.1"
+    },
+    "summaryWords": "250 à 300"
+  },
+  {
+    "id": "fphm-pharmacie-slides",
+    "school": "Faculté de pharmacie de Monastir",
+    "schoolAliases": [
+      "FPHM",
+      "FPH Monastir"
+    ],
+    "programTerms": [
+      "Pharmacie"
+    ],
+    "degreeTerms": [
+      "Diplôme national de docteur en pharmacie"
+    ],
+    "title": "Guide de thèse du diplôme national de docteur en pharmacie",
+    "year": "2025–2026",
+    "url": "https://fphm.rnu.tn/userfiles/files/Th%C3%A8se/guide%20de%20th%C3%A8se%20version%202025-2026.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Durée de la présentation",
+        "aliases": [],
+        "action": "Sélectionnez les éléments qui valorisent votre travail et entraînez-vous à tenir 15 à 20 minutes.",
+        "reference": "Étape 4, §3.1, p. 18",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Discussion avec le jury",
+        "aliases": [],
+        "action": "Préparez les réponses sur le contenu de la thèse et sur sa présentation formelle.",
+        "reference": "Étape 4, §3.2, p. 18",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fmt-biologie-humaine-report",
+    "school": "Faculté de médecine de Tunis",
+    "schoolAliases": [
+      "FMT",
+      "Faculté de Médecine Tunis"
+    ],
+    "programTerms": [
+      "Biologie humaine appliquée à la santé"
+    ],
+    "degreeTerms": [
+      "Mastère de recherche",
+      "Master de recherche"
+    ],
+    "title": "Guide de rédaction et de présentation du mémoire de biologie humaine appliquée à la santé, DIP-BP-05",
+    "year": "Diffusion institutionnelle, avril 2024",
+    "url": "https://fmt.rnu.tn/wp-content/uploads/2024/04/guide-redaction-mastere.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Synthèse bibliographique",
+        "aliases": [
+          "Synthèse bibliographique",
+          "Revue de la littérature",
+          "Revue bibliographique"
+        ],
+        "action": "Exposez les concepts qui fondent votre question de recherche.",
+        "reference": "§II, Plan du manuscrit",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Matériel et méthodes",
+        "aliases": [
+          "Matériel et méthodes",
+          "Matériels et méthodes",
+          "Méthodologie",
+          "Méthodes"
+        ],
+        "action": "Décrivez les outils, les biais et les analyses employés pour produire vos résultats.",
+        "reference": "§II, Plan du manuscrit",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Discussion",
+        "aliases": [
+          "Discussion",
+          "Discussion des résultats"
+        ],
+        "action": "Interprétez les résultats en les confrontant à d’autres travaux et montrez l’apport propre à votre étude.",
+        "reference": "§II, Plan du manuscrit",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Bibliographie",
+          "Références",
+          "Références bibliographiques"
+        ],
+        "action": "Harmonisez les références suivant le style Vancouver.",
+        "reference": "§II, Plan du manuscrit",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Présentation du corps de texte",
+        "aliases": [],
+        "action": "Le guide recommande une police Tahoma de 11 points et un texte justifié.",
+        "reference": "§III, Mise en forme",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isetsf-masteres-report",
+    "school": "Institut supérieur des études technologiques de Sfax",
+    "schoolAliases": [
+      "ISET Sfax",
+      "ISET de Sfax",
+      "ISETSF"
+    ],
+    "programTerms": [
+      "Administration des systèmes sécurité et cloud computing",
+      "Développement des systèmes informatiques et réseaux",
+      "Instrumentation des processus et procédés industriels",
+      "Innovation et supply chain management",
+      "Management intégré qualité sécurité santé au travail et environnement",
+      "Management intégré de la qualité sécurité santé au travail et environnement"
+    ],
+    "degreeTerms": [
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Stages de fin d’études",
+    "year": "9 avril 2026",
+    "url": "https://isetsf.rnu.tn/fr/article/649/stages-de-fin-detudes",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Modèle de couverture de mastère",
+        "aliases": [],
+        "action": "Appliquez le modèle « Mastère professionnel » disponible dans la rubrique des couvertures à la fin de la page du service des stages.",
+        "reference": "Livrables à fournir et Modèles de pages de garde",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Problème, réalisation et impact",
+        "aliases": [],
+        "action": "Précisez le problème de l’entreprise, la solution livrée et les éléments utilisés pour en évaluer les effets.",
+        "reference": "Objectifs spécifiques, points 1 et 3",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Choix et contraintes",
+        "aliases": [],
+        "action": "Justifiez les décisions importantes et précisez les contraintes de qualité, de coût ou de délai rencontrées.",
+        "reference": "Objectifs spécifiques, point 4",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "polytec-sousse-slides",
+    "school": "École supérieure polytechnique privée de Sousse",
+    "schoolAliases": [
+      "École polytechnique de Sousse",
+      "Polytec Sousse",
+      "Ecole Supérieure Polytechnique Privée de Sousse (Polytec Sousse)"
+    ],
+    "programTerms": [
+      "Ingénieur en biotechnologie",
+      "Ingénieur en génie civil",
+      "Ingénieur en génie électrique",
+      "Ingénieur en génie électromécanique",
+      "Ingénieur en génie mécanique",
+      "Ingénieur en informatique",
+      "Ingénieur en mathématiques et modélisation",
+      "Ingénieur en télécommunications et réseaux"
+    ],
+    "degreeTerms": [
+      "Diplôme national d’ingénieur",
+      "Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Comment réussir sa soutenance de PFE, séminaire pour les classes terminales",
+    "year": "Juin et juillet 2023",
+    "url": "https://www.polytecsousse.tn/comment-reussir-sa-soutenance-de-pfe/",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Sélection des informations essentielles",
+        "aliases": [],
+        "action": "Pour chaque partie, sélectionnez les informations nécessaires au jury et expliquez-les avec concision.",
+        "reference": "Compte rendu du séminaire, contenu de la présentation",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Réponses sur le projet",
+        "aliases": [],
+        "action": "Préparez des réponses précises aux questions prévisibles et vérifiez le temps de chaque partie en répétition.",
+        "reference": "Compte rendu du séminaire, préparation aux questions et gestion du temps",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isi-ariana-slides",
+    "school": "Institut supérieur d’informatique",
+    "schoolAliases": [
+      "ISI Ariana",
+      "ISI de l’Ariana",
+      "Institut Supérieur d'Informatique de l'Ariana"
+    ],
+    "programTerms": [
+      "Ingénierie des systèmes informatiques",
+      "Science de l’informatique",
+      "Électronique électrotechnique et automatique"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Service des stages, validation du projet de fin d’études",
+    "year": "Page institutionnelle non datée",
+    "url": "https://www.isi.tn/stages/presentation-stages/",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Validation technique et orale",
+        "aliases": [],
+        "action": "Préparez les deux volets de la soutenance. Organisez l’intervention autour du travail réalisé et de sa défense devant les enseignants et l’encadrant professionnel.",
+        "reference": "Question 12, validation du projet de fin d’études",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "lbs-droit-report",
+    "school": "École internationale supérieure privée de droit et des affaires",
+    "schoolAliases": [
+      "LBS Tunis",
+      "Law and Business School",
+      "Law & Business School",
+      "École internationale supérieure privée de droit et management"
+    ],
+    "programTerms": [
+      "Droit"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2",
+      "Mastère de recherche",
+      "Master de recherche"
+    ],
+    "title": "Atelier de méthodologie de rédaction du PFE en droit",
+    "year": "25 avril 2024",
+    "url": "https://www.lbs.tn/event/methodologie-de-redaction-de-projet-de-fin-detude-pfe-2/",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Formulation du problème juridique",
+        "aliases": [],
+        "action": "Relisez la question centrale et vérifiez que le plan permet de la traiter. L’atelier de l’école aborde le choix du sujet, la problématique et la construction du plan.",
+        "reference": "Programme de l’atelier destiné aux L3 et mastères en droit",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Recherche documentaire",
+        "aliases": [],
+        "action": "Rassemblez les sources utilisées dans le mémoire et expliquez comment elles contribuent à votre raisonnement juridique.",
+        "reference": "Programme et objectifs de l’atelier",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fmm-medecine-report",
+    "school": "Faculté de médecine de Monastir",
+    "schoolAliases": [
+      "FMM",
+      "FMM Monastir"
+    ],
+    "programTerms": [
+      "Médecine"
+    ],
+    "degreeTerms": [
+      "Diplôme de Docteur en Médecine (Deuxième cycle + 1 + Thèse de doctorat en médecine)",
+      "Diplôme National de Docteur en Médecine",
+      "Diplôme de docteur en médecine"
+    ],
+    "title": "Procédure de thèse du diplôme de docteur en médecine",
+    "year": "Page institutionnelle non datée",
+    "url": "https://fmm-rnu.tn/fr/scolarite/theses/procedure-de-these",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Matériel et méthodes",
+        "aliases": [
+          "Matériel et méthodes",
+          "Méthodes",
+          "Materials and methods",
+          "Methods",
+          "الطرق والوسائل"
+        ],
+        "action": "Décrivez votre démarche dans la partie méthodologique du manuscrit au format IMRAD.",
+        "reference": "Présentation matérielle de la thèse",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résultats",
+        "aliases": [
+          "Résultats",
+          "Results",
+          "النتائج"
+        ],
+        "action": "Présentez les résultats avant leur discussion.",
+        "reference": "Présentation matérielle de la thèse",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Discussion",
+        "aliases": [
+          "Discussion",
+          "المناقشة"
+        ],
+        "action": "Discutez les résultats avant la conclusion.",
+        "reference": "Présentation matérielle de la thèse",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Bibliographie",
+        "aliases": [
+          "Bibliographie",
+          "Références bibliographiques",
+          "References",
+          "المراجع"
+        ],
+        "action": "Numérotez les sources dans l’ordre de citation et appliquez le style Vancouver.",
+        "reference": "Présentation matérielle de la thèse, point 7",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Verso de la thèse",
+        "aliases": [],
+        "action": "Ajoutez le titre, les mots-clés et les résumés en français et en anglais.",
+        "reference": "Présentation matérielle de la thèse, point 8",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "fonts": [
+        "Times New Roman",
+        "Arial",
+        "Calibri"
+      ],
+      "fontSize": 14,
+      "lineSpacing": 1.5,
+      "pages": "Présentation matérielle de la thèse"
+    }
+  },
+  {
+    "id": "fmm-medecine-slides",
+    "school": "Faculté de médecine de Monastir",
+    "schoolAliases": [
+      "FMM",
+      "FMM Monastir"
+    ],
+    "programTerms": [
+      "Médecine"
+    ],
+    "degreeTerms": [
+      "Diplôme de Docteur en Médecine (Deuxième cycle + 1 + Thèse de doctorat en médecine)",
+      "Diplôme National de Docteur en Médecine",
+      "Diplôme de docteur en médecine"
+    ],
+    "title": "Procédure de thèse du diplôme de docteur en médecine",
+    "year": "Page institutionnelle non datée",
+    "url": "https://fmm-rnu.tn/fr/scolarite/theses/procedure-de-these",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Contenu de l’exposé",
+        "aliases": [],
+        "action": "Présentez vos résultats, leur interprétation et les conclusions de votre étude. Préparez les questions que le jury peut poser sur ces éléments.",
+        "reference": "Soutenance de thèse, point G",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "isgis-format-report",
+    "school": "Institut supérieur de gestion industrielle de Sfax",
+    "schoolAliases": [
+      "ISGIS",
+      "ISGI de Sfax",
+      "ISGI Sfax"
+    ],
+    "programTerms": [
+      "Logistique industrielle",
+      "Planification et organisation du transport",
+      "Automatique et informatique industrielle",
+      "Maintenance industrielle",
+      "Management des systèmes industriels",
+      "Maîtrise et management de la qualité",
+      "Business intelligence",
+      "Génie des systèmes industriels et logistique",
+      "Management et maintenance des systèmes industriels",
+      "Management intégré qualité sécurité environnement",
+      "Ingénierie et management des énergies renouvelables"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3",
+      "Mastère professionnel",
+      "Master professionnel",
+      "MP2"
+    ],
+    "title": "Guide de rédaction du rapport de PFE de l’ISGIS",
+    "year": "Édition non datée · diffusée par le service des stages",
+    "url": "https://isgis.rnu.tn/userfiles/files/FORMULAIRES/Guide%20de%20r%C3%A9daction%20du%20rapport%20PFE.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Légendes des tableaux",
+        "aliases": [],
+        "action": "Placez le titre et le numéro au-dessus de chaque tableau. Utilisez ce numéro pour y renvoyer dans le texte.",
+        "reference": "§ 4.3, PDF p. 9",
+        "type": "manual",
+        "level": "required"
+      }
+    ],
+    "format": {
+      "margins": {
+        "left": 2,
+        "right": 2,
+        "top": 2.5,
+        "bottom": 2.5
+      },
+      "gutter": 0.5,
+      "fonts": [
+        "Times",
+        "Times New Roman"
+      ],
+      "fontSize": 12,
+      "lineSpacing": 1.5,
+      "headingPt": 16,
+      "pages": "6 imprimée, PDF p. 9"
+    }
+  }
+]

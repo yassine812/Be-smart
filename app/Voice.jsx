@@ -1,13 +1,31 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
-import { Mic, Square, AudioLines } from "lucide-react";
+import { Mic, Square } from "lucide-react";
 import { post } from "../lib/client";
-export default function Voice({ onText, cloud }) {
-  const [state, setState] = useState(""),
-    [err, setErr] = useState(""),
-    [mode, setMode] = useState("ar-TN");
-  const stop = useRef(null),
-    alive = useRef(true);
+export default function Voice({ onText, onInterim, onState, cloud, disabled }) {
+  const [phase, P] = useState("idle"),
+    [detail, D] = useState(""),
+    [error, E] = useState(""),
+    [lang, L] = useState("ar-TN");
+  const alive = useRef(true),
+    active = useRef(false),
+    stop = useRef(null),
+    callbacks = useRef(null);
+  callbacks.current = { onText, onInterim, onState };
+  function status(next, message = "") {
+    if (!alive.current) return;
+    P(next);
+    D(message);
+    callbacks.current.onState(next);
+  }
+  function finish() {
+    stop.current = null;
+    active.current = false;
+    if (alive.current) {
+      callbacks.current.onInterim("");
+      status("idle");
+    }
+  }
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -15,49 +33,7 @@ export default function Voice({ onText, cloud }) {
       stop.current?.();
     };
   }, []);
-  async function start() {
-    if (stop.current) {
-      stop.current();
-      return;
-    }
-    setErr("");
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR && !cloud) {
-      const rec = new SR();
-      rec.lang = mode;
-      rec.continuous = true;
-      rec.interimResults = false;
-      rec.onresult = (e) => {
-        if (!alive.current) return;
-        let out = "";
-        for (let i = e.resultIndex; i < e.results.length; i++)
-          if (e.results[i].isFinal) out += " " + e.results[i][0].transcript;
-        if (out.trim()) onText(out.trim());
-      };
-      rec.onerror = (e) => {
-        if (alive.current)
-          setErr(
-            e.error === "not-allowed"
-              ? "Autorisez l’accès au micro dans votre navigateur."
-              : "La dictée du navigateur est indisponible. Utilisez l’enregistrement local ci-dessous.",
-          );
-      };
-      rec.onend = () => {
-        stop.current = null;
-        if (alive.current) setState("");
-      };
-      try {
-        rec.start();
-        stop.current = () => rec.stop();
-        setState("Écoute en cours");
-      } catch {
-        setErr("Le micro est indisponible.");
-      }
-    } else await record();
-  }
   async function record() {
-    if (stop.current) return;
-    setErr("");
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -65,107 +41,157 @@ export default function Voice({ onText, cloud }) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      const recorder = new MediaRecorder(stream);
-      const chunks = [];
+      const recorder = new MediaRecorder(stream),
+        chunks = [];
       recorder.ondataavailable = (e) => chunks.push(e.data);
-      const timer = setTimeout(() => {
-        if (recorder.state === "recording") recorder.stop();
-      }, 90000);
       stop.current = () => {
         if (recorder.state === "recording") recorder.stop();
       };
+      const timer = setTimeout(() => stop.current?.(), 90000);
       recorder.onstop = async () => {
         clearTimeout(timer);
         stream.getTracks().forEach((t) => t.stop());
         stop.current = null;
         if (!alive.current) return;
-        setState("Transcription en cours…");
+        status("transcribing", "Transcription de votre voix…");
         try {
-          const blob = new Blob(chunks, { type: recorder.mimeType });
-          let result;
-          if (cloud) result = (await post("transcribe", { audio: blob })).text;
-          else {
-            const { transcribe } = await import("../lib/local-asr");
-            result = await transcribe(
-              blob,
-              mode,
-              (s) => alive.current && setState(s),
+          const audio = new Blob(chunks, { type: recorder.mimeType });
+          const text = cloud
+            ? (await post("transcribe", { audio, language: lang })).text
+            : await (
+                await import("../lib/local-asr")
+              ).transcribe(audio, lang, (s) => status("transcribing", s));
+          if (!text?.trim())
+            throw Error(
+              "Aucune parole reconnue. Réessayez ou saisissez le texte.",
             );
-          }
-          if (!result?.trim()) throw Error("Aucune parole reconnue.");
-          if (alive.current) onText(result.trim());
-        } catch {
-          if (alive.current)
-            setErr(
-              "Transcription indisponible. Vérifiez votre connexion pour charger le modèle ou utilisez la saisie.",
-            );
+          if (alive.current) callbacks.current.onText(text.trim());
+        } catch (e) {
+          if (alive.current) E(e.message || "La transcription a échoué.");
         } finally {
-          if (alive.current) setState("");
+          finish();
         }
       };
       recorder.start();
-      setState("Enregistrement · 90 s maximum");
+      status("listening", "Enregistrement · 90 secondes maximum");
     } catch {
       stream?.getTracks().forEach((t) => t.stop());
-      setErr(
-        "Le micro nécessite une connexion sécurisée et l’autorisation du navigateur.",
-      );
-      setState("");
+      if (alive.current)
+        E(
+          "Vérifiez que le micro est connecté et autorisé dans votre navigateur.",
+        );
+      finish();
+    }
+  }
+  async function start(local = false) {
+    if (stop.current) {
+      stop.current();
+      return;
+    }
+    if (active.current || disabled) return;
+    active.current = true;
+    E("");
+    status("requesting", "Ouverture du micro…");
+    const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Engine || cloud || local) {
+      await record();
+      return;
+    }
+    let rec,
+      timer,
+      confirmed = "",
+      heard = "";
+    try {
+      rec = new Engine();
+      rec.lang = lang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onstart = () => status("listening", "Dictez votre réponse");
+      rec.onresult = (e) => {
+        if (!alive.current) return;
+        const results = Array.from(e.results);
+        heard = results
+          .map((r) => r[0].transcript.trim())
+          .filter(Boolean)
+          .join(" ");
+        confirmed = results
+          .filter((r) => r.isFinal)
+          .map((r) => r[0].transcript.trim())
+          .filter(Boolean)
+          .join(" ");
+        callbacks.current.onInterim(heard);
+      };
+      rec.onerror = (e) => {
+        if (alive.current)
+          E(
+            e.error === "not-allowed"
+              ? "Autorisez le micro dans votre navigateur."
+              : "La dictée du navigateur est indisponible. Essayez le mode local.",
+          );
+      };
+      rec.onend = () => {
+        clearTimeout(timer);
+        if (alive.current && (heard || confirmed))
+          callbacks.current.onText(heard || confirmed);
+        finish();
+      };
+      rec.start();
+      stop.current = () => rec.stop();
+      timer = setTimeout(() => stop.current?.(), 90000);
+    } catch {
+      clearTimeout(timer);
+      E("Le micro est indisponible. Essayez le mode local.");
+      finish();
     }
   }
   return (
     <div className="voice">
       <div className="line wrap">
         <button
+          className={
+            "outline compact " + (phase === "listening" ? "recording" : "")
+          }
           type="button"
-          className={"outline compact " + (stop.current ? "recording" : "")}
-          disabled={!!state && !stop.current}
-          onClick={start}
+          disabled={disabled || ["requesting", "transcribing"].includes(phase)}
+          onClick={() => start()}
         >
-          {stop.current ? <Square /> : <Mic />}
-          {stop.current ? "Terminer la dictée" : "Dicter mes idées"}
+          {phase === "listening" ? <Square /> : <Mic />}
+          {phase === "listening" ? "Terminer la dictée" : "Dicter ma réponse"}
         </button>
         <select
           aria-label="Langue de dictée"
-          className="smallselect"
-          value={mode}
-          disabled={!!state}
-          onChange={(e) => setMode(e.target.value)}
+          value={lang}
+          onChange={(e) => L(e.target.value)}
+          disabled={disabled || phase !== "idle"}
         >
           <option value="ar-TN">Derja tunisienne</option>
           <option value="fr-FR">Français</option>
         </select>
       </div>
-      <small>
-        {cloud
-          ? "La transcription en ligne envoie l’enregistrement à Groq. "
-          : "La dictée native dépend du service vocal du navigateur. "}
-        Relisez les noms et les termes techniques.
-      </small>
-      {state && (
-        <p role="status">
-          <AudioLines size={16} /> {state}
+      {detail && <small role="status">{detail}</small>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
         </p>
       )}
-      {err && <p role="alert">{err}</p>}
-      {!cloud && (
-        <details>
-          <summary>Autre mode de dictée</summary>
-          <p>
-            Le modèle multilingue Whisper traite l’audio sur cet appareil. Le
-            premier chargement télécharge environ 150 Mo.
-          </p>
+      <details>
+        <summary>Options de transcription</summary>
+        <small>
+          {cloud
+            ? "L’enregistrement est envoyé au service de transcription Groq."
+            : "La dictée native dépend de votre navigateur. Le mode local utilise Whisper sur cet appareil et télécharge environ 150 Mo au premier usage."}
+        </small>
+        {!cloud && (
           <button
             type="button"
-            className="outline compact"
-            onClick={record}
-            disabled={!!state}
+            className="textbtn"
+            onClick={() => start(true)}
+            disabled={disabled || phase !== "idle"}
           >
-            <Mic />
-            Enregistrer en local
+            Utiliser le micro en mode local
           </button>
-        </details>
-      )}
+        )}
+      </details>
     </div>
   );
 }

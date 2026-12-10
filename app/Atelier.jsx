@@ -37,15 +37,28 @@ import {
   LibraryBig,
   FileCheck2,
 } from "lucide-react";
-import { guides, tracks, kinds, oral } from "../lib/catalog";
+import {
+  schools,
+  programCount,
+  kinds,
+  schoolName,
+  programName,
+  validSelection,
+  historicalProfile,
+  genericSchool,
+  genericProgram,
+  matchingGuides,
+  profileFor,
+} from "../lib/catalog";
 import { post, extractPdf, stored, download } from "../lib/client";
-import Studio, { SelectSection, KindTabs } from "./Studio";
+import Studio, { KindTabs } from "./Studio";
+import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
 const nav = [
   ["home", "Mon atelier", LayoutDashboard],
   ["documents", "Mes documents", FolderOpen],
   ["studio", "Studio de rédaction", NotebookPen],
-  ["guides", "Guides PFE", LibraryBig],
+  ["guides", "Formations et guides", LibraryBig],
 ];
 const labels = {
   ...Object.fromEntries(nav.map(([key, label]) => [key, label])),
@@ -105,8 +118,8 @@ function Hero() {
 export default function Atelier() {
   const [view, V] = useState("home"),
     [mobile, M] = useState(false),
-    [section, S] = useState("TI"),
-    [track, T] = useState(tracks.TI[0]),
+    [section, S] = useState(""),
+    [track, T] = useState(""),
     [kind, K] = useState("report"),
     [file, F] = useState(null),
     [drag, G] = useState(false);
@@ -136,6 +149,17 @@ export default function Atelier() {
       }
     } catch {}
   }
+  useEffect(() => {
+    try {
+      const [s, t] = JSON.parse(
+        sessionStorage.getItem("marsa-profile") || "[]",
+      );
+      if (validSelection(s, t)) {
+        S(s);
+        T(t);
+      }
+    } catch {}
+  }, []);
   const owner = account?.account || "visiteur";
   async function history(who = owner) {
     try {
@@ -192,7 +216,10 @@ export default function Atelier() {
     N("");
     window.scrollTo({ top: 0 });
   }
-  function choose(s, t = tracks[s][0]) {
+  function choose(s, t = "") {
+    try {
+      sessionStorage.setItem("marsa-profile", JSON.stringify([s, t]));
+    } catch {}
     S(s);
     T(t);
     E("");
@@ -304,7 +331,13 @@ export default function Atelier() {
         [await r.blob()],
         "Exemple de " + kinds[kind].toLowerCase() + "." + ext,
       );
-      await analyze(f);
+      const valid = validSelection(section, track);
+      await analyze(
+        f,
+        kind,
+        valid ? section : genericSchool,
+        valid ? track : genericProgram,
+      );
     } catch (e) {
       E(e.message);
     }
@@ -400,10 +433,11 @@ export default function Atelier() {
   }
   async function openDoc(x) {
     if (busy) return;
-    choose(x.section, x.track);
+    const [school, program] = historicalProfile(x.section, x.track);
+    choose(school, program);
     K(x.kind);
     const f = new File([x.blob], x.name, { type: x.blob.type });
-    await analyze(f, x.kind, x.section, x.track, false);
+    await analyze(f, x.kind, school, program, false);
   }
   const filtered =
     result?.issues.filter((x) => filter === "all" || x.fix) || [];
@@ -542,20 +576,6 @@ export default function Atelier() {
                     change={choose}
                     showTrack={false}
                   />
-                  {section === "TI" && (
-                    <details className="trackdetails">
-                      <summary>Parcours · {track}</summary>
-                      <select
-                        aria-label="Parcours TI"
-                        value={track}
-                        onChange={(e) => T(e.target.value)}
-                      >
-                        {tracks.TI.map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </details>
-                  )}
                   <input
                     ref={input}
                     type="file"
@@ -609,7 +629,9 @@ export default function Atelier() {
                   {busytext}
                   <button
                     className="primary full"
-                    disabled={!file || !!busy}
+                    disabled={
+                      !file || !!busy || !validSelection(section, track)
+                    }
                     onClick={() => analyze()}
                   >
                     <ScanLine />
@@ -638,24 +660,22 @@ export default function Atelier() {
                       Ouvrir le studio
                     </button>
                   </section>
-                  <section className="card guidepeek">
+                  <section className="card national-preview">
                     <div className="peekhead">
-                      <BookOpen />
-                      <h2>Guides de référence</h2>
+                      <GraduationCap />
+                      <h2>Annuaire tunisien</h2>
                     </div>
-                    {Object.entries(guides).map(([k, g]) => (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          choose(k);
-                          go("guides");
-                        }}
-                      >
-                        <b className={"tag " + k}>{k}</b>
-                        <span>{g.name}</span>
-                        <ChevronRight />
-                      </button>
-                    ))}
+                    <div className="national-counts">
+                      <span>
+                        <b>{schools.length}</b>établissements
+                      </span>
+                      <span>
+                        <b>{programCount.toLocaleString("fr-FR")}</b>formations
+                      </span>
+                    </div>
+                    <button className="textbtn" onClick={() => go("guides")}>
+                      Explorer les formations et les guides
+                    </button>
                   </section>
                 </aside>
               </div>
@@ -668,7 +688,9 @@ export default function Atelier() {
               setKind={chooseKind}
             />
           )}
-          {view === "guides" && <Resources section={section} change={choose} />}
+          {view === "guides" && (
+            <Resources {...{ section, track }} change={choose} />
+          )}
           {view === "results" && result && (
             <>
               <div className="page-title">
@@ -682,12 +704,14 @@ export default function Atelier() {
               </div>
               <div className="resulthead card">
                 <div>
-                  <span className={"tag " + result.s}>{result.s}</span>{" "}
+                  <span className="profile-caption">
+                    {schoolName(result.s)}
+                  </span>{" "}
                   <b>{typeLabel(result.k)}</b>
                   <p>
                     {result.count} {result.unit}{" "}
                     {result.unit === "paragraphes" ? "examinés" : "examinées"} ·{" "}
-                    {result.t}
+                    {programName(result.s, result.t)}
                   </p>
                 </div>
                 <button className="outline" onClick={() => go("home")}>
@@ -710,8 +734,30 @@ export default function Atelier() {
               <p className="scope">
                 {result.k === "report"
                   ? "Les intitulés sont des indices à confirmer. Les marges et les styles de texte identifiables se vérifient sur Word. Les polices de thème, les images et la qualité scientifique demandent une relecture."
-                  : "Les recommandations de soutenance proviennent d’autres établissements tunisiens. Confirmez les attentes de votre jury et vérifiez les numéros sur le masque."}
+                  : "Vérifiez les numéros intégrés au masque et confirmez avec le jury les attentes de la soutenance."}
               </p>
+              <p className="notice">
+                {matchingGuides(result.s, result.t, result.k).length
+                  ? "Consignes institutionnelles applicables à ce parcours et conseils de l’atelier."
+                  : profileFor(result.s, result.t, result.k).workshop
+                    ? "Repères de rédaction de l’atelier adaptés à votre parcours."
+                    : "Conseils généraux de l’atelier. Aucun guide institutionnel vérifié pour ce parcours et ce format."}
+              </p>
+              {!!result.manuals?.length && (
+                <details className="card manual-check">
+                  <summary>
+                    Consignes à vérifier à la lecture ({result.manuals.length})
+                  </summary>
+                  {result.manuals.map((r, i) => (
+                    <p key={i}>
+                      <b>{r.title}.</b> {r.action}{" "}
+                      <a href={r.url} target="_blank" rel="noreferrer">
+                        {r.source} · {r.reference}
+                      </a>
+                    </p>
+                  ))}
+                </details>
+              )}
               {msg}
               {status}
               {busytext}
@@ -754,12 +800,8 @@ export default function Atelier() {
                       {issue.level}
                     </span>
                     <small>
-                      {issue.source.startsWith("ISET Siliana") ? (
-                        <a href={oral[0].url} target="_blank" rel="noreferrer">
-                          {issue.source}
-                        </a>
-                      ) : issue.source.startsWith("MIT Tunis") ? (
-                        <a href={oral[1].url} target="_blank" rel="noreferrer">
+                      {issue.url ? (
+                        <a href={issue.url} target="_blank" rel="noreferrer">
                           {issue.source}
                         </a>
                       ) : (
@@ -877,8 +919,9 @@ export default function Atelier() {
                       <div className="docname">
                         <h3>{x.name}</h3>
                         <small>
-                          {x.action} · {x.section} ·{" "}
-                          {new Date(x.time).toLocaleDateString("fr-TN")}
+                          {x.action} ·{" "}
+                          {schoolName(historicalProfile(x.section, x.track)[0])}{" "}
+                          · {new Date(x.time).toLocaleDateString("fr-TN")}
                         </small>
                       </div>
                       <button
@@ -987,7 +1030,7 @@ export default function Atelier() {
         </main>
         <footer>
           <span>Marsa · Atelier PFE</span>
-          <span>ISET de Zaghouan, Tunisie</span>
+          <span>Enseignement supérieur · Tunisie</span>
         </footer>
       </div>
       {modal && (

@@ -1,0 +1,743 @@
+[
+  {
+    "id": "esip-gafsa-ingenieur-report",
+    "school": "École supérieure privée d’ingénieurs de Gafsa",
+    "schoolAliases": [
+      "ESIP Gafsa",
+      "ESIP",
+      "École supérieure d’ingénieurs privée de Gafsa"
+    ],
+    "programTerms": [
+      "Informatique",
+      "Génie"
+    ],
+    "degreeTerms": [
+      "Ingénieur",
+      "Diplôme National d’Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Guide de rédaction du rapport de PFE",
+    "year": "2023",
+    "url": "https://www.esip.tn/intership/Guide%20redaction%20de%20PFE%20ESIP.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Page de titre",
+        "aliases": [],
+        "action": "Appliquez le modèle ESIP et vérifiez le titre du projet, les auteurs, les encadrants, la date et l’organisme.",
+        "reference": "p. 1–2, § 3.1.1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Résumé",
+        "aliases": [
+          "Résumé",
+          "Abstract"
+        ],
+        "action": "Environ 150 mots suffisent pour situer le problème, la démarche et vos principaux résultats.",
+        "reference": "p. 1–3, § 3.1.3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières"
+        ],
+        "action": "Placez le sommaire après le résumé.",
+        "reference": "p. 1, 3, § 3.1.4",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction générale",
+          "Introduction"
+        ],
+        "action": "Situez le travail, annoncez ses objectifs, ses limites, sa démarche et son plan.",
+        "reference": "p. 2–3, § 3.2",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion générale",
+        "aliases": [
+          "Conclusion générale",
+          "Conclusion"
+        ],
+        "action": "Rassemblez vos résultats et les recommandations qui en découlent.",
+        "reference": "p. 2, 4–5, § 3.4",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Références bibliographiques",
+        "aliases": [
+          "Bibliographie",
+          "Références bibliographiques",
+          "Références",
+          "References"
+        ],
+        "action": "Rendez chaque travail cité identifiable dans la liste des sources.",
+        "reference": "p. 2, 5–6, § 3.5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Reliure",
+        "aliases": [],
+        "action": "Ajoutez une réserve de reliure de 0,5 cm à gauche en plus des marges.",
+        "reference": "p. 6, § 4.1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Volume du rapport",
+        "aliases": [],
+        "action": "Le guide fixe un maximum de 70 pages et propose de reporter les détails volumineux en annexe.",
+        "reference": "p. 3, § 3.3",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "margins": {
+        "left": 2,
+        "right": 2,
+        "top": 2,
+        "bottom": 2
+      },
+      "fontSize": 12,
+      "fonts": [
+        "Times",
+        "Times New Roman"
+      ],
+      "lineSpacing": 1.5,
+      "pages": "6"
+    },
+    "schoolId": "atofu-8445"
+  },
+  {
+    "id": "issig-gabes-soins-report",
+    "school": "Institut supérieur des sciences infirmières de Gabès",
+    "schoolAliases": [
+      "ISSIG Gabès",
+      "ISSIG"
+    ],
+    "programTerms": [
+      "Sciences infirmières",
+      "Soins infirmiers"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Guide de présentation du PFE de licence nationale en sciences infirmières",
+    "year": "2024–2025",
+    "url": "https://www.issig.tn/uploads/files/Guide%20PFE%20v1%281%29.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Couverture",
+        "aliases": [],
+        "action": "Utilisez une couverture blanche portant le logo de l’institut. Suivez l’annexe 1 pour le recto et inscrivez un titre précis sans abréviation ni marque commerciale.",
+        "reference": "p. 1, 3, § 1.1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Sommaire",
+        "aliases": [
+          "Sommaire",
+          "Table des matières"
+        ],
+        "action": "Répertoriez les titres et leur page jusqu’au troisième niveau et numérotez les divisions en chiffres arabes.",
+        "reference": "p. 1, § 2.3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résumé au verso",
+        "aliases": [],
+        "action": "Rédigez en français un résumé de 250 à 300 mots selon la structure IMRAD, sans abréviation. Ajoutez trois à cinq mots-clés.",
+        "reference": "p. 1, 4, § 1.1.2",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Serment infirmier",
+        "aliases": [],
+        "action": "Insérez la version arabe du serment reproduite à l’annexe 3.",
+        "reference": "p. 1, 5, § 2.1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Liste des abréviations",
+        "aliases": [],
+        "action": "Au-delà de quatre abréviations, ajoutez leur liste alphabétique. Développez chaque terme lors de sa première occurrence.",
+        "reference": "p. 2, § 2.4",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Tables et illustrations",
+        "aliases": [],
+        "action": "À partir de trois tableaux, créez une liste des tableaux. Le même seuil déclenche la liste des figures. Placez le titre au-dessus du tableau et sous la figure.",
+        "reference": "p. 2, § 2.6–2.7",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "schoolId": "atofu-7701"
+  },
+  {
+    "id": "esprit-ingenieur-jour-depot",
+    "school": "École supérieure privée d’ingénierie et de technologie / Tunis (ESPRIT)",
+    "schoolAliases": [
+      "ESPRIT",
+      "ESPRIT Tunis"
+    ],
+    "programTerms": [
+      "Génie civil",
+      "Génie électrique",
+      "Génie électromécanique",
+      "Informatique",
+      "Télécommunications"
+    ],
+    "degreeTerms": [
+      "Ingénieur",
+      "Diplôme National d’Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Règlement de scolarité, cours du jour · pièces du dossier de PFE",
+    "year": "2024–2025",
+    "url": "https://www.esprit.tn/wp-content/uploads/2025/02/Reglement-de-la-scolarite_cours-du-jour-24-25.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Rapport signé et visé",
+        "aliases": [],
+        "action": "Pour le cursus de jour, vérifiez les deux signatures, de l’encadrant académique et de l’encadrant professionnel, ainsi que le cachet de l’organisme d’accueil.",
+        "reference": "p. 11–12, art. 7.10",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Pièces à joindre au dossier",
+        "aliases": [],
+        "action": "Pour cette édition, le dossier comprend l’attestation de stage et le rapport antiplagiat avec un taux inférieur à 18 %. La vérification porte sur le document produit par le service concerné.",
+        "reference": "p. 12, art. 7.10",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "schoolId": "atofu-8457"
+  },
+  {
+    "id": "tekup-ingenieur-info-convention",
+    "school": "École supérieure privée des technologies et d’ingénierie (TEK-UP)",
+    "schoolAliases": [
+      "TEK-UP",
+      "TEK UP"
+    ],
+    "programTerms": [
+      "Informatique"
+    ],
+    "degreeTerms": [
+      "Ingénieur",
+      "Diplôme National d’Ingénieur",
+      "Cycle ingénieur"
+    ],
+    "title": "Convention de stage PFE ingénieur en informatique · validation du rapport",
+    "year": "2021–2022",
+    "url": "https://tek-up.de/wp-content/uploads/2022/02/Convention-de-Stage-PFE-TEK-UP-Entreprise-2021-2022.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Validation du rapport de stage",
+        "aliases": [],
+        "action": "Dans cette convention, le maître de stage approuve le rapport sur les travaux effectués. Vérifiez la modalité de votre promotion avec le service des stages.",
+        "reference": "p. 2, art. 9",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Copie du rapport pour l’entreprise",
+        "aliases": [],
+        "action": "La convention prévoit une copie pour le maître de stage, en plus des exemplaires demandés par TEK-UP.",
+        "reference": "p. 2, art. 10",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "schoolId": "atofu-8417"
+  },
+  {
+    "id": "fsjegj-bis-bi-depot",
+    "school": "Faculté des sciences juridiques, économiques et de gestion de Jendouba",
+    "schoolAliases": [
+      "FSJEGJ",
+      "FSJEG Jendouba"
+    ],
+    "programTerms": [
+      "Business Information System",
+      "Business Intelligence",
+      "BIS"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Avis du département informatique · dépôt du PFE en BIS et BI",
+    "year": "2024–2025 · session 2",
+    "url": "https://fsjegj.rnu.tn/fr/article/864/avis-aux-etudiants-pfe-20242025-3-eme-annee-business-information-system-bis-3-eme-annee-business-intelligence-bi",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Versions du rapport",
+        "aliases": [],
+        "action": "Le département demandait une version PDF au dépôt initial puis final, ainsi qu’un exemplaire papier et une copie distincte de la page de garde. Vérifiez la procédure de votre session.",
+        "reference": "avis du 17 juin 2025, calendrier et pièces à déposer",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "schoolId": "atofu-7945"
+  },
+  {
+    "id": "upsat-sante-licences-report",
+    "school": "UPSAT · Tunis, Sousse et Sfax",
+    "schoolAliases": [
+      "UPSAT Sfax",
+      "FPSPM",
+      "Faculté privée des sciences paramédicales de Sfax"
+    ],
+    "programTerms": [
+      "Anesthésie réanimation",
+      "Physiothérapie",
+      "Sciences infirmières"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Tutoriel de rédaction et de présentation de PFE pour les étudiants d’UPSAT",
+    "year": "2020 · remis en ligne en 2025",
+    "url": "https://upsat.tn/wp-content/uploads/2025/12/Guide-PFE.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Introduction",
+        "aliases": [
+          "Introduction",
+          "Introduction générale"
+        ],
+        "action": "Situez la question de recherche et étayez l’état des connaissances à l’aide d’au moins trois articles scientifiques.",
+        "reference": "PDF p. 3, § I.1",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Matériel et méthode",
+        "aliases": [
+          "Matériel et méthode",
+          "Matériels et méthodes",
+          "Méthodologie",
+          "Méthodes",
+          "Matériel et méthodes"
+        ],
+        "action": "Décrivez votre méthode et la collecte réellement menée.",
+        "reference": "PDF p. 4–5, § I.2",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Résultats",
+        "aliases": [
+          "Résultats",
+          "Résultats de l’étude"
+        ],
+        "action": "Présentez les observations de l’étude avec le texte qui accompagne vos tableaux ou figures.",
+        "reference": "PDF p. 5, § I.3",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Discussion",
+        "aliases": [
+          "Discussion",
+          "Discussion des résultats"
+        ],
+        "action": "Comparez vos résultats aux publications pertinentes et exposez les limites de l’étude.",
+        "reference": "PDF p. 6, § I.4",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion",
+        "aliases": [
+          "Conclusion",
+          "Conclusion générale"
+        ],
+        "action": "Résumez les enseignements issus de vos résultats et ouvrez une perspective.",
+        "reference": "PDF p. 6, § I.5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Références",
+        "aliases": [
+          "Références",
+          "Références bibliographiques",
+          "Bibliographie"
+        ],
+        "action": "Regroupez les sources effectivement citées et harmonisez leur présentation.",
+        "reference": "PDF p. 6, 8–10",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Page de garde",
+        "aliases": [],
+        "action": "Reprenez le modèle remis par votre établissement. Le titre compte au plus quinze mots et précise la population étudiée.",
+        "reference": "PDF p. 11, § IV.1",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "fontSize": 12,
+      "lineSpacing": 1.5,
+      "pages": "7"
+    },
+    "schoolId": "atofu-8325",
+    "schoolIds": [
+      "atofu-8325",
+      "atofu-8309",
+      "atofu-8569"
+    ]
+  },
+  {
+    "id": "upsat-sante-licences-slides",
+    "school": "UPSAT · Tunis, Sousse et Sfax",
+    "schoolAliases": [
+      "UPSAT Sfax",
+      "FPSPM",
+      "Faculté privée des sciences paramédicales de Sfax"
+    ],
+    "programTerms": [
+      "Anesthésie réanimation",
+      "Physiothérapie",
+      "Sciences infirmières"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Préparation à la soutenance du PFE",
+    "year": "2020–2021 · remis en ligne en 2025",
+    "url": "https://upsat.tn/wp-content/uploads/2025/12/soutenance-PFE-1-compresse.pdf",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Plan",
+        "aliases": [
+          "Plan",
+          "Sommaire",
+          "Plan de la présentation"
+        ],
+        "action": "Présentez le plan sur la diapositive numérotée 2.",
+        "reference": "p. 2",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Numérotation et lisibilité",
+        "aliases": [],
+        "action": "Laissez la couverture sans numéro. Numérotez les diapositives suivantes et conservez la police Arial 18 du plan à la conclusion.",
+        "reference": "p. 2",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Temps de parole",
+        "aliases": [],
+        "action": "Pour cette édition, l’exposé dure de 10 à 15 minutes. Chronométrez une répétition puis réglez votre support sur la durée communiquée par la direction.",
+        "reference": "p. 3–4",
+        "level": "required",
+        "type": "manual"
+      }
+    ],
+    "schoolId": "atofu-8325",
+    "schoolIds": [
+      "atofu-8325",
+      "atofu-8309",
+      "atofu-8569"
+    ],
+    "unnumberedCover": true,
+    "slideFont": {
+      "face": "Arial",
+      "size": 18
+    }
+  },
+  {
+    "id": "isetkr-licences-report",
+    "school": "Institut Supérieur des Etudes Technologiques de Kairouan",
+    "schoolId": "atofu-8201",
+    "schoolAliases": [
+      "ISET Kairouan",
+      "ISET de Kairouan",
+      "ISETKR"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Informatique",
+      "Génie mécanique",
+      "Génie électrique",
+      "Comptabilité et finance",
+      "Commerce et distribution",
+      "Management"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Charte de rédaction du PFE, direction des études et des stages",
+    "year": "2020–2021",
+    "url": "http://www.isetkr.rnu.tn/new/images/ModeleStagePFE/Charte%20PFE%20_%20ISET%20KAIROUAN.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Couverture et quatrième de couverture",
+        "aliases": [],
+        "action": "Utilisez le modèle de la direction. Placez les résumés en français, en anglais et en arabe au dos.",
+        "reference": "p. 4, § 1",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Liste des figures",
+        "aliases": [
+          "Liste des figures",
+          "Table des figures"
+        ],
+        "action": "Générez la liste à partir des légendes placées sous les illustrations.",
+        "reference": "p. 5, § 5",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Liste des tableaux",
+        "aliases": [
+          "Liste des tableaux",
+          "Table des tableaux"
+        ],
+        "action": "Insérez les légendes au-dessus des tableaux et générez leur liste avec les numéros de page.",
+        "reference": "p. 5, § 6",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Introduction générale",
+        "aliases": [
+          "Introduction générale",
+          "Introduction"
+        ],
+        "action": "Introduisez la problématique, la démarche et le plan suivi.",
+        "reference": "p. 3, 5, § 7",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Conclusion et perspectives",
+        "aliases": [
+          "Conclusion et perspectives",
+          "Conclusion générale",
+          "Conclusion"
+        ],
+        "action": "Reliez les résultats à la problématique et exposez les difficultés et les suites possibles.",
+        "reference": "p. 6, § 9",
+        "level": "required",
+        "type": "heading"
+      },
+      {
+        "title": "Étendue et reliure",
+        "aliases": [],
+        "action": "Dans cette édition, le corps du rapport compte 50 à 80 pages hors annexes et indexations. Réservez 1 cm à gauche pour la reliure.",
+        "reference": "p. 2, 8",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Typographie du corps",
+        "aliases": [],
+        "action": "La charte privilégie Garamond ou Times New Roman en 12 points.",
+        "reference": "p. 8, § 1",
+        "level": "advice",
+        "type": "manual"
+      }
+    ],
+    "format": {
+      "margins": {
+        "left": 2.5,
+        "right": 2,
+        "top": 2.5,
+        "bottom": 2.5
+      },
+      "lineSpacing": 1.5,
+      "pages": "8"
+    }
+  },
+  {
+    "id": "isetkr-licences-slides",
+    "school": "Institut Supérieur des Etudes Technologiques de Kairouan",
+    "schoolId": "atofu-8201",
+    "schoolAliases": [
+      "ISET Kairouan",
+      "ISET de Kairouan",
+      "ISETKR"
+    ],
+    "programTerms": [
+      "Technologies de l’informatique",
+      "Informatique",
+      "Génie mécanique",
+      "Génie électrique",
+      "Comptabilité et finance",
+      "Commerce et distribution",
+      "Management"
+    ],
+    "degreeTerms": [
+      "Licence",
+      "L3"
+    ],
+    "title": "Modèle de présentation du PFE distribué aux quatre départements",
+    "year": "2020–2021",
+    "url": "http://www.isetkr.rnu.tn/new/images/ModeleStagePFE/mod%C3%A8le%20Pr%C3%A9sentation%20PFE%202021.pptx",
+    "kind": "slides",
+    "rules": [
+      {
+        "title": "Couverture du support",
+        "aliases": [],
+        "action": "Le modèle prévoit votre identité, les deux encadrants, la date de soutenance et le logo de l’entreprise.",
+        "reference": "modèle, diapo 1",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Annonce du plan",
+        "aliases": [],
+        "action": "Présentez le déroulement de la soutenance après la couverture et adaptez les rubriques centrales au projet.",
+        "reference": "modèle, diapo 2",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Présentation de l’entreprise",
+        "aliases": [],
+        "action": "Le modèle limite la présentation de l’entreprise à deux diapositives et laisse l’organigramme facultatif.",
+        "reference": "modèle, diapo 5",
+        "level": "advice",
+        "type": "manual"
+      },
+      {
+        "title": "Lisibilité des diapositives",
+        "aliases": [],
+        "action": "Vérifiez la netteté des illustrations. Le modèle recommande de numéroter les diapositives, de limiter le texte à cinq lignes et la palette à trois couleurs.",
+        "reference": "modèle, diapo 18 « Conseils »",
+        "level": "advice",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "fmt-phd-biologie-manuscrit",
+    "school": "Faculté de Médecine de Tunis",
+    "schoolId": "atofu-7989",
+    "schoolAliases": [
+      "FMT",
+      "Faculté de médecine de Tunis"
+    ],
+    "programTerms": [
+      "Biologie humaine"
+    ],
+    "degreeTerms": [
+      "Doctorat",
+      "Doctorat en Biologie Humaine"
+    ],
+    "title": "Procédure de la thèse de doctorat de recherche en biologie humaine",
+    "year": "Diffusion institutionnelle, octobre 2023",
+    "url": "https://fmt.rnu.tn/wp-content/uploads/2023/10/LA_THESE_DE_DOCTORAT_EN_BIOLOGIE__HUMAINE-3.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Choix de la forme du manuscrit",
+        "aliases": [],
+        "action": "Pour un manuscrit classique, articulez l’introduction, la revue des travaux, les méthodes, les résultats et la discussion. La faculté examine au cas par cas les thèses sur articles.",
+        "reference": "p. 2–3, « Manuscrit de thèse » et « Thèse sur article »",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Place de la bibliographie dans le manuscrit classique",
+        "aliases": [],
+        "action": "Limitez la revue de la littérature à un tiers du manuscrit. Présentez ses sources primaires et terminez en explicitant vos objectifs.",
+        "reference": "p. 2, point 2",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Résultats et références",
+        "aliases": [],
+        "action": "Présentez vos propres observations et rapportez leurs différences ou similitudes avec la littérature. Pour le manuscrit classique, appliquez Vancouver aux références.",
+        "reference": "p. 2–3, points 4 à 6",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  },
+  {
+    "id": "enim-ingenieur-depot",
+    "school": "Ecole Nationale d'Ingénieurs de Monastir",
+    "schoolId": "atofu-8073",
+    "schoolAliases": [
+      "ENIM Monastir",
+      "ENIM"
+    ],
+    "programTerms": [
+      "Génie textile",
+      "Génie électrique",
+      "Génie énergétique",
+      "Génie mécanique"
+    ],
+    "degreeTerms": [
+      "Diplôme National d’Ingénieur",
+      "Ingénieur"
+    ],
+    "title": "Guide de l’élève-ingénieur · dépôt et contrôle du PFE",
+    "year": "2024–2025",
+    "url": "https://enim.rnu.tn/userfiles/files/Scolarite/Guide%20de%20l_%C3%A9l%C3%A8ve-ing%C3%A9nieur%20ENIM%20ID223.pdf",
+    "kind": "report",
+    "rules": [
+      {
+        "title": "Copie pour la bibliothèque",
+        "aliases": [],
+        "action": "Préparez les exemplaires de votre PFE à remettre à la bibliothèque. Le guide ne précise pas leur nombre.",
+        "reference": "p. 5, § VI",
+        "level": "required",
+        "type": "manual"
+      },
+      {
+        "title": "Sources et contrôle du rapport",
+        "aliases": [],
+        "action": "Vérifiez que les emprunts sont identifiables dans le manuscrit. L’ENIM soumet les PFE à une analyse de similitude.",
+        "reference": "p. 5, § VII",
+        "level": "required",
+        "type": "manual"
+      }
+    ]
+  }
+]
