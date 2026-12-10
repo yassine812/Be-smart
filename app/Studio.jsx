@@ -33,9 +33,19 @@ import {
   approveTurn,
   polishFrench,
 } from "../lib/conversation";
-export function KindTabs({ kind, change, uiLanguage = "fr" }) {
+export function KindTabs({
+  kind,
+  change,
+  uiLanguage = "fr",
+  disabled = false,
+}) {
   return (
-    <div className="kindtabs" aria-label="Format du document">
+    <div
+      className="kindtabs"
+      aria-label={
+        uiLanguage === "en" ? "Document format" : "Format du document"
+      }
+    >
       {[
         ["report", uiLanguage === "en" ? "Report" : "Rapport", FileText],
         [
@@ -46,6 +56,7 @@ export function KindTabs({ kind, change, uiLanguage = "fr" }) {
       ].map(([key, title, Icon]) => (
         <button
           type="button"
+          disabled={disabled}
           aria-pressed={kind === key}
           className={kind === key ? "selected" : ""}
           key={key}
@@ -852,6 +863,7 @@ function Conversation({
                       : "Fiche projet approuvée"}
                   </p>
                   <KindTabs
+                    disabled={locked}
                     uiLanguage={language}
                     kind={kind}
                     change={(k) => {
