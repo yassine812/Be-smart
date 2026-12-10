@@ -269,7 +269,14 @@ test("Word generation uses the chosen guide for chapter labels and front-to-body
     const fmts = o.sections.map(
       (s) => attr(tags(s, W, "pgNumType")[0], W, "fmt") || null,
     );
-    assert.deepEqual(fmts, [null, front, "decimal"]);
+    assert.deepEqual(fmts.slice(0, 3), [null, front, "decimal"]);
+    assert.equal(fmts.length, track === ti ? 8 : 3);
+    assert.ok(fmts.slice(3).every((fmt) => fmt === "decimal"));
+    assert.ok(
+      o.sections
+        .slice(3)
+        .every((s) => !attr(tags(s, W, "pgNumType")[0], W, "start")),
+    );
     assert.deepEqual(numIssues(inspect(o, track)), []);
   }
 });
