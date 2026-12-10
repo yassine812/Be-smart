@@ -7,6 +7,8 @@ import {
   ChevronDown,
   Download,
   ExternalLink,
+  Feather,
+  FileSearch,
   FileText,
   LoaderCircle,
   MapPin,
@@ -43,6 +45,7 @@ export default function OfficeWorkspace({
   refresh,
   history,
   detail,
+  reviewText,
   onPersist,
   openError,
 }) {
@@ -117,6 +120,7 @@ export default function OfficeWorkspace({
       ...current.current,
       owner: creditOwner.current,
       time: Date.now(),
+      saveId: crypto.randomUUID(),
       action: "Édition",
     };
     delete row.volatile;
@@ -556,6 +560,34 @@ export default function OfficeWorkspace({
               >
                 <PanelRightClose />
               </button>
+            </div>
+            <div className="office-text-tools">
+              {[
+                [
+                  "plagiat",
+                  FileSearch,
+                  english ? "Check similarity" : "Vérifier les similitudes",
+                ],
+                [
+                  "humanizer",
+                  Feather,
+                  english ? "Revise a passage" : "Reformuler un passage",
+                ],
+              ].map(([tool, ToolIcon, label]) => (
+                <button
+                  key={tool}
+                  disabled={!!busy || !ready}
+                  onClick={() =>
+                    run(
+                      async () => reviewText(await snapshot(), tool),
+                      english ? "Opening document…" : "Ouverture du document…",
+                    )
+                  }
+                >
+                  <ToolIcon size={15} />
+                  {label}
+                </button>
+              ))}
             </div>
             <button
               className="office-profile"

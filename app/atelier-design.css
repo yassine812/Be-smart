@@ -698,6 +698,26 @@
   align-items: center;
   gap: 8px;
 }
+.office-text-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.office-text-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #ded7e5;
+  border-radius: 8px;
+  color: var(--ed-accent);
+  font-size: .78rem;
+}
+.office-text-tools svg {
+  flex: none;
+}
 .office-panelhead > span {
   background: var(--ed-tint);
   color: var(--ed-accent);

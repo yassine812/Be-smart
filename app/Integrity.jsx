@@ -2,6 +2,7 @@
 import { interfaceText } from "../lib/interface-copy";
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   FileSearch,
   Feather,
   Paperclip,
@@ -90,7 +91,7 @@ function locationLabel(label, language) {
   if (language !== "en" || !label) return label;
   return label
     .replace(/^Paragraphe (\d+)$/, "Paragraph $1")
-    .replace(/^Diapositive (\d+)$/, "Slide $1");
+    .replace(/^Diapositive (\d+)/, "Slide $1");
 }
 function sampleContext(text, start, end) {
   return (
@@ -725,6 +726,7 @@ function Humanizer({
   loadFile,
   clearFile,
   fileBusy,
+  applyPassage,
   handleError,
 }) {
   const t = interfaceText(uiLanguage);
@@ -741,12 +743,15 @@ function Humanizer({
     [err, E] = useState(""),
     [note, N] = useState("");
   const ctl = useRef(null);
+  const passages = doc?.passages || doc?.blocks;
   useEffect(() => () => ctl.current?.abort(), []);
   useEffect(() => {
     ctl.current?.abort();
     B("");
     I(doc ? "0" : "");
-    T(doc?.blocks[0]?.text || "");
+    T(passages?.[0]?.text || "");
+    if (/\.pptx$/i.test(doc?.name)) Tone("oral");
+    else if (/\.docx$/i.test(doc?.name)) Tone("report");
     reset();
   }, [doc]);
   function reset() {
@@ -817,6 +822,18 @@ function Humanizer({
       N(t("Sélectionnez le texte pour le copier ou téléchargez la version."));
     }
   }
+  async function apply() {
+    if (locked || !approved || !applyPassage) return;
+    B(t("Application de la reformulation…"));
+    E("");
+    try {
+      await applyPassage(passages[Number(index)], text, out);
+    } catch (ex) {
+      E(ex.message);
+    } finally {
+      B("");
+    }
+  }
   return (
     <div className="integrity-grid">
       <section className="card integrity-form">
@@ -846,11 +863,11 @@ function Humanizer({
                 value={index}
                 onChange={(e) => {
                   I(e.target.value);
-                  T(doc.blocks[Number(e.target.value)].text);
+                  T(passages[Number(e.target.value)].text);
                   reset();
                 }}
               >
-                {doc.blocks.map((b, i) => (
+                {passages.map((b, i) => (
                   <option key={i} value={i}>
                     {locationLabel(b.loc, uiLanguage)} · {b.text.slice(0, 50)}
                   </option>
@@ -992,6 +1009,12 @@ function Humanizer({
             </label>
             {approved ? (
               <div className="line wrap">
+                {applyPassage && out !== text && (
+                  <button className="primary" disabled={locked} onClick={apply}>
+                    <Check />
+                    {english ? "Apply and open the document" : "Appliquer et ouvrir le document"}
+                  </button>
+                )}
                 <button className="outline compact" onClick={copy}>
                   <Copy />
                   {english ? "Copy" : "Copier"}
@@ -1039,6 +1062,8 @@ export default function Integrity({
   go,
   account,
   selectedFile,
+  applyPassage,
+  returnToEditor,
   handleError,
 }) {
   const t = interfaceText(uiLanguage);
@@ -1052,7 +1077,7 @@ export default function Integrity({
     E("");
     try {
       const file = await readDocument(f);
-      if (n === nonce.current) D(file);
+      if (n === nonce.current) D({ ...file, input: f });
     } catch (ex) {
       if (n === nonce.current)
         E(ex.message || t("Impossible de lire ce document."));
@@ -1082,6 +1107,12 @@ export default function Integrity({
   return (
     <>
       <div className="page-title">
+        {returnToEditor && (
+          <button className="textbtn" onClick={returnToEditor}>
+            <ArrowLeft size={16} />
+            {english ? "Back to the editor" : "Retour à l’éditeur"}
+          </button>
+        )}
         <h1>
           {english ? (
             <>
@@ -1131,7 +1162,10 @@ export default function Integrity({
         <Plagiarism {...props} />
       </div>
       <div hidden={view !== "humanizer"}>
-        <Humanizer {...props} />
+        <Humanizer
+          {...props}
+          applyPassage={doc?.input === selectedFile ? applyPassage : null}
+        />
       </div>
     </>
   );

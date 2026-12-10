@@ -51,7 +51,7 @@ import {
   matchingGuides,
   profileFor,
 } from "../lib/catalog";
-import { post, extractPdf, stored, download } from "../lib/client";
+import { post, extractPdf, stored, download, replaceDraftBlob } from "../lib/client";
 import Studio, { KindTabs } from "./Studio";
 import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
@@ -125,7 +125,8 @@ export default function Atelier() {
     [file, F] = useState(null),
     [drag, G] = useState(false);
   const [doc, setDoc] = useState(null),
-    [docId, setDocId] = useState("");
+    [docId, setDocId] = useState(""),
+    [reviewSource, setReviewSource] = useState(null);
   const [account, A] = useState(null),
     [accountReady, setAccountReady] = useState(false),
     [rows, H] = useState([]),
@@ -169,6 +170,10 @@ export default function Atelier() {
     } catch {}
   }, []);
   const owner = account?.account || "visiteur";
+  const reviewingDraft = reviewSource?.owner === owner ? reviewSource : null;
+  useEffect(() => {
+    if (view !== "plagiat" && view !== "humanizer") setReviewSource(null);
+  }, [view]);
   async function history(who = owner) {
     try {
       const all = await stored("getAll");
@@ -613,6 +618,26 @@ export default function Atelier() {
     const f = new File([x.blob], x.name, { type: x.blob.type });
     await startEditor(f, x.kind, school, program, x);
   }
+  async function applyPassage(passage, original, replacement) {
+    const source = reviewingDraft;
+    const current = source && await stored("get", source.id);
+    const conflict = "La copie a changé. Rouvrez-la avant d’appliquer la reformulation.";
+    if (!current || current.owner !== owner || current.blob.size !== source.file.size)
+      throw Error(conflict);
+    const [draftBuffer, sourceBuffer] = await Promise.all([
+      current.blob.arrayBuffer(),
+      source.file.arrayBuffer(),
+    ]);
+    const bytes = new Uint8Array(draftBuffer), expected = new Uint8Array(sourceBuffer);
+    if (!bytes.every((byte, i) => byte === expected[i])) throw Error(conflict);
+    const { reviseOfficePassage } = await import("../lib/style-passage");
+    const updated = reviseOfficePassage(bytes, current.kind, passage, original, replacement);
+    const blob = new Blob([updated], { type: current.blob.type });
+    const saved = await replaceDraftBlob(current, blob);
+    setDoc(saved);
+    F(new File([blob], saved.name, { type: blob.type }));
+    location.hash = "edition/" + saved.id;
+  }
   const filtered =
     result?.issues.filter((x) => filter === "all" || x.fix) || [];
   const status = error ? (
@@ -803,6 +828,10 @@ export default function Atelier() {
                 refresh={refresh}
                 history={() => history(owner)}
                 detail={(f, k, s, t) => analyze(f, k, s, t, false, doc.id)}
+                reviewText={(file, tool) => {
+                  setReviewSource({ id: doc.id, file, owner });
+                  go(tool);
+                }}
               />
             ) : (
               <p className="office-loading" role="status">
@@ -1006,7 +1035,15 @@ export default function Atelier() {
               view={view}
               go={go}
               account={account}
-              selectedFile={file}
+              selectedFile={reviewingDraft?.file || file}
+              applyPassage={reviewingDraft && applyPassage}
+              returnToEditor={
+                reviewingDraft && (async () => {
+                  const row = await stored("get", reviewingDraft.id).catch(() => null);
+                  if (row?.owner === owner) setDoc(row);
+                  location.hash = "edition/" + reviewingDraft.id;
+                })
+              }
               handleError={handleError}
             />
           )}
