@@ -313,3 +313,158 @@
     max-width: 96%;
   }
 }
+
+.plan-flow {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.plan-flow label {
+  display: grid;
+  gap: 0.38rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.plan-flow input:not([type="checkbox"]),
+.plan-flow select,
+.plan-flow textarea {
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dcd7e6;
+  color: #251e34;
+  border-radius: 9px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+}
+.plan-flow
+  button:not(.primary):not(.textbtn):not(.custom-option):not(.file-pick) {
+  color: #493b68;
+}
+.plan-flow blockquote {
+  margin: 0 0 0 1.8rem;
+  padding: 0.75rem 1rem;
+  background: #eee8ff;
+  border-radius: 18px 18px 3px 18px;
+  color: #382759;
+}
+.plan-flow p {
+  line-height: 1.55;
+  margin: 0.35rem 0;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.plan-paper {
+  border: 1px solid #dbd5e6;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 6px 22px #30283c0b;
+  padding: clamp(0.9rem, 3vw, 1.65rem);
+  display: grid;
+  gap: 0.8rem;
+  touch-action: pan-y;
+  min-width: 0;
+}
+.plan-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #675c79;
+}
+.plan-pager button,
+.plan-flow .line button:not(.primary):not(.textbtn) {
+  border: 1px solid #dcd7e6;
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.plan-pager button:disabled {
+  opacity: 0.35;
+}
+.plan-cover {
+  padding: 1.3rem 0 1.7rem;
+  border-top: 1px solid #eee9f3;
+  border-bottom: 1px solid #eee9f3;
+}
+.plan-cover img {
+  max-width: 90px;
+  max-height: 58px;
+  object-fit: contain;
+  margin: 12px 0;
+}
+.cover-kicker {
+  font-size: 0.78rem;
+  color: #675a80;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.plan-cover h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.17;
+  margin: 0.65rem 0;
+}
+.plan-research {
+  background: #f7f5fb;
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  overflow-wrap: anywhere;
+}
+.plan-research summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.plan-flow .plan-ref {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.outline-list {
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
+.plan-flow .line select {
+  flex: 1;
+  max-width: 100%;
+  min-width: 100px;
+}
+.plan-paper details label {
+  margin-top: 0.6rem;
+}
+.plan-flow h4 {
+  margin: 0.8rem 0 0.35rem;
+}
+.chapter-sheet textarea {
+  width: 100%;
+  line-height: 1.65;
+  font-family: Georgia, serif;
+  font-size: 1.03rem;
+}
+.chapter-sheet {
+  display: grid;
+  gap: 0.55rem;
+}
+.plan-flow .source-search form {
+  display: flex;
+  flex-wrap: wrap;
+}
+@media (max-width: 610px) {
+  .plan-row {
+    grid-template-columns: 1fr;
+  }
+  .plan-cover {
+    padding: 0.75rem 0;
+  }
+}

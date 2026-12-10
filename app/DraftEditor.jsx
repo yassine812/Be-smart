@@ -7,6 +7,8 @@ import {
   writingSystem,
   writingTasks,
 } from "../lib/drafting";
+import { Pager, useSwipe } from "./ReportPager";
+import { FigureInsertion, placeAtCursor } from "./ChapterReview";
 import { post, localCompletion } from "../lib/client";
 export default function DraftEditor({
   brief,
@@ -17,10 +19,13 @@ export default function DraftEditor({
   cloud,
   onChange,
   onBusy,
+  chapterTexts,
 }) {
   const english = brief.language === "en";
   const full = kind === "report" && brief.reportVersion === "2";
-  const signature = JSON.stringify(brief);
+  const signature = JSON.stringify(
+    chapterTexts ? [brief, chapterTexts] : brief,
+  );
   const cacheKey =
     "besmart-writing:" +
     JSON.stringify([chat, section, track, kind, brief.language || "fr"]);
@@ -29,7 +34,12 @@ export default function DraftEditor({
     [err, E] = useState(""),
     [open, O] = useState(full);
   const [parts, Set] = useState({});
-  const ctl = useRef(null);
+  const ctl = useRef(null),
+    area = useRef(null);
+  const [page, Page] = useState(0),
+    task = tasks[page],
+    paged = full && brief.studioFlow === "plan";
+  const swipe = useSwipe(page, tasks.length, Page);
   function suppliedSummaries() {
     const entries = [
       ["Résumé", brief.summary, brief.keywords, "Mots-clés"],
@@ -53,7 +63,14 @@ export default function DraftEditor({
         Set(saved.parts);
         onChange(saved.parts);
       } else if (full) {
-        const existing = suppliedSummaries();
+        const existing = {
+          ...suppliedSummaries(),
+          ...Object.fromEntries(
+            (brief.outline || [])
+              .filter((c) => chapterTexts?.[c.id])
+              .map((c) => [c.title, chapterTexts[c.id]]),
+          ),
+        };
         Set(existing);
         onChange(existing);
       }
@@ -218,27 +235,72 @@ export default function DraftEditor({
               {tasks.length} {english ? "sections ready" : "parties rédigées"}
             </p>
           )}
-          {tasks
-            .filter((t) => full || parts[t.title] != null)
-            .map((t) => (
-              <details key={t.title}>
-                <summary>
-                  {parts[t.title]?.trim() ? "✓ " : ""}
-                  {t.title}
-                </summary>
-                <label>
-                  {t.title}
-                  <textarea
-                    rows={4}
-                    disabled={!!progress}
-                    value={parts[t.title] || ""}
-                    onChange={(e) =>
-                      write({ ...parts, [t.title]: e.target.value })
-                    }
-                  />
-                </label>
-              </details>
-            ))}
+          {paged && (
+            <section className="plan-paper chapter-sheet" {...swipe}>
+              <Pager
+                index={page}
+                set={Page}
+                total={tasks.length}
+                en={english}
+                label={english ? "Report section" : "Partie du rapport"}
+              />
+              <label>
+                {task.title}
+                <textarea
+                  ref={area}
+                  rows={12}
+                  maxLength={12000}
+                  disabled={!!progress}
+                  value={parts[task.title] || ""}
+                  onChange={(e) =>
+                    write({ ...parts, [task.title]: e.target.value })
+                  }
+                />
+              </label>
+              {brief.outline.some((c) => c.title === task.title) && (
+                <FigureInsertion
+                  en={english}
+                  figures={brief.diagrams}
+                  insert={(id) => {
+                    const next = Object.fromEntries(
+                      Object.entries(parts).map(([k, v]) => [
+                        k,
+                        v.split("[[figure:" + id + "]]").join(""),
+                      ]),
+                    );
+                    next[task.title] = placeAtCursor(
+                      parts[task.title] || "",
+                      area.current?.selectionStart || 0,
+                      id,
+                    );
+                    write(next);
+                  }}
+                />
+              )}
+            </section>
+          )}
+          {!paged &&
+            tasks
+              .filter((t) => full || parts[t.title] != null)
+              .map((t) => (
+                <details key={t.title}>
+                  <summary>
+                    {parts[t.title]?.trim() ? "✓ " : ""}
+                    {t.title}
+                  </summary>
+                  <label>
+                    {t.title}
+                    <textarea
+                      rows={4}
+                      disabled={!!progress}
+                      value={parts[t.title] || ""}
+                      onChange={(e) =>
+                        write({ ...parts, [t.title]: e.target.value })
+                      }
+                    />
+                  </label>
+                </details>
+              ))}
         </>
       )}
     </div>

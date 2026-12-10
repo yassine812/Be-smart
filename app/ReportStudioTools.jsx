@@ -7,10 +7,12 @@ import {
   diagramSvg,
   diagramTypes,
 } from "../lib/project-figures.js";
+import { Pager, useSwipe } from "./ReportPager";
 import { facultyLogo } from "../lib/report-media.js";
 
 export async function imageToPng(url, width, height) {
   const img = new Image();
+  if (/^https:\/\//.test(url)) img.crossOrigin = "anonymous";
   img.src = url;
   await img.decode();
   const ratio = Math.min(
@@ -192,6 +194,10 @@ const fields = {
     ["Composant source", "Échange", "Composant cible"],
     ["Source component", "Exchange", "Target component"],
   ],
+  activity: [
+    ["Activité de départ", "Condition (ou —)", "Activité suivante"],
+    ["Source activity", "Guard (or —)", "Next activity"],
+  ],
   classes: [
     ["Classe", "Association", "Classe liée"],
     ["Class", "Association", "Related class"],
@@ -201,48 +207,169 @@ export function DiagramEditor({ value = [], update, en, disabled, facts }) {
   const [type, S] = useState("usecase"),
     [cells, C] = useState(["", ""]),
     [error, E] = useState("");
-  const existing = value.find((x) => x.type === type);
-  function add() {
+  const [active, SetActive] = useState(0);
+  const index = Math.min(active, Math.max(0, value.length - 1)),
+    figure = value[index];
+  const swipe = useSwipe(index, value.length, SetActive),
+    enIndex = en ? 1 : 0;
+  const plan = facts.outline || [];
+  function commit(next) {
     try {
-      const next = { type, rows: [...(existing?.rows || []), cells] };
-      const diagrams = cleanDiagrams(
-        existing
-          ? value.map((d) => (d.type === type ? next : d))
-          : [...value, next],
-      );
-      update(diagrams);
-      C(cells.map(() => ""));
+      update(cleanDiagrams(next));
       E("");
+      return true;
     } catch (e) {
       E(e.message);
+      return false;
     }
   }
+  function place(d) {
+    const key = {
+      usecase: "actors",
+      sequence: "architecture",
+      classes: "entities",
+      activity: "workflow",
+      architecture: "architecture",
+    }[d.type];
+    const chapter =
+      plan.find((c) => c.sections.some((s) => s.field === key)) || plan[0];
+    return chapter
+      ? {
+          ...d,
+          chapter: chapter.id,
+          section:
+            chapter.sections.find((s) => s.field === key)?.title ||
+            chapter.sections[0].title,
+        }
+      : d;
+  }
+  const selected = plan.find((c) => c.id === figure?.chapter);
+  function edit(patch) {
+    update(value.map((v, i) => (i === index ? { ...v, ...patch } : v)));
+  }
+  function add(newFigure) {
+    const same = !newFigure && figure?.type === type;
+    const d = same
+      ? { ...figure, rows: [...figure.rows, cells] }
+      : place({ type, id: "fig-" + crypto.randomUUID(), rows: [cells] });
+    if (
+      commit(same ? value.map((v, i) => (i === index ? d : v)) : [...value, d])
+    ) {
+      if (!same) SetActive(value.length);
+      C(cells.map(() => ""));
+    }
+  }
+  const proposals = proposeDiagrams(facts).filter(
+    (d) => !value.some((f) => f.type === d.type),
+  );
   return (
     <div className="diagram-builder">
-      {proposeDiagrams(facts).some(
-        (d) => !value.some((v) => v.type === d.type),
-      ) && (
+      {!!proposals.length && (
         <button
           type="button"
           className="outline compact"
           disabled={disabled}
-          onClick={() => {
-            update([
-              ...value,
-              ...proposeDiagrams(facts).filter(
-                (d) => !value.some((v) => v.type === d.type),
-              ),
-            ]);
-          }}
+          onClick={() => commit([...value, ...proposals.map(place)])}
         >
           {en
             ? "Build diagrams from my answers"
             : "Tracer les diagrammes à partir de mes réponses"}
         </button>
       )}
-
+      {figure && (
+        <figure {...swipe}>
+          <Pager
+            index={index}
+            total={value.length}
+            set={SetActive}
+            en={en}
+            label="Figure"
+          />
+          <figcaption>
+            {figure.caption || diagramTypes[figure.type][enIndex]}
+          </figcaption>
+          <img
+            alt={figure.caption || diagramTypes[figure.type][enIndex]}
+            src={
+              "data:image/svg+xml;charset=utf-8," +
+              encodeURIComponent(diagramSvg(figure))
+            }
+          />
+          <label>
+            {en ? "Figure caption" : "Légende de la figure"}
+            <input
+              maxLength={120}
+              disabled={disabled}
+              value={figure.caption || ""}
+              placeholder={diagramTypes[figure.type][enIndex]}
+              onChange={(e) => edit({ caption: e.target.value })}
+            />
+          </label>
+          {!!plan.length && (
+            <div className="plan-row">
+              <label>
+                {en ? "Chapter" : "Chapitre"}
+                <select
+                  value={figure.chapter || ""}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const c = plan.find((x) => x.id === e.target.value);
+                    edit({ chapter: c.id, section: c.sections[0].title });
+                  }}
+                >
+                  <option disabled value="">
+                    —
+                  </option>
+                  {plan.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {en ? "After section" : "Après la rubrique"}
+                <select
+                  disabled={disabled || !selected}
+                  value={figure.section || ""}
+                  onChange={(e) => edit({ section: e.target.value })}
+                >
+                  <option value="">
+                    {en ? "End of chapter" : "Fin du chapitre"}
+                  </option>
+                  {selected?.sections.map((s) => (
+                    <option key={s.title}>{s.title}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+          <details>
+            <summary>
+              {en ? "Edit relationships" : "Modifier les relations"}
+            </summary>
+            {figure.rows.map((r, i) => (
+              <div className="relation" key={i}>
+                <span>{r.join(" · ")}</span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  aria-label={(en ? "Remove " : "Retirer ") + r.join(" ")}
+                  onClick={() => {
+                    const rows = figure.rows.filter((_, j) => j !== i);
+                    if (rows.length) edit({ rows });
+                    else update(value.filter((_, j) => j !== index));
+                  }}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))}
+          </details>
+        </figure>
+      )}
       <label>
-        {en ? "Diagram" : "Diagramme"}
+        {en ? "Diagram type" : "Type de diagramme"}
         <select
           value={type}
           disabled={disabled}
@@ -253,77 +380,55 @@ export function DiagramEditor({ value = [], update, en, disabled, facts }) {
           }}
         >
           {Object.entries(diagramTypes).map(([k, n]) => (
-            <option value={k} key={k}>
-              {n[en ? 1 : 0]}
+            <option key={k} value={k}>
+              {n[enIndex]}
             </option>
           ))}
         </select>
       </label>
+      {type === "classes" && (
+        <small>
+          {en
+            ? "Class / attributes / operations. Multiplicities: [1] contains [0..*]."
+            : "Classe / attributs / opérations. Multiplicités possibles : [1] contient [0..*]."}
+        </small>
+      )}
       <div className="diagram-cells">
-        {fields[type][en ? 1 : 0].map((k, i) => (
+        {fields[type][enIndex].map((k, i) => (
           <label key={i}>
             {k}
             <input
               maxLength={60}
-              disabled={disabled}
               value={cells[i] || ""}
+              disabled={disabled}
               onChange={(e) =>
-                C(cells.map((v, j) => (j === i ? e.target.value : v)))
+                C(cells.map((v, j) => (i === j ? e.target.value : v)))
               }
             />
           </label>
         ))}
       </div>
-      <button
-        type="button"
-        className="outline compact"
-        disabled={disabled || cells.some((x) => !x.trim())}
-        onClick={add}
-      >
-        <Plus size={16} />
-        {en ? "Add relationship" : "Ajouter la relation"}
-      </button>
+      <div className="line wrap">
+        <button
+          type="button"
+          className="outline compact"
+          disabled={disabled || cells.some((x) => !x.trim())}
+          onClick={() => add(false)}
+        >
+          <Plus size={15} />
+          {en ? "Add relationship" : "Ajouter la relation"}
+        </button>
+        {figure?.type === type && (
+          <button
+            className="textbtn"
+            disabled={disabled || cells.some((x) => !x.trim())}
+            onClick={() => add(true)}
+          >
+            {en ? "Start another figure" : "Créer une autre figure"}
+          </button>
+        )}
+      </div>
       {error && <small role="alert">{error}</small>}
-      {value.map((d) => (
-        <figure key={d.type}>
-          <figcaption>{diagramTypes[d.type][en ? 1 : 0]}</figcaption>
-          <img
-            alt={diagramTypes[d.type][en ? 1 : 0]}
-            src={
-              "data:image/svg+xml;charset=utf-8," +
-              encodeURIComponent(diagramSvg(d))
-            }
-          />
-          <details>
-            <summary>
-              {en ? "Edit relationships" : "Modifier les relations"}
-            </summary>
-            {d.rows.map((r, i) => (
-              <div className="relation" key={i}>
-                <span>{r.join(" · ")}</span>
-                <button
-                  disabled={disabled}
-                  type="button"
-                  aria-label={(en ? "Remove " : "Retirer ") + r.join(" ")}
-                  onClick={() =>
-                    update(
-                      value
-                        .map((v) =>
-                          v === d
-                            ? { ...v, rows: v.rows.filter((_, j) => j !== i) }
-                            : v,
-                        )
-                        .filter((v) => v.rows.length),
-                    )
-                  }
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            ))}
-          </details>
-        </figure>
-      ))}
     </div>
   );
 }

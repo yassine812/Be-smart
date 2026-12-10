@@ -17,6 +17,7 @@ import {
   requestOrigin,
   renderReportFigures,
 } from "#be-smart-platform";
+import { cleanOutline } from "../../../../lib/report-plan.js";
 import { reportFields } from "../../../../lib/report-studio.js";
 import { cleanDiagrams } from "../../../../lib/project-figures.js";
 import { pngInfo } from "../../../../lib/report-media.js";
@@ -88,7 +89,7 @@ export async function GET(req) {
     );
   }
 }
-function validBrief(b, section) {
+function validBrief(b, section, partial = false) {
   if (!b || typeof b !== "object") throw failure("Fiche projet invalide.");
   const safe = {};
   for (const k of [
@@ -112,7 +113,7 @@ function validBrief(b, section) {
     "results",
     "limits",
   ])
-    if (!safe[k])
+    if (!partial && !safe[k])
       throw failure("Complétez les champs requis de votre fiche projet.");
   if (b.language != null && !["fr", "en"].includes(b.language))
     throw failure("Langue du projet inconnue.");
@@ -124,6 +125,7 @@ function validBrief(b, section) {
       ? b.chapterStyle
       : "roman";
     try {
+      if (b.studioFlow === "plan") safe.outline = cleanOutline(b.outline);
       safe.diagrams = cleanDiagrams(b.diagrams);
       if (b.logoSchool === section && b.facultyLogo) {
         pngInfo(b.facultyLogo);
@@ -242,6 +244,7 @@ export async function POST(req, ctx) {
         "verify",
         "rewrite",
         "compose",
+        "chapter",
         "transcribe",
       ].includes(action)
     )
@@ -263,7 +266,11 @@ export async function POST(req, ctx) {
       return send(await webScan(env, id, f, action, hash));
     if (action === "verify")
       return send(await verifyPayment(env, id, String(f.get("order"))));
-    if (["rewrite", "compose", "transcribe", "humanize"].includes(action)) {
+    if (
+      ["rewrite", "compose", "chapter", "transcribe", "humanize"].includes(
+        action,
+      )
+    ) {
       if (!env.GROQ_API_KEY)
         throw failure("Le modèle en ligne n’est pas activé.", 503);
       let endpoint,
@@ -297,17 +304,24 @@ export async function POST(req, ctx) {
             { role: "user", content: stylePrompt(f.get("tone"), passage) },
           ],
         });
-      } else if (action === "compose") {
+      } else if (action === "compose" || action === "chapter") {
         if (
           !validSelection(section, track) ||
           !["report", "slides"].includes(kind)
         )
           throw failure("Parcours invalide.");
-        const b = validBrief(JSON.parse(f.get("brief")), section),
+        const b = validBrief(
+            JSON.parse(f.get("brief")),
+            section,
+            action === "chapter",
+          ),
           task = writingTasks(section, track, kind, b.language, b)[
             Number(f.get("index"))
           ];
-        await approval(f, id, section, track, b, false);
+        if (action === "chapter") {
+          if (kind !== "report" || !b.outline?.[Number(f.get("index")) - 1])
+            throw failure("Chapitre inconnu.");
+        } else await approval(f, id, section, track, b, false);
         if (!task) throw failure("Partie inconnue.");
         endpoint = "chat/completions";
         headers["Content-Type"] = "application/json";
