@@ -146,6 +146,19 @@ function Conversation({
     let initial;
     try {
       initial = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (
+        owner !== "visiteur" &&
+        !initial?.turns?.length &&
+        !initial?.composer
+      ) {
+        const guestKey = "marsa-interview-v1-visiteur";
+        const guest = JSON.parse(sessionStorage.getItem(guestKey) || "null");
+        if (guest?.chat && (guest.turns?.length || guest.composer)) {
+          initial = { ...guest, signature: "" };
+          sessionStorage.setItem(key, JSON.stringify(initial));
+          sessionStorage.removeItem(guestKey);
+        }
+      }
     } catch {}
     if (!initial?.chat || !Array.isArray(initial.turns)) {
       let previous = {};
@@ -296,6 +309,10 @@ function Conversation({
         operation === "replace" ? notes : prior + " " + notes,
         String(out || "").trim(),
       );
+      if (out.length > 14000)
+        throw Error(
+          "La proposition dépasse 14 000 caractères. Raccourcissez cette réponse avant de poursuivre.",
+        );
       if (!out)
         throw Error(
           "La reformulation est vide. Réessayez ou saisissez votre proposition.",
@@ -434,6 +451,7 @@ function Conversation({
                       Ajuster la proposition
                       <textarea
                         rows={3}
+                        maxLength={14000}
                         value={c.proposal}
                         onChange={(e) =>
                           setC({
