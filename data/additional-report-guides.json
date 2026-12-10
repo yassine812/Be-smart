@@ -652,7 +652,14 @@
     },
     "programTerms": [
       "Journalisme"
-    ]
+    ],
+    "chapterRules": {
+      "startPageNumbering": {
+        "value": "mainAtIntroduction",
+        "reference": "Guide départemental, PDF p. 17",
+        "level": "required"
+      }
+    }
   },
   {
     "id": "supcom-telecom-performances",

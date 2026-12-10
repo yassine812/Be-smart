@@ -138,6 +138,17 @@
         "value": true,
         "reference": "Tableau 1, PDF p. 1–2",
         "level": "required"
+      },
+      "startPageNumbering": {
+        "value": "optionalRomanFrontDecimalBody",
+        "reference": "PDF p. 7, § 4.2",
+        "level": "required"
+      },
+      "headingNumberScheme": {
+        "value": "decimal",
+        "reference": "PDF p. 6–7, § 4.1",
+        "level": "required",
+        "maxLevel": 3
       }
     }
   },
@@ -217,6 +228,11 @@
     "chapterRules": {
       "tocMaxLevel": {
         "value": 3,
+        "reference": "p. 1, § 2.3",
+        "level": "required"
+      },
+      "headingNumberScheme": {
+        "value": "decimal",
         "reference": "p. 1, § 2.3",
         "level": "required"
       }

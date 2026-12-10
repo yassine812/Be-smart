@@ -12,6 +12,7 @@ import {
   ExternalLink,
   FileCheck2,
   ListTree,
+  ListOrdered,
   MapPin,
   RefreshCw,
   ScanText,
@@ -43,6 +44,108 @@ function issueCategory(issue) {
     return issue.category;
   if (/^(margin|font)-/.test(issue.id)) return "format";
   return "structure";
+}
+
+function NumberingReview({ summary, issues, english, onIssue, disabled }) {
+  const [expanded, setExpanded] = useState(false);
+  const tr = (fr, en) => (english ? en : fr);
+  if (
+    !summary.headings &&
+    !summary.scheme &&
+    !summary.pagination &&
+    !issues.length
+  )
+    return null;
+  const pageRules = {
+    lowerRomanFrontDecimalBody: tr(
+      "Préliminaires en i, ii, iii · Introduction à partir de 1 · Annexes A1, A2",
+      "Front matter i, ii, iii · Introduction starts at 1 · Appendices A1, A2",
+    ),
+    unnumberedFrontDecimalBody: tr(
+      "Préliminaires sans numéro · Introduction à partir de 1",
+      "Unnumbered front matter · Introduction starts at 1",
+    ),
+    mainAtIntroduction: tr(
+      "La pagination principale commence à la première page de l’introduction.",
+      "Main page numbering starts on the first page of the introduction.",
+    ),
+    startAtIntroduction: tr(
+      "La pagination commence à l’introduction générale.",
+      "Pagination starts at the general introduction.",
+    ),
+    optionalRomanFrontDecimalBody: tr(
+      "Préliminaires éventuellement en i, ii, iii · Corps en chiffres arabes",
+      "Optional i, ii, iii in the front matter · Arabic numerals in the body",
+    ),
+  };
+  return (
+    <details
+      className="rr-outline rr-numbering"
+      open={expanded}
+      onToggle={(e) => setExpanded(e.currentTarget.open)}
+    >
+      <summary>
+        <ListOrdered size={17} />
+        <span>{tr("Numérotation du rapport", "Report numbering")}</span>
+        {issues.length > 0 && <small>{issues.length}</small>}
+        <ChevronDown size={15} className="rr-chevron" />
+      </summary>
+      <div>
+        {summary.scheme && (
+          <p>
+            <b>{tr("Ordre des titres", "Heading order")}</b>
+            <strong>
+              {summary.scheme === "romanSections"
+                ? "I. → 1. → 1.1."
+                : "1 → 1.1 → 1.1.1"}
+            </strong>
+          </p>
+        )}
+        {summary.source && <small>{summary.source}</small>}
+        <p>
+          {summary.headings}{" "}
+          {tr("titres numérotés lus", "numbered headings read")}
+        </p>
+        {pageRules[summary.pagination] && (
+          <>
+            <p>{pageRules[summary.pagination]}</p>
+            <small>{summary.pageSource}</small>
+            <p>
+              {summary.pages
+                ? summary.pages +
+                  " " +
+                  (summary.unit === "page"
+                    ? tr(
+                        "pages avec un numéro lisible",
+                        "pages with readable numbers",
+                      )
+                    : tr("sections Word vérifiées", "Word sections checked"))
+                : tr(
+                    "Pagination à vérifier sur les pages imprimées.",
+                    "Verify page numbering on the printed pages.",
+                  )}
+            </p>
+          </>
+        )}
+        {issues.length > 0 && (
+          <ul>
+            {issues.map((i) => (
+              <li key={i.id}>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onIssue(i.id)}
+                >
+                  {english ? i.en.title : i.title}
+                  <ChevronRight size={13} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  );
 }
 
 function Outline({ entries, english, onLocate, disabled }) {
@@ -341,6 +444,26 @@ export default function ReportReview({
   );
   const review = report?.review;
   const disabled = !!busy || !ready || stale;
+  function showIssue(id) {
+    const issue = issues.find((x) => x.id === id);
+    if (!issue) return;
+    const category = issueCategory(issue);
+    setFilter(category);
+    setLimit(
+      Math.max(
+        8,
+        issues
+          .filter((x) => issueCategory(x) === category)
+          .findIndex((x) => x.id === id) + 1,
+      ),
+    );
+    if (selected !== id) onSelect(issue);
+    requestAnimationFrame(() =>
+      document
+        .querySelector('[data-issue-id="' + id + '"]')
+        ?.scrollIntoView({ block: "nearest" }),
+    );
+  }
   const counts = [];
   if (review?.pageCount) counts.push(review.pageCount + " pages");
   if (Number.isInteger(review?.paragraphCount)) {
@@ -485,6 +608,15 @@ export default function ReportReview({
           </button>
         </p>
       )}
+      {review?.numbering && (
+        <NumberingReview
+          summary={review.numbering}
+          issues={issues.filter((i) => i.group === "numbering")}
+          english={english}
+          onIssue={showIssue}
+          disabled={disabled}
+        />
+      )}
       {(!review?.converted || review.measuredPdf) && (
         <HeadingReview
           titles={review?.titles}
@@ -494,25 +626,7 @@ export default function ReportReview({
           original={original}
           disabled={disabled}
           onLocate={onLocate}
-          onIssue={(id) => {
-            const issue = issues.find((x) => x.id === id);
-            if (!issue) return;
-            setFilter("format");
-            setLimit(
-              Math.max(
-                8,
-                issues
-                  .filter((x) => issueCategory(x) === "format")
-                  .findIndex((x) => x.id === id) + 1,
-              ),
-            );
-            if (selected !== id) onSelect(issue);
-            requestAnimationFrame(() =>
-              document
-                .querySelector('[data-issue-id="' + id + '"]')
-                ?.scrollIntoView({ block: "nearest" }),
-            );
-          }}
+          onIssue={showIssue}
         />
       )}
       <Outline

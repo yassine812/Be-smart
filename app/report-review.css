@@ -707,3 +707,52 @@
   border: 1px solid #e3d9ee;
   border-radius: 6px;
 }
+.rr-numbering summary small {
+  border-radius: 9px;
+  padding: 0 6px;
+  font-size: 0.72rem;
+  background: #f4e5cd;
+  color: #724916;
+}
+.rr-numbering > div {
+  padding: 0 12px 12px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.rr-numbering > div p {
+  margin: 6px 0;
+  color: #4e4458;
+}
+.rr-numbering p b,
+.rr-numbering p strong {
+  display: block;
+}
+.rr-numbering p strong {
+  font-size: 1rem;
+  color: #56348c;
+  letter-spacing: 0.02em;
+}
+.rr-numbering > div small {
+  display: block;
+  color: #6a5f76;
+}
+.rr-numbering ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow: auto;
+}
+.rr-numbering li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: start;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #e8e2ed;
+  padding: 7px 0;
+  color: #5a358d;
+}

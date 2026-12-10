@@ -293,10 +293,10 @@ export default function OfficeWorkspace({
         update(setDirty, false);
         update(setReady, false);
         editor.current = null;
-        if (hasPdf) {
+        if (hasPdf || issue.afterAnchor) {
           awaitingLocation.current = {
             where: issue.where,
-            anchor: issue.anchor,
+            anchor: issue.afterAnchor || issue.anchor,
             edit: true,
           };
           showWord();

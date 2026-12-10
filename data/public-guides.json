@@ -400,6 +400,16 @@
         "value": 3,
         "reference": "p. 2 imprimée, § 5.2",
         "level": "required"
+      },
+      "headingNumberScheme": {
+        "value": "decimal",
+        "reference": "PDF p. 5, § 4.5",
+        "level": "required"
+      },
+      "startPageNumbering": {
+        "value": "startAtIntroduction",
+        "reference": "PDF p. 5, pagination",
+        "level": "required"
       }
     }
   },
@@ -1171,7 +1181,16 @@
       },
       "pages": "9, §1.2.1"
     },
-    "summaryWords": "250 à 300"
+    "summaryWords": "250 à 300",
+    "chapterRules": {
+      "headingNumberScheme": {
+        "value": "decimal",
+        "reference": "PDF p. 9–10",
+        "level": "required",
+        "maxLevel": 4,
+        "bulletAfter": 4
+      }
+    }
   },
   {
     "id": "fphm-pharmacie-slides",
