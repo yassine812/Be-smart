@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   ArrowDown,
+  LayoutGrid,
   ArrowRight,
   ArrowUpRight,
   AudioLines,
@@ -164,8 +165,11 @@ export default function Landing({ enter, schools, programs }) {
             id="bs-navigation"
             aria-label="Navigation principale"
           >
+            <a href="#editeurs" onClick={() => setExpanded(false)}>
+              <LayoutGrid /> Éditeurs
+            </a>
             <a href="#outils" onClick={() => setExpanded(false)}>
-              Fonctionnalités
+              Outils PFE
             </a>
             <a href="#demo" onClick={() => setExpanded(false)}>
               Démo
@@ -174,7 +178,7 @@ export default function Landing({ enter, schools, programs }) {
           </nav>
           <div className="bs-nav-actions">
             <a className="bs-btn bs-btn-ink bs-head-cta" {...link("atelier")}>
-              Mon atelier <ArrowUpRight />
+              <FolderOpen /> Mon atelier
             </a>
             <button
               type="button"
@@ -192,90 +196,118 @@ export default function Landing({ enter, schools, programs }) {
         </div>
       </div>
       <main className="bs-main" id="bs-main" tabIndex={-1}>
-        <section className="bs-hero bs-wrap" aria-labelledby="bs-title">
-          <div className="bs-intro">
-            <div className="bs-kicker">
-              <span className="bs-flag" aria-hidden="true">
-                🇹🇳
-              </span>{" "}
-              L’atelier PFE tunisien
-            </div>
-            <h1 id="bs-title">
-              De l’idée à la
-              <br />
-              <em>soutenance.</em>
-            </h1>
-            <p>
-              Parlez de votre projet en derja, affinez votre rapport et préparez
-              votre présentation avec les consignes disponibles pour votre
-              filière.
-            </p>
-            <div className="bs-actions">
-              <a className="bs-btn bs-btn-purple" {...link("atelier")}>
-                Commencer mon PFE <ArrowRight />
-              </a>
-              <a className="bs-demo-link" href="#demo">
+        <div className="home-stage">
+          <section className="bs-hero bs-wrap" aria-labelledby="bs-title">
+            <div className="bs-intro">
+              <div className="bs-kicker">
+                <span className="bs-flag" aria-hidden="true">
+                  🇹🇳
+                </span>{" "}
+                L’atelier PFE tunisien
+              </div>
+              <h1 id="bs-title">
+                Votre PFE,
+                <br />
+                <em>à vous de jouer.</em>
+              </h1>
+              <p>
+                Rédigez votre rapport, composez vos diapositives et répétez
+                votre soutenance dans un atelier pensé pour les étudiants en
+                Tunisie.
+              </p>
+              <div className="bs-actions">
+                <a className="bs-btn bs-btn-purple" {...link("atelier")}>
+                  <FolderOpen /> Commencer mon PFE
+                </a>
+                <a className="bs-demo-link" href="#demo">
+                  <span>
+                    <Play fill="currentColor" />
+                  </span>
+                  Voir la démo
+                </a>
+              </div>
+              <div className="bs-trial">
                 <span>
-                  <Play fill="currentColor" />
+                  <Check />
                 </span>
-                Voir la démo
+                3 essais rapport + 3 essais présentation
+              </div>
+            </div>
+            <div className="bs-visual">
+              <div className="bs-photo">
+                <img
+                  src="/be-smart-hero.webp"
+                  width="1402"
+                  height="1122"
+                  fetchPriority="high"
+                  alt="Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur."
+                />
+              </div>
+              <span className="bs-sun" aria-hidden="true">
+                <Sparkles />
+              </span>
+              <a className="bs-audio-card" {...link("studio")}>
+                <span className="bs-audio-icon">
+                  <Mic />
+                </span>
+                <span>
+                  <small>Studio vocal</small>
+                  <strong>Derja / Français</strong>
+                </span>
+                <SoundWave />
               </a>
             </div>
-            <div className="bs-trial">
-              <span>
-                <Check />
-              </span>
-              3 essais rapport + 3 essais présentation
+          </section>
+        </div>
+        <section
+          id="editeurs"
+          className="home-editors bs-wrap"
+          aria-labelledby="editeurs-title"
+        >
+          <div className="home-editors-heading">
+            <div>
+              <div className="bs-overline">
+                <i /> Espaces de travail
+              </div>
+              <h2 id="editeurs-title">
+                Que préparez-<em>vous ?</em>
+              </h2>
             </div>
-          </div>
-          <div className="bs-visual">
-            <div className="bs-photo">
-              <img
-                src="/be-smart-hero.webp"
-                width="1402"
-                height="1122"
-                fetchPriority="high"
-                alt="Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur."
-              />
-            </div>
-            <span className="bs-sun" aria-hidden="true">
-              <Sparkles />
-            </span>
-            <a className="bs-audio-card" {...link("studio")}>
-              <span className="bs-audio-icon">
-                <Mic />
-              </span>
-              <span>
-                <small>Studio vocal</small>
-                <strong>Derja / Français</strong>
-              </span>
-              <SoundWave />
-            </a>
-          </div>
-        </section>
-        <div className="bs-facts">
-          <div className="bs-wrap bs-factgrid">
             <a {...link("guides")}>
               <GraduationCap />
               <span>
-                <strong>{schools.toLocaleString("fr-FR")}</strong>{" "}
-                établissements
-              </span>
-            </a>
-            <a {...link("guides")}>
-              <BookOpen />
-              <span>
-                <strong>{programs.toLocaleString("fr-FR")}</strong> formations
-              </span>
-            </a>
-            <a {...link("studio")}>
-              <AudioLines />
-              <span>
-                <strong>Derja & français</strong> au studio
+                {schools.toLocaleString("fr-FR")} établissements ·{" "}
+                {programs.toLocaleString("fr-FR")} formations
               </span>
             </a>
           </div>
-        </div>
+          <div className="home-portals">
+            <a {...link("atelier", "report")} className="home-portal report">
+              <div>
+                <span className="portal-glyph">
+                  <FileText />
+                </span>
+                <h3>Mon rapport</h3>
+                <p>Écrivez, annotez et mettez en page votre document Word.</p>
+                <strong>Ouvrir un rapport</strong>
+              </div>
+              <img src="/editor-report.svg" width="720" height="400" alt="" />
+            </a>
+            <a {...link("atelier", "slides")} className="home-portal slides">
+              <div>
+                <span className="portal-glyph">
+                  <Presentation />
+                </span>
+                <h3>Ma présentation</h3>
+                <p>
+                  Travaillez vos slides, vos visuels et vos notes de soutenance.
+                </p>
+                <strong>Ouvrir une présentation</strong>
+              </div>
+              <img src="/editor-slides.svg" width="720" height="400" alt="" />
+            </a>
+          </div>
+        </section>
         <section
           className="bs-section bs-wrap"
           id="outils"

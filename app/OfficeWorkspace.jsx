@@ -1,0 +1,617 @@
+"use client";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  BookOpenCheck,
+  Check,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  FileText,
+  LoaderCircle,
+  MapPin,
+  PanelRightClose,
+  Pencil,
+  Presentation,
+  RefreshCw,
+  ScanLine,
+  Upload,
+  X,
+} from "lucide-react";
+import { post, download, stored } from "../lib/client";
+import {
+  genericSchool,
+  genericProgram,
+  validSelection,
+  programName,
+} from "../lib/catalog";
+import { SelectSection } from "./AcademicProfile";
+const media = {
+  report:
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  slides:
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+export default function OfficeWorkspace({
+  doc,
+  owner,
+  leave,
+  openAnother,
+  onLimit,
+  refresh,
+  history,
+  detail,
+  onPersist,
+  openError,
+}) {
+  const picker = useRef(null),
+    frame = useRef(null),
+    editor = useRef(null),
+    current = useRef(doc),
+    rev = useRef(0),
+    saved = useRef(0),
+    timer = useRef(null),
+    queue = useRef(Promise.resolve()),
+    active = useRef(true),
+    generation = useRef(0),
+    locked = useRef(false),
+    creditOwner = useRef(owner),
+    afterChange = useRef({});
+  creditOwner.current = doc.owner === "visiteur" ? owner : doc.owner;
+  const [boot, setBoot] = useState(0),
+    [ready, setReady] = useState(false),
+    [dirty, setDirty] = useState(false),
+    [savedLocally, setLocal] = useState(!doc.volatile);
+  const [panel, setPanel] = useState(false),
+    [profile, setProfile] = useState([doc.section || "", doc.track || ""]),
+    [profileEdit, setProfileEdit] = useState(false),
+    [report, setReport] = useState(null),
+    [stale, setStale] = useState(false);
+  const [busy, setBusy] = useState(""),
+    [error, setError] = useState(""),
+    [info, setInfo] = useState(""),
+    [selected, select] = useState(""),
+    [answer, setAnswer] = useState(""),
+    [limit, setLimit] = useState(12);
+  const [fileTitle, setFileTitle] = useState(null);
+  const k = doc.kind,
+    Icon = k === "report" ? FileText : Presentation;
+  const actual = () =>
+    validSelection(...profile) ? profile : [genericSchool, genericProgram];
+  function update(fn, value) {
+    if (active.current) fn(value);
+  }
+  function finishRename() {
+    if (fileTitle === null) return;
+    const ext = k === "report" ? ".docx" : ".pptx";
+    const base = fileTitle
+      .trim()
+      .replace(/[/\\]/g, "-")
+      .replace(/\.(docx|pptx)$/i, "")
+      .trim();
+    setFileTitle(null);
+    if (!base) return;
+    const name = base + ext;
+    current.current = { ...current.current, name };
+    editor.current?.rename?.(name);
+    snapshot().catch((e) => update(setError, e.message));
+  }
+  async function putDraft() {
+    const row = {
+      ...current.current,
+      owner: creditOwner.current,
+      time: Date.now(),
+      action: "Édition",
+    };
+    delete row.volatile;
+    onPersist(row);
+    await stored("put", row);
+    update(setLocal, true);
+  }
+  function snapshot() {
+    const job = queue.current
+      .catch(() => {})
+      .then(async () => {
+        const version = rev.current;
+        if (version !== saved.current) {
+          const bytes = await editor.current?.save();
+          if (!bytes)
+            throw Error(
+              "Le fichier est encore en cours d’ouverture. Réessayez dans un instant.",
+            );
+          current.current = {
+            ...current.current,
+            blob: new Blob([bytes], { type: media[k] }),
+          };
+          saved.current = version;
+        }
+        try {
+          await putDraft();
+        } catch {
+          update(setLocal, false);
+        }
+        if (rev.current === version) update(setDirty, false);
+        return new File([current.current.blob], current.current.name, {
+          type: media[k],
+        });
+      });
+    queue.current = job;
+    return job;
+  }
+  function autosave() {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => snapshot().catch((e) => update(setError, e.message)),
+      850,
+    );
+  }
+  async function exportFile() {
+    try {
+      const file = await snapshot();
+      download(file, file.name);
+      update(setInfo, "Copie téléchargée.");
+    } catch (e) {
+      update(setError, e.message);
+    }
+  }
+  async function quit(action) {
+    if (locked.current) return;
+    try {
+      await snapshot();
+      await history();
+      action();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  async function run(task, label) {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(label);
+    setError("");
+    setInfo("");
+    try {
+      await task();
+    } catch (e) {
+      update(setError, e.message);
+      onLimit(e);
+    } finally {
+      locked.current = false;
+      update(setBusy, "");
+    }
+  }
+  async function diagnose() {
+    await run(async () => {
+      const file = await snapshot(),
+        version = rev.current,
+        [section, track] = actual();
+      const result = await post("inspect", { file, kind: k, section, track });
+      update(setReport, { ...result, section, track, version });
+      update(setStale, version !== rev.current);
+      update(select, "");
+      update(setLimit, 12);
+    }, "Analyse du document…");
+  }
+  async function correct(issue) {
+    await run(async () => {
+      const file = await snapshot(),
+        [section, track] = actual();
+      if (
+        !report ||
+        report.version !== rev.current ||
+        report.section !== section ||
+        report.track !== track
+      )
+        throw Error(
+          "Actualisez le diagnostic pour appliquer la correction à la dernière version.",
+        );
+      const blob = await post(
+        "fix",
+        { file, kind: k, section, track, issue: issue.id, answer },
+        true,
+      );
+      current.current = { ...current.current, blob, time: Date.now() };
+      ++rev.current;
+      saved.current = rev.current;
+      try {
+        await putDraft();
+      } catch {
+        update(setLocal, false);
+      }
+      update(setDirty, false);
+      update(setReady, false);
+      editor.current = null;
+      update(setBoot, (n) => n + 1);
+      update(setReport, null);
+      update(select, "");
+      update(setInfo, "Correction appliquée au document ouvert.");
+      await refresh();
+    }, "Application de la correction…");
+  }
+  function changeProfile(s, t) {
+    setProfile([s, t]);
+    setStale(true);
+    current.current = { ...current.current, section: s, track: t };
+    autosave();
+  }
+  async function loadFrame() {
+    const win = frame.current?.contentWindow,
+      seq = ++generation.current;
+    const alive = () => active.current && seq === generation.current;
+    try {
+      if (!win?.beSmartOffice)
+        throw Error(
+          "Impossible de charger l’éditeur. Rechargez-le pour continuer.",
+        );
+      await win.beSmartOffice.open(
+        {
+          bytes: await current.current.blob.arrayBuffer(),
+          name: current.current.name,
+          kind: k,
+        },
+        {
+          ready(api) {
+            if (alive()) {
+              editor.current = api;
+              setReady(true);
+            }
+          },
+          changed() {
+            if (alive()) {
+              rev.current++;
+              setDirty(true);
+              setStale(true);
+              autosave();
+            }
+          },
+          error(msg) {
+            if (alive()) setError(msg);
+          },
+          open() {
+            if (alive()) afterChange.current.open();
+          },
+          download() {
+            if (alive()) afterChange.current.download();
+          },
+        },
+      );
+    } catch (e) {
+      if (alive()) setError(e.message || "Impossible d’ouvrir le fichier.");
+    }
+  }
+  afterChange.current = {
+    open: () => picker.current?.click(),
+    download: exportFile,
+    save: snapshot,
+  };
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      clearTimeout(timer.current);
+      if (rev.current !== saved.current)
+        afterChange.current.save().catch(() => {});
+    };
+  }, []);
+  useEffect(() => {
+    function warn(e) {
+      if (rev.current !== saved.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    }
+    function hide() {
+      if (
+        document.visibilityState === "hidden" &&
+        rev.current !== saved.current
+      )
+        afterChange.current.save().catch(() => {});
+    }
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, []);
+  function chooseIssue(issue) {
+    select(selected === issue.id ? "" : issue.id);
+    setAnswer("");
+    setInfo("");
+    if (selected !== issue.id) editor.current?.focusLocation?.(issue.where);
+  }
+  return (
+    <div
+      className={
+        "office-workspace " +
+        (k === "slides" ? "office-slides" : "office-report")
+      }
+    >
+      <input
+        ref={picker}
+        hidden
+        type="file"
+        accept=".docx,.pptx,.pdf"
+        aria-label="Choisir un autre document"
+        onChange={(e) => {
+          const next = e.target.files[0];
+          e.target.value = "";
+          if (next) quit(() => openAnother(next));
+        }}
+      />
+      <div className="office-header">
+        <button
+          type="button"
+          className="office-back"
+          onClick={() => quit(leave)}
+          disabled={!!busy}
+          aria-label="Retour à mon atelier"
+          title="Retour à mon atelier"
+        >
+          <ArrowLeft />
+        </button>
+        <span className="office-fileicon">
+          <Icon />
+        </span>
+        <div className="office-identity">
+          {fileTitle === null ? (
+            <button
+              type="button"
+              className="office-rename"
+              aria-label={"Renommer " + doc.name}
+              title="Renommer le document"
+              onClick={() =>
+                setFileTitle(doc.name.replace(/\.(docx|pptx)$/i, ""))
+              }
+            >
+              <strong>{doc.name}</strong>
+              <Pencil size={13} />
+            </button>
+          ) : (
+            <input
+              aria-label="Nom du document"
+              maxLength={160}
+              autoFocus
+              onFocus={(event) => event.target.select()}
+              value={fileTitle}
+              onChange={(event) => setFileTitle(event.target.value)}
+              onBlur={finishRename}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.target.blur();
+                if (event.key === "Escape") setFileTitle(null);
+              }}
+            />
+          )}
+          <small aria-live="polite">
+            {dirty
+              ? "Enregistrement…"
+              : savedLocally
+                ? "Enregistré sur cet appareil"
+                : "Session en mémoire · téléchargez votre copie"}
+          </small>
+        </div>
+        <div className="office-commands">
+          <button
+            className="office-ghost"
+            onClick={() => picker.current?.click()}
+            disabled={!!busy}
+            title="Ouvrir un autre fichier"
+            aria-label="Ouvrir un autre fichier"
+          >
+            <Upload />
+          </button>
+          <button
+            className={"office-review" + (panel ? " chosen" : "")}
+            aria-expanded={panel}
+            onClick={() => {
+              setPanel(!panel);
+              if (!panel && !report && !busy) diagnose();
+            }}
+          >
+            <BookOpenCheck />
+            <span>Diagnostic PFE</span>
+          </button>
+          <button
+            className="office-export"
+            disabled={!!busy || !ready}
+            onClick={exportFile}
+            title="Télécharger une copie"
+          >
+            <Download />
+            <span>Télécharger</span>
+          </button>
+        </div>
+      </div>
+      {doc.converted && (
+        <div className="office-pdf-note">
+          Copie éditable du texte extrait du PDF. Le fichier PDF original
+          conserve sa mise en page.
+        </div>
+      )}
+      {openError && (
+        <div className="office-notice" role="alert">
+          {openError}
+        </div>
+      )}
+      {error && (
+        <div className="office-notice" role="alert">
+          {error}
+          <button aria-label="Fermer le message" onClick={() => setError("")}>
+            <X />
+          </button>
+        </div>
+      )}
+      {!error && info && (
+        <div className="office-notice ok" role="status">
+          {info}
+          <button aria-label="Fermer le message" onClick={() => setInfo("")}>
+            <X />
+          </button>
+        </div>
+      )}
+      <div className="office-body">
+        <div className="office-canvas">
+          <iframe
+            ref={frame}
+            key={boot}
+            title={
+              k === "report"
+                ? "Éditeur de rapport Word"
+                : "Éditeur de présentation PowerPoint"
+            }
+            src="/edition/index.html"
+            onLoad={loadFrame}
+            allow="fullscreen; clipboard-write"
+            allowFullScreen
+            inert={!!busy}
+          />
+          {busy && (
+            <div className="office-wait">
+              <span>
+                <LoaderCircle />
+                {busy}
+              </span>
+            </div>
+          )}
+        </div>
+        {panel && (
+          <aside className="office-panel" aria-label="Diagnostic PFE">
+            <div className="office-panelhead">
+              <span>
+                <ScanLine />
+              </span>
+              <h2>Diagnostic PFE</h2>
+              <button
+                aria-label="Fermer le diagnostic"
+                onClick={() => setPanel(false)}
+              >
+                <PanelRightClose />
+              </button>
+            </div>
+            <button
+              className="office-profile"
+              aria-expanded={profileEdit}
+              onClick={() => setProfileEdit(!profileEdit)}
+            >
+              <span>
+                <small>Référentiel du parcours</small>
+                <strong>
+                  {validSelection(...profile)
+                    ? programName(...profile)
+                    : "Parcours général"}
+                </strong>
+              </span>
+              <ChevronDown />
+            </button>
+            {profileEdit && (
+              <SelectSection
+                section={profile[0]}
+                track={profile[1]}
+                change={changeProfile}
+              />
+            )}
+            {stale && report && (
+              <p className="office-advice">
+                Le document ou le parcours a changé. Actualisez les conseils
+                avant d’appliquer une correction.
+              </p>
+            )}
+            <button
+              className="office-refresh"
+              onClick={diagnose}
+              disabled={!!busy || !ready}
+            >
+              <RefreshCw />
+              {report ? "Actualiser le diagnostic" : "Analyser ce document"}
+            </button>
+            {report && (
+              <>
+                <h3>
+                  {report.issues.length} point
+                  {report.issues.length !== 1 ? "s" : ""} à examiner
+                </h3>
+                {report.issues.slice(0, limit).map((issue) => (
+                  <div
+                    key={issue.id}
+                    className={
+                      "office-issue" + (selected === issue.id ? " open" : "")
+                    }
+                  >
+                    <button
+                      className="office-issuehead"
+                      onClick={() => chooseIssue(issue)}
+                    >
+                      <small>
+                        <MapPin />
+                        {issue.where}
+                      </small>
+                      <strong>{issue.title}</strong>
+                      <span>{issue.observed}</span>
+                    </button>
+                    {selected === issue.id && (
+                      <div className="office-issuedetail">
+                        <p>{issue.action}</p>
+                        {issue.url ? (
+                          <a href={issue.url} target="_blank" rel="noreferrer">
+                            {issue.source} <ExternalLink />
+                          </a>
+                        ) : (
+                          <small>{issue.source}</small>
+                        )}
+                        {issue.fix && (
+                          <>
+                            {issue.input && (
+                              <label>
+                                Texte à insérer
+                                <textarea
+                                  rows={3}
+                                  value={answer}
+                                  onChange={(e) => setAnswer(e.target.value)}
+                                />
+                              </label>
+                            )}
+                            <button
+                              disabled={
+                                !!busy ||
+                                stale ||
+                                (issue.input && !answer.trim())
+                              }
+                              onClick={() => correct(issue)}
+                            >
+                              <Check />
+                              Appliquer · 1 crédit
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {report.issues.length > limit && (
+                  <button
+                    className="office-refresh"
+                    onClick={() => setLimit(limit + 15)}
+                  >
+                    Afficher la suite
+                  </button>
+                )}
+                <button
+                  className="office-fullreport"
+                  disabled={!!busy}
+                  onClick={() =>
+                    run(async () => {
+                      const file = await snapshot();
+                      await detail(file, k, ...actual());
+                    }, "Ouverture du diagnostic…")
+                  }
+                >
+                  Consulter le diagnostic détaillé
+                </button>
+              </>
+            )}
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}

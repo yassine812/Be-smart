@@ -1,0 +1,51 @@
+import React, { useRef } from "react";
+import { packagedFonts } from "@docx-editor.dev/fonts";
+import { PptxEditor, useFonts } from "@pptx-editor.dev/react";
+import "@pptx-editor.dev/core/styles/editor.css";
+import french from "./slides-fr.js";
+const fontPack = packagedFonts();
+export default function Slides({ bytes, host }) {
+  const fonts = useFonts(fontPack);
+  const ref = useRef(null),
+    revision = useRef(null);
+  return (
+    <PptxEditor
+      ref={ref}
+      fonts={fonts}
+      document={bytes}
+      mode="edit"
+      locale={french}
+      menu
+      colorMode="light"
+      onReady={(editor) =>
+        host.ready({
+          save: () => ref.current.save(),
+          focusLocation(where) {
+            const slide = where.match(/diapositive\s+(\d+)/i);
+            if (!slide) return false;
+            editor.goToSlide(Number(slide[1]) - 1);
+            return true;
+          },
+        })
+      }
+      onChange={(editor) => {
+        const state = editor.snapshot();
+        if (state.status === "error") {
+          host.error(
+            "Impossible de lire la présentation. Vérifiez le fichier PowerPoint.",
+          );
+          return;
+        }
+        if (state.status !== "ready") return;
+        const next = editor.getDocumentHandle()?.revision;
+        if (
+          next != null &&
+          revision.current != null &&
+          revision.current !== next
+        )
+          host.changed();
+        revision.current = next;
+      }}
+    />
+  );
+}

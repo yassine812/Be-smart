@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title description">
+  <title id="title">Un rapport dans l’éditeur Be Smart</title>
+  <desc id="description">Une page annotée avec son plan, un passage sélectionné et une recommandation pour préciser l’objectif du projet.</desc>
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#8f7eaf" opacity=".30"/></pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="175%" height="185%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#4f346e" flood-opacity=".13"/></filter>
+  </defs>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <rect x="56" y="43" width="159" height="112" rx="15" fill="url(#dots)"/>
+    <rect x="510" y="282" width="143" height="69" rx="13" fill="url(#dots)"/>
+    <g transform="rotate(-5 345 208)">
+      <rect x="197" y="41" width="282" height="331" rx="7" fill="#d9cde8" stroke="#b3a4cb" stroke-width="1.3"/>
+      <rect x="190" y="35" width="282" height="331" rx="7" fill="#eee8f4" stroke="#c9bcd9" stroke-width="1.3"/>
+      <rect x="183" y="29" width="282" height="331" rx="7" fill="#fffefb" stroke="#c7bad6" stroke-width="1.3" filter="url(#shadow)"/>
+      <rect x="210" y="54" width="12" height="12" rx="3" fill="#6237ce"/>
+      <path d="M214 60h4m-2-2v4" stroke="#f5edff" stroke-width="1.3" stroke-linecap="round"/>
+      <text x="228" y="64" fill="#766c82" font-size="8" font-weight="700" letter-spacing="1.3">RAPPORT DE PFE</text>
+      <path d="M210 76h226" stroke="#e7e1e9"/>
+      <text x="209" y="109" fill="#2a243a" font-family="Georgia,serif" font-size="24" font-weight="700">Étude du projet</text>
+      <path d="M210 123h103" stroke="#7953c5" stroke-width="3" stroke-linecap="round"/>
+      <text x="210" y="149" fill="#453c53" font-size="11.5" font-weight="700">Problématique et objectifs</text>
+      <rect x="209" y="160" width="147" height="14" rx="2" fill="#e8d7ff"/>
+      <text x="212" y="170" fill="#3e2d5a" font-family="Georgia,serif" font-size="10.5">L’objectif principal du projet</text>
+      <path d="M209 160v15m147-15v15" stroke="#8156c8" stroke-width="1.3"/>
+      <g fill="#cec8d4"><rect x="210" y="185" width="218" height="4" rx="2"/><rect x="210" y="196" width="196" height="4" rx="2"/><rect x="210" y="207" width="211" height="4" rx="2"/><rect x="210" y="218" width="117" height="4" rx="2"/></g>
+      <rect x="210" y="241" width="225" height="72" rx="5" fill="#f4f0f8"/>
+      <path d="M221 298h201" stroke="#d5ccdf" stroke-dasharray="3 3"/>
+      <path d="m226 291 32-8 29 4 30-15 29 5 27-17 37-8" fill="none" stroke="#7352ba" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#7352ba"><circle cx="287" cy="287" r="3"/><circle cx="317" cy="272" r="3"/><circle cx="373" cy="260" r="3"/><circle cx="410" cy="252" r="3"/></g>
+      <path d="M210 329h225" stroke="#e7e1e9"/>
+      <text x="210" y="343" fill="#8a8195" font-size="8">Résultats préliminaires</text>
+      <text x="432" y="343" text-anchor="end" fill="#8a8195" font-size="8">12</text>
+    </g>
+    <g transform="rotate(-4 130 202)" filter="url(#shadow)">
+      <rect x="50" y="133" width="145" height="121" rx="10" fill="#30263e"/>
+      <g fill="none" stroke="#d9c5fc" stroke-width="1.5" stroke-linecap="round"><path d="M65 150h10m-10 4h7m-7 4h10"/></g>
+      <text x="83" y="157" fill="#fdf8ff" font-size="12" font-weight="700">Plan du rapport</text>
+      <path d="M63 171h118" stroke="#685971"/>
+      <text x="65" y="189" fill="#ddd2e7" font-size="10">Introduction</text>
+      <rect x="59" y="196" width="126" height="22" rx="5" fill="#5b4278"/>
+      <rect x="64" y="202" width="3" height="9" rx="1.5" fill="#d9f395"/>
+      <text x="74" y="211" fill="#fff" font-size="10" font-weight="700">Étude du projet</text>
+      <text x="65" y="236" fill="#ddd2e7" font-size="10">Résultats</text>
+    </g>
+    <path d="M354 166c31 0 35-19 61-19h13" fill="none" stroke="#8967b9" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <circle cx="355" cy="166" r="3" fill="#855ab8"/>
+    <g transform="rotate(3 530 162)" filter="url(#shadow)">
+      <rect x="428" y="118" width="223" height="91" rx="13" fill="#fffdfb" stroke="#bda9d6" stroke-width="1.4"/>
+      <rect x="440" y="131" width="27" height="27" rx="8" fill="#dcc9f6"/>
+      <g fill="none" stroke="#5c338c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M449 148v-8h11v8h-6l-4 3v-3z"/><path d="M452 143h5"/></g>
+      <text x="476" y="149" fill="#503363" font-size="13" font-weight="700">Annotation</text>
+      <text x="442" y="177" fill="#43394b" font-size="12">Précisez l’objectif mesurable</text>
+      <text x="442" y="193" fill="#43394b" font-size="12">de votre projet.</text>
+    </g>
+    <g transform="rotate(5 500 290)">
+      <path d="M468 262l36 17-15 4-6 14z" fill="#b3e066" stroke="#354320" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

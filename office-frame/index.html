@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'"
+    />
+    <title>Éditeur Be Smart</title>
+    <style>
+      html,
+      body,
+      #office {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f3f1f7;
+        font: 15px system-ui;
+        color: #332b41;
+      }
+      #office > .pptx-editor,
+      #office > .docx-editor {
+        height: 100%;
+      }
+      .boot {
+        display: grid;
+        place-content: center;
+        height: 100%;
+        margin: 0;
+        color: #574c68;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="office">
+      <p class="boot">Ouverture de votre espace d’édition…</p>
+    </div>
+    <script type="module" src="./main.jsx"></script>
+  </body>
+</html>

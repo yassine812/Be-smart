@@ -2,6 +2,8 @@
 
 Application francophone pour les étudiants des établissements tunisiens. Elle analyse un rapport Word, une présentation PowerPoint ou le texte d’un PDF. Une correction Word ou PowerPoint modifie une copie du fichier importé. Pour un PDF, l’export reconstruit un document Office à partir du texte extrait. Les PDF scannés nécessitent une reconnaissance de texte préalable.
 
+Les fichiers DOCX et PPTX s’ouvrent dans deux éditeurs en français. L’éditeur de rapport propose les pages, les styles, les tableaux et les illustrations. L’éditeur de présentation propose les miniatures, les objets et les notes. Les modifications manuelles sont gratuites et enregistrées sur cet appareil. Le panneau « Diagnostic PFE » analyse la version en cours et permet d’appliquer les corrections proposées avant de télécharger une copie.
+
 ## Démarrer en local
 
 Utiliser Node.js 22.13 ou ultérieur. Depuis ce dossier, lancer les commandes suivantes.

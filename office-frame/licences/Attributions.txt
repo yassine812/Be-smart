@@ -1,0 +1,2 @@
+Be Smart utilise les éditeurs DOCX et PPTX d’EigenPal. Les licences et les notices des éditeurs et des polices figurent dans ce dossier.
+La traduction française pour PPTX 0.9.1 comprend des traductions adaptées de @betteroffice/pptx-i18n 0.6.1 (BetterOffice) et @docx-editor.dev/i18n 2.44.0 (EigenPal). Ces catalogues sont distribués sous licence Apache 2.0.

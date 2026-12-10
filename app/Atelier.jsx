@@ -57,6 +57,7 @@ import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
 import Integrity from "./Integrity";
 import AccountForm from "./AccountForm";
+import OfficeWorkspace from "./OfficeWorkspace";
 import Landing, { Brand } from "./Landing";
 const nav = [
   ["atelier", "Mon atelier", LayoutDashboard],
@@ -104,7 +105,7 @@ function Hero() {
         </p>
       </div>
       <div className="hero-art">
-        <img src="/atelier.webp" alt="" />
+        <img src="/editor-report.svg" alt="" />
       </div>
     </div>
   );
@@ -117,6 +118,8 @@ export default function Atelier() {
     [kind, K] = useState("report"),
     [file, F] = useState(null),
     [drag, G] = useState(false);
+  const [doc, setDoc] = useState(null),
+    [docId, setDocId] = useState("");
   const [account, A] = useState(null),
     [accountReady, setAccountReady] = useState(false),
     [rows, H] = useState([]),
@@ -179,6 +182,13 @@ export default function Atelier() {
   useEffect(() => {
     const read = () => {
       const hash = location.hash.slice(1);
+      const edition = /^edition\/([a-z0-9-]+)$/i.exec(hash);
+      if (edition) {
+        setDocId(edition[1]);
+        V("editor");
+        M(false);
+        return;
+      }
       const format = /^atelier\/(report|slides)$/.exec(hash)?.[1];
       const v = format ? "atelier" : hash;
       if (format) {
@@ -222,6 +232,36 @@ export default function Atelier() {
       V("credits");
     }
   }, []);
+  const openDocumentMatches =
+    doc?.id === docId && (doc?.owner === owner || doc?.owner === "visiteur");
+  useEffect(() => {
+    if (view !== "editor" || !docId || !accountReady || openDocumentMatches)
+      return;
+    let cancelled = false;
+    stored("get", docId)
+      .then((row) => {
+        if (cancelled) return;
+        if (row?.owner === owner) setDoc(row);
+        else {
+          go("documents");
+          E(
+            "Ce document est disponible dans le navigateur et le compte qui l’ont enregistré.",
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          go("atelier");
+          E("Impossible de rouvrir la copie locale.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, docId, openDocumentMatches, accountReady, owner]);
+  useEffect(() => {
+    if (view === "documents") history(owner);
+  }, [view, owner]);
   function go(v) {
     if (currentRun.current) return;
     V(v);
@@ -246,24 +286,90 @@ export default function Atelier() {
       E("");
     }
   }
-  function pick(f) {
-    if (!f) return;
-    if (
-      ![fileEnding(kind), "pdf"].includes(f.name.toLowerCase().split(".").pop())
-    ) {
-      E(
-        "Choisissez un fichier " +
-          fileEnding(kind).toUpperCase() +
-          " ou PDF pour ce format.",
-      );
+  async function startEditor(
+    f,
+    k = kind,
+    s = section,
+    t = track,
+    previous = null,
+  ) {
+    if (!f || currentRun.current) return;
+    const extension = f.name.split(".").pop().toLowerCase();
+    if (!["docx", "pptx", "pdf"].includes(extension)) {
+      E("Choisissez un document DOCX, PPTX ou PDF.");
       return;
     }
     if (f.size > 10485760) {
       E("La taille maximale est de 10 Mo.");
       return;
     }
-    F(f);
+    currentRun.current = true;
+    B("Ouverture du fichier…");
     E("");
+    N("");
+    try {
+      const editorOwner = accountReady
+        ? owner
+        : (await refresh())?.account || "visiteur";
+      const actualKind =
+        extension === "docx" ? "report" : extension === "pptx" ? "slides" : k;
+      let source = f,
+        converted = previous?.converted || false;
+      if (extension === "pdf") {
+        const pages = JSON.parse(await extractPdf(f));
+        const { textReport, makeDeck } = await import("../lib/export.js");
+        const bytes =
+          actualKind === "report"
+            ? textReport(pages, s || genericSchool, t || genericProgram)
+            : await makeDeck(
+                pages.map((page) => {
+                  const [title, ...lines] = page.split("\n");
+                  return { title: title || " ", body: lines.join("\n") };
+                }),
+                s || genericSchool,
+                true,
+                t || genericProgram,
+              );
+        source = new File(
+          [bytes],
+          f.name.replace(/\.pdf$/i, "." + fileEnding(actualKind)),
+        );
+        converted = true;
+      }
+      const row = {
+        id: previous?.action === "Édition" ? previous.id : crypto.randomUUID(),
+        action: "Édition",
+        name: source.name,
+        blob: source,
+        owner: editorOwner,
+        kind: actualKind,
+        section: s,
+        track: t,
+        converted,
+        time: Date.now(),
+      };
+      try {
+        await stored("put", row);
+      } catch {
+        row.volatile = true;
+      }
+      K(actualKind);
+      F(source);
+      setDoc(row);
+      setDocId(row.id);
+      V("editor");
+      location.hash = "edition/" + row.id;
+      M(false);
+      window.scrollTo(0, 0);
+    } catch (e) {
+      E(e.message || "Impossible d’ouvrir le fichier.");
+    } finally {
+      B("");
+      currentRun.current = false;
+    }
+  }
+  function pick(f) {
+    startEditor(f);
   }
   async function remember(
     blob,
@@ -335,6 +441,25 @@ export default function Atelier() {
       currentRun.current = false;
     }
   }
+  async function createBlank() {
+    if (busy || currentRun.current) return;
+    B("Création du document…");
+    E("");
+    try {
+      const { blankOffice } = await import("../lib/export.js");
+      const bytes = await blankOffice(
+        kind,
+        section || genericSchool,
+        track || genericProgram,
+      );
+      const label = kind === "report" ? "Mon rapport" : "Ma présentation";
+      await startEditor(new File([bytes], label + "." + fileEnding(kind)));
+    } catch (e) {
+      E(e.message);
+    } finally {
+      B("");
+    }
+  }
   async function sample() {
     if (busy) return;
     E("");
@@ -346,13 +471,7 @@ export default function Atelier() {
         [await r.blob()],
         "Exemple de " + kinds[kind].toLowerCase() + "." + ext,
       );
-      const valid = validSelection(section, track);
-      await analyze(
-        f,
-        kind,
-        valid ? section : genericSchool,
-        valid ? track : genericProgram,
-      );
+      await startEditor(f, kind, section, track);
     } catch (e) {
       E(e.message);
     }
@@ -452,7 +571,7 @@ export default function Atelier() {
     choose(school, program);
     K(x.kind);
     const f = new File([x.blob], x.name, { type: x.blob.type });
-    await analyze(f, x.kind, school, program, false);
+    await startEditor(f, x.kind, school, program, x);
   }
   const filtered =
     result?.issues.filter((x) => filter === "all" || x.fix) || [];
@@ -486,7 +605,7 @@ export default function Atelier() {
     );
   }
   return (
-    <div className="shell">
+    <div className={"shell" + (view === "editor" ? " editing-shell" : "")}>
       <a
         href="#main"
         className="skip"
@@ -614,6 +733,30 @@ export default function Atelier() {
           </div>
         </header>
         <main id="main" tabIndex={-1}>
+          {view === "editor" &&
+            (openDocumentMatches && accountReady ? (
+              <OfficeWorkspace
+                key={doc.id}
+                doc={doc}
+                owner={owner}
+                openError={error}
+                onPersist={(row) =>
+                  setDoc((prior) => (prior?.id === row.id ? row : prior))
+                }
+                leave={() => go("atelier")}
+                openAnother={(f) =>
+                  startEditor(f, doc.kind, doc.section, doc.track)
+                }
+                onLimit={handleError}
+                refresh={refresh}
+                history={() => history(owner)}
+                detail={(f, k, s, t) => analyze(f, k, s, t, false)}
+              />
+            ) : (
+              <p className="office-loading" role="status">
+                Ouverture de l’éditeur…
+              </p>
+            ))}
           {view === "atelier" && (
             <>
               <Hero />
@@ -624,9 +767,10 @@ export default function Atelier() {
                       <ScanLine />
                     </div>
                     <div>
-                      <h2>Analyser un document</h2>
+                      <h2>Ouvrir un document</h2>
                       <p>
-                        Obtenez des corrections précises selon votre filière.
+                        Retrouvez vos pages ou vos diapositives, leurs outils
+                        d’édition et les conseils de votre filière.
                       </p>
                     </div>
                   </div>
@@ -640,7 +784,7 @@ export default function Atelier() {
                   <input
                     ref={input}
                     type="file"
-                    accept={"." + fileEnding(kind) + ",.pdf"}
+                    accept=".docx,.pptx,.pdf"
                     hidden
                     onChange={(e) => {
                       pick(e.target.files[0]);
@@ -690,18 +834,33 @@ export default function Atelier() {
                   {busytext}
                   <button
                     className="primary full"
-                    disabled={
-                      !file || !!busy || !validSelection(section, track)
-                    }
-                    onClick={() => analyze()}
+                    disabled={!!busy || !accountReady}
+                    onClick={() => input.current?.click()}
                   >
-                    <ScanLine />
-                    Analyser{" "}
-                    {kind === "report" ? "mon rapport" : "ma présentation"}
+                    <FolderOpen />{" "}
+                    {kind === "report"
+                      ? "Ouvrir mon rapport"
+                      : "Ouvrir ma présentation"}
                   </button>
-                  <button className="sample" onClick={sample} disabled={!!busy}>
-                    Essayer avec un exemple
-                  </button>
+                  <div className="office-start-options">
+                    <button
+                      className="sample"
+                      onClick={createBlank}
+                      disabled={!!busy || !accountReady}
+                    >
+                      <Plus size={15} />
+                      {kind === "report"
+                        ? "Rapport vierge"
+                        : "Présentation vierge"}
+                    </button>
+                    <button
+                      className="sample"
+                      onClick={sample}
+                      disabled={!!busy}
+                    >
+                      Essayer avec un exemple
+                    </button>
+                  </div>
                 </section>
                 <aside className="rightstack">
                   <section className="voicecard">
@@ -795,6 +954,21 @@ export default function Atelier() {
                   Votre <em>diagnostic.</em>
                 </h1>
                 <p>{result.name}</p>
+                <button
+                  className="outline"
+                  onClick={() =>
+                    startEditor(
+                      payload?.file || file,
+                      result.k,
+                      result.s,
+                      result.t,
+                      doc?.name === result.name ? doc : null,
+                    )
+                  }
+                >
+                  <NotebookPen />
+                  Ouvrir dans l’éditeur
+                </button>
               </div>
               <div className="resulthead card">
                 <div>
@@ -1030,7 +1204,7 @@ export default function Atelier() {
                         disabled={!!busy}
                         onClick={() => openDoc(x)}
                       >
-                        Analyser
+                        Ouvrir dans l’éditeur
                       </button>
                       <button
                         className="iconbtn"
