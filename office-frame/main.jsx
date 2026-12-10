@@ -36,7 +36,8 @@ window.beSmartOffice = {
         : await import("./slides.jsx");
     if (key !== token) return;
     const Editor = adapter.default;
-    const bytes = new Uint8Array(file.bytes);
+    const original = new Uint8Array(file.bytes);
+    const bytes = adapter.prepare ? adapter.prepare(original) : original;
     redraw = () =>
       root.render(
         <Boundary key={key} onError={host.error}>

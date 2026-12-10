@@ -3,6 +3,7 @@ import { packagedFonts } from "@docx-editor.dev/fonts";
 import { PptxEditor, useFonts } from "@pptx-editor.dev/react";
 import "@pptx-editor.dev/core/styles/editor.css";
 import french from "./slides-fr.js";
+export { enableSlideNotes as prepare } from "../lib/slide-notes.js";
 const fontPack = packagedFonts();
 export default function Slides({ bytes, host, language }) {
   const fonts = useFonts(fontPack);
