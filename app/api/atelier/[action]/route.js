@@ -1,5 +1,5 @@
 import {
-  speechLanguage,
+  transcriptionPrompt,
   rewriteInstruction,
 } from "../../../../lib/languages.js";
 import { wikipedia, webScan } from "../../../../lib/review-services.js";
@@ -281,11 +281,14 @@ export async function POST(req, ctx) {
         if (!audio?.size || audio.size > 8 * 1024 * 1024)
           throw failure("Fichier audio trop volumineux.");
         body = new FormData();
-        body.set("file", audio, "voix.webm");
+        const extension = audio.type?.includes("mp4")
+          ? "mp4"
+          : audio.type?.includes("ogg")
+            ? "ogg"
+            : "webm";
+        body.set("file", audio, "voice." + extension);
         body.set("model", "whisper-large-v3");
-        const speech = speechLanguage(f.get("language"));
-        body.set("language", speech.code);
-        body.set("prompt", speech.prompt);
+        body.set("prompt", transcriptionPrompt);
         endpoint = "audio/transcriptions";
       } else if (action === "humanize") {
         const passage = String(f.get("passage") || "").trim();
@@ -348,7 +351,7 @@ export async function POST(req, ctx) {
           messages: [
             {
               role: "system",
-              content: rewriteInstruction(f.get("language")),
+              content: rewriteInstruction(f.get("language"), f.get("purpose")),
             },
             {
               role: "user",

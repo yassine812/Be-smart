@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
-  AudioLines,
   Check,
   CheckCheck,
   Download,
@@ -30,7 +29,7 @@ import { writingTasks } from "../lib/drafting";
 import ChapterReview from "./ChapterReview";
 import DraftEditor from "./DraftEditor";
 import { SelectSection } from "./AcademicProfile";
-import { post, localRewrite, localCompletion } from "../lib/client";
+import { post, suggestWording, localCompletion } from "../lib/client";
 import { verifyNumbers } from "../lib/translate";
 import {
   validSelection,
@@ -38,13 +37,7 @@ import {
   profileFor,
   defaultBrief,
 } from "../lib/catalog";
-import {
-  inputLanguage,
-  polishEnglish,
-  freshChat,
-  approveTurn,
-  polishFrench,
-} from "../lib/conversation";
+import { freshChat, approveTurn } from "../lib/conversation";
 export function KindTabs({
   kind,
   change,
@@ -210,18 +203,15 @@ function Conversation({
   const suffix = english ? "-en" : "";
   const legacyKey = "marsa-interview-v1-" + owner + suffix;
   const key = legacyKey + "-" + kind;
-  const [spoken, setSpoken] = useState(english ? "en-US" : "ar-TN");
   const [c, setC] = useState(null),
     [text, T] = useState(""),
     [dictated, Dictated] = useState(""),
-    [live, Live] = useState(""),
     [phase, Phase] = useState("idle"),
     [busy, B] = useState(""),
     [err, E] = useState(""),
     [done, Done] = useState(""),
     [mode, Mode] = useState("replace"),
     [editing, Edit] = useState(false),
-    [langMode, LangMode] = useState("auto"),
     [parts, Parts] = useState({}),
     [composing, Composing] = useState(false),
     [savedError, SE] = useState(false);
@@ -298,8 +288,6 @@ function Conversation({
         facts: { ...initial.facts, studioFlow: "plan" },
       };
     }
-    if (["en-US", "fr-FR", "ar-TN"].includes(initial.spoken))
-      setSpoken(initial.spoken);
     setC(initial);
     T(
       initial.composer ||
@@ -318,13 +306,13 @@ function Conversation({
       try {
         sessionStorage.setItem(
           key,
-          JSON.stringify({ ...c, composer: text, dictated, mode, spoken }),
+          JSON.stringify({ ...c, composer: text, dictated, mode }),
         );
         SE(false);
       } catch {
         SE(true);
       }
-  }, [c, key, text, dictated, mode, spoken]);
+  }, [c, key, text, dictated, mode]);
   useEffect(() => {
     Parts({});
     Done("");
@@ -599,19 +587,22 @@ function Conversation({
     T("");
     Dictated("");
   }
-  async function message(e) {
-    e.preventDefault();
-    const notes = text.trim();
-    if (!notes || lock.current || voiceActive) return;
+  async function message(e, voiceText) {
+    e?.preventDefault();
+    const notes = voiceText
+      ? [text.trim(), voiceText].filter(Boolean).join(" ")
+      : text.trim();
+    const transcript = voiceText || dictated;
+    if (!notes || lock.current || (voiceActive && !voiceText)) return;
     lock.current = true;
     const controller = new AbortController();
     ctl.current = controller;
     const prior = c.proposal,
       operation = prior ? mode : "replace",
       userTurn = {
-        role: dictated ? "voice" : "user",
+        role: transcript ? "voice" : "user",
         text: notes,
-        raw: dictated && dictated !== notes ? dictated : "",
+        raw: transcript && transcript !== notes ? transcript : "",
         field: current,
         operation,
       };
@@ -625,7 +616,7 @@ function Conversation({
     B(english ? "Rewriting…" : "Reformulation…");
     try {
       let out;
-      const source = inputLanguage(notes, spoken, language, !!dictated);
+      const cloud = !!(account?.cloudAI && account?.account);
       if (operation === "revise") {
         const replace = notes.match(
           /^(?:remplace[rz]?|remplacer)\s+[«“"]?(.+?)[»”"]?\s+par\s+[«“"]?(.+?)[»”"]?[.!]?$/i,
@@ -645,9 +636,15 @@ function Conversation({
             prior.slice(0, where) +
             edit[2] +
             prior.slice(where + edit[1].length);
-        else if (account?.cloudAI)
-          out = (await post("rewrite", { notes, previous: prior, language }))
-            .text;
+        else if (cloud)
+          out = (
+            await post(
+              "rewrite",
+              { notes, previous: prior, language },
+              false,
+              controller.signal,
+            )
+          ).text;
         else
           out = await localCompletion(
             english
@@ -658,26 +655,14 @@ function Conversation({
             controller.signal,
           );
       } else {
-        if (["student", "company", "projectType", "delivery"].includes(current))
-          out = notes;
-        else if (account?.cloudAI)
-          out = (await post("rewrite", { notes, language })).text;
-        else if (
-          langMode === "model" ||
-          source !== language ||
-          (langMode === "auto" && notes.split(/\s+/).length > 45)
-        )
-          out = await localRewrite(
-            notes,
-            B,
-            controller.signal,
-            source,
-            language,
-          );
-        else
-          out = english
-            ? polishEnglish(notes, current)
-            : polishFrench(notes, current);
+        out = await suggestWording(notes, {
+          target: language,
+          field: current,
+          spoken: !!transcript,
+          cloud,
+          progress: B,
+          signal: controller.signal,
+        });
         if (operation === "add") out = [prior, out].join(" ");
       }
       if (controller.signal.aborted || !mounted.current) return;
@@ -961,12 +946,8 @@ function Conversation({
                     section,
                     track,
                     change,
-                    spoken,
-                    setSpoken,
                     phase,
                     Phase,
-                    live,
-                    Live,
                   }}
                   patch={patchPlan}
                   next={startOutline}
@@ -976,6 +957,7 @@ function Conversation({
               {planning && current === "outline" && (
                 <PlanReview
                   b={c.facts}
+                  cloud={!!(account?.cloudAI && account?.account)}
                   en={english}
                   {...{ section, track }}
                   patch={patchPlan}
@@ -1147,16 +1129,6 @@ function Conversation({
                         </select>
                       </label>
                     )}
-                    {live && (
-                      <p
-                        className="live-transcript"
-                        aria-live="polite"
-                        dir="auto"
-                      >
-                        <AudioLines />
-                        {live}
-                      </p>
-                    )}
                     <label htmlFor="chat-input">
                       {dictated
                         ? english
@@ -1185,51 +1157,12 @@ function Conversation({
                       onChange={(e) => T(e.target.value)}
                     />
                     <Voice
-                      lang={spoken}
-                      setLang={setSpoken}
                       english={english}
                       disabled={locked}
-                      cloud={account?.cloudAI}
-                      onInterim={Live}
+                      cloud={!!(account?.cloudAI && account?.account)}
                       onState={Phase}
-                      onText={(v) => {
-                        T((p) => [p.trim(), v].filter(Boolean).join(" "));
-                        Dictated((p) => [p, v].filter(Boolean).join(" "));
-                      }}
+                      onText={(s) => message(null, s)}
                     />
-                    {!account?.cloudAI && (
-                      <details className="model-options">
-                        <summary>
-                          {english
-                            ? "Rewriting options"
-                            : "Options de reformulation"}
-                        </summary>
-                        <label>
-                          {english ? "Writing mode" : "Mode de rédaction"}
-                          <select
-                            value={langMode}
-                            disabled={locked}
-                            onChange={(e) => LangMode(e.target.value)}
-                          >
-                            <option value="auto">
-                              {english
-                                ? "Automatic · English, French and Derja"
-                                : "Automatique · français, derja et anglais"}
-                            </option>
-                            <option value="model">
-                              {english
-                                ? "Advanced rewriting"
-                                : "Reformulation linguistique approfondie"}
-                            </option>
-                          </select>
-                        </label>
-                        <small>
-                          {english
-                            ? "Short English answers can be revised immediately. Cross-language translation and advanced rewriting download a model on first use."
-                            : "Les réponses courtes en français ou en anglais bénéficient d’une révision immédiate. La traduction et la rédaction approfondie téléchargent un modèle au premier usage."}
-                        </small>
-                      </details>
-                    )}
                     <div className="compose-send">
                       <button
                         type="submit"

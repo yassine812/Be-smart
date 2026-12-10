@@ -28,8 +28,7 @@ import { facultyLogo } from "../lib/report-media";
 import { LogoPicker, CompanySearch, imageToPng } from "./ReportStudioTools";
 import { SelectSection } from "./AcademicProfile";
 import Voice from "./Voice";
-import { needsTranslation } from "../lib/conversation";
-import { localRewrite, post } from "../lib/client";
+import { suggestWording } from "../lib/client";
 import { Pager, useSwipe } from "./ReportPager";
 export function ProjectOpening({
   c,
@@ -40,12 +39,8 @@ export function ProjectOpening({
   patch,
   next,
   cloud,
-  spoken,
-  setSpoken,
   phase,
   Phase,
-  live,
-  Live,
 }) {
   const t = (fr, eng) => (en ? eng : fr),
     b = c.facts,
@@ -55,51 +50,49 @@ export function ProjectOpening({
     [notice, Notice] = useState("");
   const controller = useRef(null);
   useEffect(() => () => controller.current?.abort(), []);
-  async function capture() {
-    if (controller.current) return;
-    let interpreted = note;
-    if (needsTranslation(note)) {
-      const abort = new AbortController();
-      controller.current = abort;
-      Status(en ? "Interpreting…" : "Interprétation…");
-      try {
-        interpreted = cloud
-          ? (
-              await post(
-                "rewrite",
-                { notes: note, language: en ? "en" : "fr" },
-                false,
-                abort.signal,
-              )
-            ).text
-          : await localRewrite(
-              note,
-              Status,
-              abort.signal,
-              "ar",
-              en ? "en" : "fr",
-            );
-      } catch {
-        if (abort.signal.aborted) return;
+  async function capture(raw = note, originalOnly = false, spoken = false) {
+    if (controller.current || !raw.trim()) return;
+    const abort = new AbortController();
+    controller.current = abort;
+    Status(t("Reformulation…", "Rewriting…"));
+    Notice("");
+    let interpreted = raw;
+    try {
+      if (!originalOnly)
+        interpreted = await suggestWording(raw, {
+          target: en ? "en" : "fr",
+          purpose: "opening",
+          spoken,
+          cloud,
+          progress: Status,
+          signal: abort.signal,
+        });
+      if (abort.signal.aborted) return;
+    } catch (err) {
+      if (!abort.signal.aborted)
         Notice(
-          en
-            ? "Review the project details below."
-            : "Précise les informations du projet ci-dessous.",
+          err.message || t("La reformulation a échoué.", "Rewriting failed."),
         );
-      } finally {
-        controller.current = null;
-        Status("");
-      }
+      return;
+    } finally {
+      controller.current = null;
+      if (!abort.signal.aborted) Status("");
     }
-    const f = openingDetails(interpreted, section, track);
+    const original = openingDetails(raw, section, track);
+    const f = openingDetails(
+      interpreted,
+      original.section || section,
+      original.track || track,
+    );
+    f.company = original.company || f.company;
     if (f.section && (f.section !== section || f.track !== track))
       change(f.section, f.track);
     patch(
       { subject: f.subject || b.subject, company: f.company || b.company },
       {
         openingReview: true,
-        openingText: note,
-        openingInterpretation: interpreted !== note ? interpreted : "",
+        openingText: raw,
+        openingInterpretation: interpreted !== raw ? interpreted : "",
       },
     );
     R(true);
@@ -122,6 +115,7 @@ export function ProjectOpening({
             <textarea
               rows={3}
               value={note}
+              readOnly={!!status || phase !== "idle"}
               maxLength={3000}
               onChange={(e) => {
                 N(e.target.value);
@@ -134,27 +128,34 @@ export function ProjectOpening({
             />
           </label>
           {status && <small role="status">{status}</small>}
-          {live && <p role="status">{live}</p>}
+          {notice && (
+            <p role="alert">
+              {notice}{" "}
+              <button
+                type="button"
+                className="textbtn"
+                onClick={() => capture(note, true)}
+              >
+                {t("Utiliser mon texte", "Use my wording")}
+              </button>
+            </p>
+          )}
           <Voice
-            {...{
-              lang: spoken,
-              setLang: setSpoken,
-              english: en,
-              cloud,
-              disabled: false,
-              onState: Phase,
-              onInterim: Live,
-            }}
+            english={en}
+            cloud={cloud}
+            disabled={!!status}
+            onState={Phase}
             onText={(s) => {
-              const v = [note, s].filter(Boolean).join(" ");
-              N(v);
-              patch({}, { openingText: v });
+              const value = [note.trim(), s].filter(Boolean).join(" ");
+              N(value);
+              patch({}, { openingText: value });
+              capture(value, false, true);
             }}
           />
           <button
             className="primary compact"
             disabled={!!status || !note.trim() || phase !== "idle"}
-            onClick={capture}
+            onClick={() => capture()}
           >
             {t("Envoyer mon message", "Send my message")}{" "}
             <ArrowRight size={15} />
@@ -257,7 +258,16 @@ export function ProjectOpening({
     </div>
   );
 }
-export function PlanReview({ b, en, section, track, patch, approve, back }) {
+export function PlanReview({
+  b,
+  en,
+  section,
+  track,
+  patch,
+  approve,
+  back,
+  cloud,
+}) {
   const t = (fr, eng) => (en ? eng : fr);
   const plan = b.outline || proposeOutline(b, section, track),
     front = frontMatter(b, section, track),
@@ -265,8 +275,28 @@ export function PlanReview({ b, en, section, track, patch, approve, back }) {
   const [request, Request] = useState(""),
     [reply, Reply] = useState(""),
     [speaking, Speaking] = useState("idle"),
-    [interim, Interim] = useState(""),
-    [lang, Lang] = useState(en ? "en-US" : "ar-TN");
+    [rawRequest, RawRequest] = useState(""),
+    [wordingStatus, WordingStatus] = useState("");
+  const rewriting = useRef(null);
+  useEffect(() => () => rewriting.current?.abort(), []);
+  async function prepareRequest(raw, spoken = false) {
+    const ctl = new AbortController();
+    rewriting.current = ctl;
+    WordingStatus(t("Reformulation…", "Rewriting…"));
+    try {
+      return await suggestWording(raw, {
+        target: en ? "en" : "fr",
+        purpose: "outline",
+        spoken,
+        cloud,
+        progress: WordingStatus,
+        signal: ctl.signal,
+      });
+    } finally {
+      if (!ctl.signal.aborted) WordingStatus("");
+      rewriting.current = null;
+    }
+  }
   const [index, I] = useState(0),
     [error, E] = useState(""),
     [research, S] = useState(null),
@@ -633,6 +663,7 @@ export function PlanReview({ b, en, section, track, patch, approve, back }) {
           {t("Ta demande", "Your request")}
           <textarea
             value={request}
+            readOnly={!!wordingStatus || speaking !== "idle"}
             rows={2}
             maxLength={300}
             onChange={(e) => Request(e.target.value)}
@@ -648,22 +679,34 @@ export function PlanReview({ b, en, section, track, patch, approve, back }) {
             "Rename a chapter, move it before or after another, or add a section to it.",
           )}
         </small>
+        {rawRequest && <blockquote dir="auto">{rawRequest}</blockquote>}
         <Voice
-          lang={lang}
-          setLang={Lang}
           english={en}
+          cloud={cloud}
           onState={Speaking}
-          onInterim={Interim}
-          onText={(v) => Request((p) => [p, v].filter(Boolean).join(" "))}
-          disabled={false}
+          disabled={!!wordingStatus}
+          onText={async (s) => {
+            const raw = [request.trim(), s].filter(Boolean).join(" ");
+            RawRequest(raw);
+            Request(raw);
+            Reply("");
+            try {
+              Request(await prepareRequest(raw, true));
+            } catch (e) {
+              if (e.name !== "AbortError") Reply(e.message);
+            }
+          }}
         />
-        {interim && <small>{interim}</small>}
+        {wordingStatus && <small role="status">{wordingStatus}</small>}
         <button
           className="outline compact"
-          disabled={!request.trim() || speaking !== "idle"}
-          onClick={() => {
+          disabled={!request.trim() || speaking !== "idle" || !!wordingStatus}
+          onClick={async () => {
             try {
-              const revised = reviseOutline(plan, request, en);
+              const command = rawRequest
+                ? request
+                : await prepareRequest(request);
+              const revised = reviseOutline(plan, command, en);
               edit(revised);
               const changed = revised.findIndex(
                 (c, i) => JSON.stringify(c) !== JSON.stringify(plan[i]),
@@ -676,6 +719,7 @@ export function PlanReview({ b, en, section, track, patch, approve, back }) {
                 ),
               );
               Request("");
+              RawRequest("");
             } catch (e) {
               Reply(e.message);
             }

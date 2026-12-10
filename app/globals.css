@@ -823,12 +823,10 @@ small {
   align-items: center;
   gap: 6px;
 }
-.voice details,
 .form details {
   font-size: 0.84rem;
   color: var(--muted);
 }
-.voice details p,
 .form details > .stack {
   margin: 10px 0;
 }
@@ -1646,20 +1644,13 @@ dialog p {
 .reply-actions > p {
   width: 100%;
 }
-.voice .line select {
-  width: auto;
-  max-width: 100%;
-  margin: 0;
-  font-size: 0.84rem;
-  padding: 7px 26px 7px 10px;
+.voice > button {
+  justify-self: start;
 }
-.voice details small,
-.model-options small,
 .archive-chat p {
   display: block;
   margin: 7px 0;
 }
-.model-options,
 .archive-chat {
   color: var(--muted);
   font-size: 0.84rem;
