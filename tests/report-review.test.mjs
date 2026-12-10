@@ -189,3 +189,58 @@ test("une correction ajoute la liste des figures sous son titre et se vérifie e
     ),
   );
 });
+
+test("les vérifications des résumés et de la nétographie respectent la filière et situent la source", () => {
+  const gpr = [
+    z.id,
+    programKey(
+      z.programs.find(
+        (p) => p.degree === "Licence" && p.name.includes("Procédés Chimiques"),
+      ),
+    ),
+  ];
+  const content = [
+    "Introduction générale",
+    "Un premier site https://corps.example cité dans le texte.",
+    "Références bibliographiques",
+    "[1] Source A https://a.example/2023-12-01",
+    "[2] Source B https://b.example",
+    "[Consulté le : 12/03/2026]",
+    "Résumé",
+    "Un résumé.",
+    "Mots-clés : un terme, deux, trois, quatre, cinq, six",
+    "ملخص",
+    "هذا ملخص.",
+    "الكلمات المفتاحية : النقل، تونس",
+    "Abstract",
+    "An abstract without a keyword list.",
+  ]
+    .map((t) => wordP(t))
+    .join("");
+  const run = (profile) =>
+    inspectDocument(fromBody(content), "report", ...profile).issues;
+  const issues = run(ti);
+  assert.deepEqual(
+    issues
+      .filter((x) => x.id.startsWith("web-date"))
+      .map((x) => x.anchor.paragraph),
+    [3],
+  );
+  assert.equal(
+    issues.filter((x) => x.id.startsWith("keywords-missing")).length,
+    1,
+  );
+  assert.ok(!issues.some((x) => x.id.startsWith("keywords-count")));
+  const process = run(gpr);
+  assert.equal(
+    process.find((x) => x.id.startsWith("keywords-count")).anchor.paragraph,
+    8,
+  );
+  assert.ok(
+    process.some(
+      (x) => x.id.startsWith("order-") && x.source.endsWith("p. 14"),
+    ),
+  );
+  assert.ok(!process.some((x) => x.id.startsWith("web-date")));
+  assert.ok(!run(general).some((x) => /^(web-date|keywords-)/.test(x.id)));
+});

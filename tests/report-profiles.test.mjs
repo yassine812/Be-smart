@@ -69,7 +69,7 @@ test("Zaghouan TI et génie des procédés suivent des plans et des règles dist
   for (const profile of [ti, gpr]) {
     assert.equal(
       profile.sections.filter((r) => r.orderGroup === "abstracts").length,
-      3,
+      profile === ti ? 3 : 0,
     );
     assert.ok(
       profile.sections.every(
@@ -172,4 +172,52 @@ test("Une charte partielle ajoute uniquement les repères de relecture manquants
     reviewProfileFor("libre:Parcours général", "libre:Projet de fin d’études"),
     profileFor("libre:Parcours général", "libre:Projet de fin d’études"),
   );
+});
+
+test("le générateur TI suit la longueur documentée et produit des niveaux Word navigables", async () => {
+  const { writingTasks } = await import("../lib/drafting.js");
+  const { makeReport } = await import("../lib/export.js");
+  const { openOffice, W, tags, attr } = await import("../lib/office.js");
+  const key = programKey(
+    schoolFor(zaghouan).programs.find((p) =>
+      p.name.includes("Développement des Systèmes"),
+    ),
+  );
+  const tasks = writingTasks(zaghouan, key, "report");
+  assert.match(
+    tasks.find((t) => t.title === "Abstract").instruction,
+    /100 à 150/,
+  );
+  assert.match(
+    tasks.find((t) => t.title === "Contexte et besoins").instruction,
+    /1\.1/,
+  );
+  const file = openOffice(
+    makeReport(
+      {
+        subject: "Étude",
+        student: "Exemple",
+        parts: {
+          "Contexte et besoins":
+            "Introduction\n1.1 Besoin métier\n1.1.1 Périmètre\nConclusion",
+        },
+      },
+      zaghouan,
+      key,
+    ),
+    "report",
+  );
+  const styleAt = (text) =>
+    attr(
+      tags(
+        file.ps[file.blocks.findIndex((b) => b.text === text)],
+        W,
+        "pStyle",
+      )[0],
+      W,
+      "val",
+    );
+  assert.equal(styleAt("1.1 Besoin métier"), "Heading2");
+  assert.equal(styleAt("1.1.1 Périmètre"), "Heading3");
+  assert.equal(styleAt("Introduction"), "SubTitle");
 });
