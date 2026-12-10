@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { DocxEditor, useFonts } from "@docx-editor.dev/react";
-import { createDocumentSearch } from "@docx-editor.dev/core/editor";
+import { focusReportLocation, clearReportLocation } from "./word-location.js";
 import { packagedFonts } from "@docx-editor.dev/fonts";
 import fr from "@docx-editor.dev/i18n/fr";
 import "@docx-editor.dev/core/styles/editor.css";
@@ -28,19 +28,9 @@ export default function Word({ bytes, title, host, language }) {
         host.ready({
           save: () => ref.current.save(),
           rename: setDocumentTitle,
-          focusLocation(where) {
-            const text = where
-              .match(/«\s*(.+?)\s*»/)?.[1]
-              ?.replace(/…$/, "")
-              .trim();
-            if (!text) return false;
-            const search = createDocumentSearch(editor);
-            const found = search.find(text, {
-              selectFirst: true,
-              highlight: "active",
-            });
-            return !!found && (found.count ?? found.length ?? 1) > 0;
-          },
+          focusLocation: (where, anchor) =>
+            focusReportLocation(editor, where, anchor),
+          clearLocation: () => clearReportLocation(editor),
         })
       }
       onChange={(change) => {

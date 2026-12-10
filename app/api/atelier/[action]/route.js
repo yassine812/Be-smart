@@ -24,6 +24,7 @@ import {
 import { openOffice, writeOffice } from "../../../../lib/office.js";
 import {
   inspect,
+  inspectDocument,
   applyWord,
   replaceableShape,
 } from "../../../../lib/inspect.js";
@@ -370,26 +371,10 @@ export async function POST(req, ctx) {
       );
     } else {
       const { o, token } = await getDoc(f, kind, section, track);
-      const issues = inspect(o, kind, section, track);
+      const converted = f.get("converted") === "true";
       if (action === "inspect")
-        return send({
-          issues,
-          manuals: profileFor(section, track, kind).manual.map((r) => ({
-            title: r.title,
-            action: r.action,
-            reference: r.reference,
-            level: r.level,
-            source: r.guide.title,
-            url: r.guide.url,
-          })),
-          count: o.blocks.length,
-          unit: o.pdfPages
-            ? "pages"
-            : kind === "report"
-              ? "paragraphes"
-              : "diapositives",
-          partial: !!o.pdfPages && o.pdfPages.some((p) => !p.trim()),
-        });
+        return send(inspectDocument(o, kind, section, track, converted));
+      const issues = inspect(o, kind, section, track, { converted });
       const selected = issues.find((x) => x.id === f.get("issue") && x.fix);
       if (!selected)
         throw failure(
@@ -401,7 +386,8 @@ export async function POST(req, ctx) {
         .slice(0, 12000);
       if (selected.input && !answer)
         throw failure("Ajoutez le texte à insérer.");
-      if (kind === "report") applyWord(o, selected.id, answer, section, track);
+      if (kind === "report")
+        applyWord(o, selected.id, answer, section, track, converted);
       else applySlide(o, selected.id, answer, selected.title);
       bytes = writeOffice(o);
       if (kind === "slides" && selected.id.startsWith("dense-")) {

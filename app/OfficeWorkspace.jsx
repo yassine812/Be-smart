@@ -27,6 +27,8 @@ import {
   validSelection,
   programName,
 } from "../lib/catalog";
+import ReportReview from "./ReportReview";
+import { readReport } from "../lib/read-report";
 import { SelectSection } from "./AcademicProfile";
 const media = {
   report:
@@ -81,7 +83,7 @@ export default function OfficeWorkspace({
     [ready, setReady] = useState(false),
     [dirty, setDirty] = useState(false),
     [savedLocally, setLocal] = useState(!doc.volatile);
-  const [panel, setPanel] = useState(false),
+  const [panel, setPanel] = useState(doc.kind === "report"),
     [profile, setProfile] = useState([doc.section || "", doc.track || ""]),
     [profileEdit, setProfileEdit] = useState(false),
     [report, setReport] = useState(null),
@@ -92,6 +94,10 @@ export default function OfficeWorkspace({
     [selected, select] = useState(""),
     [answer, setAnswer] = useState(""),
     [limit, setLimit] = useState(12);
+  const [reviewRequest, setReviewRequest] = useState(0),
+    [reading, setReading] = useState(false),
+    [locateNotice, setLocateNotice] = useState("");
+  const readTimer = useRef(null);
   const [fileTitle, setFileTitle] = useState(null);
   const k = doc.kind,
     Icon = k === "report" ? FileText : Presentation;
@@ -215,6 +221,41 @@ export default function OfficeWorkspace({
       english ? "Reviewing document…" : "Analyse du document…",
     );
   }
+  useEffect(() => {
+    if (k !== "report" || !panel || !ready) return;
+    const controller = new AbortController();
+    const version = rev.current;
+    const [section, track] = validSelection(...profile)
+      ? profile
+      : [genericSchool, genericProgram];
+    setReading(true);
+    setError("");
+    (async () => {
+      const row = current.current;
+      const file =
+        version === saved.current
+          ? new File([row.blob], row.name, { type: media[k] })
+          : await afterChange.current.save();
+      if (controller.signal.aborted || rev.current !== version) return;
+      const result = await readReport(
+        { file, kind: k, section, track, converted: !!row.converted },
+        controller.signal,
+      );
+      if (controller.signal.aborted || rev.current !== version) return;
+      setReport({ ...result, version, section, track });
+      select("");
+      setAnswer("");
+      setLocateNotice("");
+      setStale(false);
+    })()
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setReading(false);
+      });
+    return () => controller.abort();
+  }, [k, ready, panel, profile, reviewRequest]);
   async function correct(issue) {
     await run(
       async () => {
@@ -231,7 +272,15 @@ export default function OfficeWorkspace({
           );
         const blob = await post(
           "fix",
-          { file, kind: k, section, track, issue: issue.id, answer },
+          {
+            file,
+            kind: k,
+            section,
+            track,
+            issue: issue.id,
+            answer,
+            converted: !!current.current.converted,
+          },
           true,
         );
         current.current = { ...current.current, blob, time: Date.now() };
@@ -293,6 +342,13 @@ export default function OfficeWorkspace({
               rev.current++;
               setDirty(true);
               setStale(true);
+              if (k === "report") {
+                clearTimeout(readTimer.current);
+                readTimer.current = setTimeout(
+                  () => setReviewRequest((n) => n + 1),
+                  1600,
+                );
+              }
               autosave();
             }
           },
@@ -324,6 +380,7 @@ export default function OfficeWorkspace({
       if (navigationDraft.current === draft) navigationDraft.current = null;
       active.current = false;
       clearTimeout(timer.current);
+      clearTimeout(readTimer.current);
       if (rev.current !== saved.current)
         afterChange.current.save().catch(() => {});
     };
@@ -351,9 +408,32 @@ export default function OfficeWorkspace({
   }, []);
   function chooseIssue(issue) {
     select(selected === issue.id ? "" : issue.id);
-    setAnswer("");
+    setAnswer(issue.suggestion || "");
     setInfo("");
-    if (selected !== issue.id) editor.current?.focusLocation?.(issue.where);
+    setLocateNotice("");
+    if (selected === issue.id) editor.current?.clearLocation?.();
+    else if (k !== "report") editor.current?.focusLocation?.(issue.where);
+    else if (
+      issue.anchor &&
+      !stale &&
+      !window.matchMedia("(max-width: 760px)").matches
+    )
+      locate(issue.anchor, issue.where);
+  }
+  function locate(anchor, where) {
+    if (stale) return;
+    const found = editor.current?.focusLocation?.(where, anchor);
+    setLocateNotice(
+      found
+        ? english
+          ? "Passage highlighted in the document."
+          : "Passage surligné dans le document."
+        : english
+          ? "The exact passage could not be located. Refresh the review."
+          : "L’emplacement exact a changé ou ne peut pas être affiché. Actualisez la relecture.",
+    );
+    if (found && window.matchMedia("(max-width: 760px)").matches)
+      setPanel(false);
   }
   return (
     <div
@@ -465,7 +545,8 @@ export default function OfficeWorkspace({
             aria-expanded={panel}
             onClick={() => {
               setPanel(!panel);
-              if (!panel && !report && !busy) diagnose();
+              if (k !== "report" && !panel && !report && !busy) diagnose();
+              if (panel) editor.current?.clearLocation?.();
             }}
           >
             <BookOpenCheck />
@@ -546,7 +627,9 @@ export default function OfficeWorkspace({
         </div>
         {panel && (
           <aside
-            className="office-panel"
+            className={
+              "office-panel" + (k === "report" ? " office-report-panel" : "")
+            }
             aria-label={english ? "PFE review" : "Diagnostic PFE"}
           >
             <div className="office-panelhead">
@@ -556,38 +639,13 @@ export default function OfficeWorkspace({
               <h2>{english ? "PFE review" : "Diagnostic PFE"}</h2>
               <button
                 aria-label={english ? "Close review" : "Fermer le diagnostic"}
-                onClick={() => setPanel(false)}
+                onClick={() => {
+                  setPanel(false);
+                  editor.current?.clearLocation?.();
+                }}
               >
                 <PanelRightClose />
               </button>
-            </div>
-            <div className="office-text-tools">
-              {[
-                [
-                  "plagiat",
-                  FileSearch,
-                  english ? "Check similarity" : "Vérifier les similitudes",
-                ],
-                [
-                  "humanizer",
-                  Feather,
-                  english ? "Revise a passage" : "Reformuler un passage",
-                ],
-              ].map(([tool, ToolIcon, label]) => (
-                <button
-                  key={tool}
-                  disabled={!!busy || !ready}
-                  onClick={() =>
-                    run(
-                      async () => reviewText(await snapshot(), tool),
-                      english ? "Opening document…" : "Ouverture du document…",
-                    )
-                  }
-                >
-                  <ToolIcon size={15} />
-                  {label}
-                </button>
-              ))}
             </div>
             <button
               className="office-profile"
@@ -616,116 +674,173 @@ export default function OfficeWorkspace({
                 change={changeProfile}
               />
             )}
-            {stale && report && (
-              <p className="office-advice">
-                Le document ou le parcours a changé. Actualisez les conseils
-                avant d’appliquer une correction.
-              </p>
-            )}
-            <button
-              className="office-refresh"
-              onClick={diagnose}
-              disabled={!!busy || !ready}
-            >
-              <RefreshCw />
-              {report
-                ? english
-                  ? "Refresh review"
-                  : "Actualiser le diagnostic"
-                : english
-                  ? "Review this document"
-                  : "Analyser ce document"}
-            </button>
-            {report && (
+            {k === "report" ? (
+              <ReportReview
+                report={report}
+                english={english}
+                selected={selected}
+                onSelect={chooseIssue}
+                onLocate={locate}
+                onCorrect={correct}
+                answer={answer}
+                setAnswer={setAnswer}
+                busy={busy || reading}
+                stale={stale}
+                ready={ready}
+                onRefresh={() => setReviewRequest((n) => n + 1)}
+                locateNotice={locateNotice}
+              />
+            ) : (
               <>
-                <h3>
-                  {report.issues.length} {english ? "item" : "point"}
-                  {report.issues.length !== 1 ? "s" : ""}{" "}
-                  {english ? "to review" : "à examiner"}
-                </h3>
-                {report.issues.slice(0, limit).map((issue) => (
-                  <div
-                    key={issue.id}
-                    className={
-                      "office-issue" + (selected === issue.id ? " open" : "")
-                    }
-                  >
-                    <button
-                      className="office-issuehead"
-                      onClick={() => chooseIssue(issue)}
-                    >
-                      <small>
-                        <MapPin />
-                        {issue.where}
-                      </small>
-                      <strong>{issue.title}</strong>
-                      <span>{issue.observed}</span>
-                    </button>
-                    {selected === issue.id && (
-                      <div className="office-issuedetail">
-                        <p>{issue.action}</p>
-                        {issue.url ? (
-                          <a href={issue.url} target="_blank" rel="noreferrer">
-                            {issue.source} <ExternalLink />
-                          </a>
-                        ) : (
-                          <small>{issue.source}</small>
-                        )}
-                        {issue.fix && (
-                          <>
-                            {issue.input && (
-                              <label>
-                                {english ? "Text to insert" : "Texte à insérer"}
-                                <textarea
-                                  rows={3}
-                                  value={answer}
-                                  onChange={(e) => setAnswer(e.target.value)}
-                                />
-                              </label>
-                            )}
-                            <button
-                              disabled={
-                                !!busy ||
-                                stale ||
-                                (issue.input && !answer.trim())
-                              }
-                              onClick={() => correct(issue)}
-                            >
-                              <Check />
-                              {english
-                                ? "Apply · 1 credit"
-                                : "Appliquer · 1 crédit"}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {report.issues.length > limit && (
-                  <button
-                    className="office-refresh"
-                    onClick={() => setLimit(limit + 15)}
-                  >
-                    {english ? "Show more" : "Afficher la suite"}
-                  </button>
+                {stale && report && (
+                  <p className="office-advice">
+                    Le document ou le parcours a changé. Actualisez les conseils
+                    avant d’appliquer une correction.
+                  </p>
                 )}
                 <button
-                  className="office-fullreport"
-                  disabled={!!busy}
-                  onClick={() =>
-                    run(async () => {
-                      const file = await snapshot();
-                      await detail(file, k, ...actual());
-                    }, "Ouverture du diagnostic…")
-                  }
+                  className="office-refresh"
+                  onClick={diagnose}
+                  disabled={!!busy || !ready}
                 >
-                  {english
-                    ? "Open full review"
-                    : "Consulter le diagnostic détaillé"}
+                  <RefreshCw />
+                  {report
+                    ? english
+                      ? "Refresh review"
+                      : "Actualiser le diagnostic"
+                    : english
+                      ? "Review this document"
+                      : "Analyser ce document"}
                 </button>
+                {report && (
+                  <>
+                    <h3>
+                      {report.issues.length} {english ? "item" : "point"}
+                      {report.issues.length !== 1 ? "s" : ""}{" "}
+                      {english ? "to review" : "à examiner"}
+                    </h3>
+                    {report.issues.slice(0, limit).map((issue) => (
+                      <div
+                        key={issue.id}
+                        className={
+                          "office-issue" +
+                          (selected === issue.id ? " open" : "")
+                        }
+                      >
+                        <button
+                          className="office-issuehead"
+                          onClick={() => chooseIssue(issue)}
+                        >
+                          <small>
+                            <MapPin />
+                            {issue.where}
+                          </small>
+                          <strong>{issue.title}</strong>
+                          <span>{issue.observed}</span>
+                        </button>
+                        {selected === issue.id && (
+                          <div className="office-issuedetail">
+                            <p>{issue.action}</p>
+                            {issue.url ? (
+                              <a
+                                href={issue.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {issue.source} <ExternalLink />
+                              </a>
+                            ) : (
+                              <small>{issue.source}</small>
+                            )}
+                            {issue.fix && (
+                              <>
+                                {issue.input && (
+                                  <label>
+                                    {english
+                                      ? "Text to insert"
+                                      : "Texte à insérer"}
+                                    <textarea
+                                      rows={3}
+                                      value={answer}
+                                      onChange={(e) =>
+                                        setAnswer(e.target.value)
+                                      }
+                                    />
+                                  </label>
+                                )}
+                                <button
+                                  disabled={
+                                    !!busy ||
+                                    stale ||
+                                    (issue.input && !answer.trim())
+                                  }
+                                  onClick={() => correct(issue)}
+                                >
+                                  <Check />
+                                  {english
+                                    ? "Apply · 1 credit"
+                                    : "Appliquer · 1 crédit"}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {report.issues.length > limit && (
+                      <button
+                        className="office-refresh"
+                        onClick={() => setLimit(limit + 15)}
+                      >
+                        {english ? "Show more" : "Afficher la suite"}
+                      </button>
+                    )}
+                    <button
+                      className="office-fullreport"
+                      disabled={!!busy}
+                      onClick={() =>
+                        run(async () => {
+                          const file = await snapshot();
+                          await detail(file, k, ...actual());
+                        }, "Ouverture du diagnostic…")
+                      }
+                    >
+                      {english
+                        ? "Open full review"
+                        : "Consulter le diagnostic détaillé"}
+                    </button>
+                  </>
+                )}
               </>
             )}
+            <div className="office-text-tools">
+              {[
+                [
+                  "plagiat",
+                  FileSearch,
+                  english ? "Check similarity" : "Vérifier les similitudes",
+                ],
+                [
+                  "humanizer",
+                  Feather,
+                  english ? "Revise a passage" : "Reformuler un passage",
+                ],
+              ].map(([tool, ToolIcon, label]) => (
+                <button
+                  key={tool}
+                  disabled={!!busy || !ready}
+                  onClick={() =>
+                    run(
+                      async () => reviewText(await snapshot(), tool),
+                      english ? "Opening document…" : "Ouverture du document…",
+                    )
+                  }
+                >
+                  <ToolIcon size={15} />
+                  {label}
+                </button>
+              ))}
+            </div>
           </aside>
         )}
       </div>

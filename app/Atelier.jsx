@@ -51,7 +51,13 @@ import {
   matchingGuides,
   profileFor,
 } from "../lib/catalog";
-import { post, extractPdf, stored, download, replaceDraftBlob } from "../lib/client";
+import {
+  post,
+  extractPdf,
+  stored,
+  download,
+  replaceDraftBlob,
+} from "../lib/client";
 import Studio, { KindTabs } from "./Studio";
 import { SelectSection } from "./AcademicProfile";
 import Resources from "./Resources";
@@ -326,8 +332,15 @@ export default function Atelier() {
       E(translate("Choisissez un document DOCX, PPTX ou PDF."));
       return;
     }
-    if (f.size > 10485760) {
-      E(translate("La taille maximale est de 10 Mo."));
+    const reportPdf = extension === "pdf" && k === "report";
+    if (f.size > (reportPdf ? 25 : 10) * 1024 * 1024) {
+      E(
+        translate(
+          reportPdf
+            ? "Le PDF du rapport dépasse 25 Mo."
+            : "La taille maximale est de 10 Mo.",
+        ),
+      );
       return;
     }
     currentRun.current = true;
@@ -528,7 +541,11 @@ export default function Atelier() {
     try {
       const blob = await post(
         "fix",
-        { ...payload, issue: issue.id, answer: answers[issue.id] || "" },
+        {
+          ...payload,
+          issue: issue.id,
+          answer: answers[issue.id] ?? issue.suggestion ?? "",
+        },
         true,
       );
       const suffix = fileEnding(result.k),
@@ -620,18 +637,30 @@ export default function Atelier() {
   }
   async function applyPassage(passage, original, replacement) {
     const source = reviewingDraft;
-    const current = source && await stored("get", source.id);
-    const conflict = "La copie a changé. Rouvrez-la avant d’appliquer la reformulation.";
-    if (!current || current.owner !== owner || current.blob.size !== source.file.size)
+    const current = source && (await stored("get", source.id));
+    const conflict =
+      "La copie a changé. Rouvrez-la avant d’appliquer la reformulation.";
+    if (
+      !current ||
+      current.owner !== owner ||
+      current.blob.size !== source.file.size
+    )
       throw Error(conflict);
     const [draftBuffer, sourceBuffer] = await Promise.all([
       current.blob.arrayBuffer(),
       source.file.arrayBuffer(),
     ]);
-    const bytes = new Uint8Array(draftBuffer), expected = new Uint8Array(sourceBuffer);
+    const bytes = new Uint8Array(draftBuffer),
+      expected = new Uint8Array(sourceBuffer);
     if (!bytes.every((byte, i) => byte === expected[i])) throw Error(conflict);
     const { reviseOfficePassage } = await import("../lib/style-passage");
-    const updated = reviseOfficePassage(bytes, current.kind, passage, original, replacement);
+    const updated = reviseOfficePassage(
+      bytes,
+      current.kind,
+      passage,
+      original,
+      replacement,
+    );
     const blob = new Blob([updated], { type: current.blob.type });
     const saved = await replaceDraftBlob(current, blob);
     setDoc(saved);
@@ -919,8 +948,11 @@ export default function Atelier() {
                       )}
                     </span>
                     <small>
-                      {fileEnding(kind).toUpperCase()}{" "}
-                      {translate("ou PDF · 10 Mo max.")}
+                      {kind === "report" ? (
+                        translate("DOCX · 10 Mo max. / PDF · 25 Mo max.")
+                      ) : (
+                        <>PPTX {translate("ou PDF · 10 Mo max.")}</>
+                      )}
                     </small>
                   </button>
                   {status}
@@ -1038,8 +1070,11 @@ export default function Atelier() {
               selectedFile={reviewingDraft?.file || file}
               applyPassage={reviewingDraft && applyPassage}
               returnToEditor={
-                reviewingDraft && (async () => {
-                  const row = await stored("get", reviewingDraft.id).catch(() => null);
+                reviewingDraft &&
+                (async () => {
+                  const row = await stored("get", reviewingDraft.id).catch(
+                    () => null,
+                  );
                   if (row?.owner === owner) setDoc(row);
                   location.hash = "edition/" + reviewingDraft.id;
                 })
@@ -1145,9 +1180,15 @@ export default function Atelier() {
                   {result.manuals.map((r, i) => (
                     <p key={i}>
                       <b>{r.title}.</b> {r.action}{" "}
-                      <a href={r.url} target="_blank" rel="noreferrer">
-                        {r.source} · {r.reference}
-                      </a>
+                      {r.url ? (
+                        <a href={r.url} target="_blank" rel="noreferrer">
+                          {r.source} · {r.reference}
+                        </a>
+                      ) : (
+                        <span>
+                          {r.source} · {r.reference}
+                        </span>
+                      )}
                     </p>
                   ))}
                 </details>
@@ -1234,9 +1275,18 @@ export default function Atelier() {
                       <div className="applybox">
                         {issue.input && (
                           <label>
-                            {translate("Texte à insérer")}
+                            {issue.original && (
+                              <blockquote>{issue.original}</blockquote>
+                            )}
+                            {issue.original
+                              ? uiLanguage === "en"
+                                ? "Suggested wording"
+                                : "Reformulation proposée"
+                              : translate("Texte à insérer")}
                             <textarea
-                              value={answers[issue.id] || ""}
+                              value={
+                                answers[issue.id] ?? issue.suggestion ?? ""
+                              }
                               rows={3}
                               onChange={(e) =>
                                 U({ ...answers, [issue.id]: e.target.value })
@@ -1254,7 +1304,10 @@ export default function Atelier() {
                             className="primary compact"
                             disabled={
                               !!busy ||
-                              (issue.input && !answers[issue.id]?.trim())
+                              (issue.input &&
+                                !(
+                                  answers[issue.id] ?? issue.suggestion
+                                )?.trim())
                             }
                             onClick={() => fix(issue)}
                           >

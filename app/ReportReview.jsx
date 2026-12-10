@@ -1,0 +1,540 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Crosshair,
+  ClipboardList,
+  CircleDashed,
+  ExternalLink,
+  FileCheck2,
+  ListTree,
+  MapPin,
+  RefreshCw,
+  ScanText,
+} from "lucide-react";
+import { documentHeading } from "../lib/document-language";
+import { interfaceText } from "../lib/interface-copy";
+import { reportEnglish, reportLocation } from "./report-review-copy";
+import "./report-review.css";
+
+const filters = ["all", "structure", "format", "writing"];
+const labels = {
+  fr: {
+    all: "Tout",
+    structure: "Structure",
+    format: "Mise en page",
+    writing: "Rédaction",
+  },
+  en: {
+    all: "All",
+    structure: "Structure",
+    format: "Layout",
+    writing: "Writing",
+  },
+};
+
+function issueCategory(issue) {
+  if (labels.fr[issue.category] && issue.category !== "all")
+    return issue.category;
+  if (/^(margin|font)-/.test(issue.id)) return "format";
+  return "structure";
+}
+
+function Outline({ entries, english, onLocate, disabled }) {
+  const [limit, setLimit] = useState(12);
+  if (!entries.length) return null;
+  return (
+    <details className="rr-outline">
+      <summary>
+        <ListTree size={17} aria-hidden="true" />
+        <span>{english ? "Report outline" : "Plan du rapport"}</span>
+        <ChevronDown size={16} className="rr-chevron" aria-hidden="true" />
+      </summary>
+      <ol>
+        {entries.slice(0, limit).map((entry) => {
+          const number = entry.anchor?.paragraph ?? entry.paragraph;
+          const location = Number.isInteger(number)
+            ? (english ? "Paragraph " : "Paragraphe ") + (number + 1)
+            : "";
+          return (
+            <li key={String(number) + "-" + entry.title}>
+              <button
+                type="button"
+                disabled={disabled || !entry.anchor}
+                onClick={() => onLocate(entry.anchor, location)}
+              >
+                <span>{entry.title}</span>
+                {location && (
+                  <small aria-label={location}>¶ {number + 1}</small>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {entries.length > limit && (
+        <button
+          type="button"
+          className="rr-more"
+          onClick={() => setLimit(limit + 16)}
+        >
+          {english ? "Show more headings" : "Afficher d’autres titres"}{" "}
+          <ChevronDown size={14} />
+        </button>
+      )}
+    </details>
+  );
+}
+
+function Checks({ sections, manuals, english, onLocate, disabled }) {
+  if (!sections.length && !manuals.length) return null;
+  const translate = english ? reportEnglish : interfaceText("fr");
+  return (
+    <details className="rr-outline rr-checks">
+      <summary>
+        <ClipboardList size={17} aria-hidden="true" />
+        <span>
+          {english
+            ? "Sections and manual checks"
+            : "Rubriques et contrôles manuels"}
+        </span>
+        <ChevronDown size={16} className="rr-chevron" aria-hidden="true" />
+      </summary>
+      {sections.length > 0 && (
+        <ul className="rr-check-list">
+          {sections.map((entry, i) => {
+            const status = entry.found
+              ? english
+                ? "Found"
+                : "Repérée"
+              : english
+                ? "To check"
+                : "À vérifier";
+            const title = english
+              ? documentHeading(translate(entry.title), "en")
+              : entry.title;
+            return (
+              <li key={entry.title + i}>
+                {entry.found ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <CircleDashed size={14} aria-hidden="true" />
+                )}
+                {entry.anchor && entry.found ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onLocate(entry.anchor, entry.title)}
+                  >
+                    {title}
+                  </button>
+                ) : (
+                  <span>{title}</span>
+                )}
+                <small>{status}</small>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {manuals.length > 0 && (
+        <div className="rr-manuals">
+          <h4>
+            {english ? "Check in the document" : "À vérifier dans le document"}
+          </h4>
+          <ul>
+            {manuals.map((rule, i) => (
+              <li key={rule.title + i}>
+                <strong>{translate(rule.title)}</strong>
+                <p>{translate(rule.action)}</p>
+                {rule.source && (
+                  <small>
+                    {rule.url ? (
+                      <a href={rule.url} target="_blank" rel="noreferrer">
+                        {rule.source}{" "}
+                        <ExternalLink aria-hidden="true" size={11} />
+                      </a>
+                    ) : (
+                      rule.source
+                    )}
+                    {rule.reference && " · " + rule.reference}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </details>
+  );
+}
+
+function ReviewItem({
+  issue,
+  open,
+  english,
+  answer,
+  setAnswer,
+  onSelect,
+  onLocate,
+  onCorrect,
+  disabled,
+}) {
+  const id = useId();
+  const category = issueCategory(issue);
+  const copy = english && issue.en ? { ...issue, ...issue.en } : issue;
+  const translate = english ? reportEnglish : interfaceText("fr");
+  const original = issue.original ?? issue.before ?? issue.anchor?.text;
+  const hasBefore = category === "writing" && !!original;
+  return (
+    <li className={"rr-item rr-" + category + (open ? " rr-open" : "")}>
+      <button
+        type="button"
+        className="rr-item-toggle"
+        onClick={() => onSelect(issue)}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+      >
+        <span className="rr-item-lead">
+          <span className="rr-dot" aria-hidden="true" />
+          <strong>
+            {english
+              ? documentHeading(translate(copy.title), "en")
+              : copy.title}
+          </strong>
+          <ChevronDown size={16} aria-hidden="true" className="rr-chevron" />
+        </span>
+        <span className="rr-location">
+          <MapPin size={13} aria-hidden="true" />
+          <span>{reportLocation(copy.where, english)}</span>
+        </span>
+      </button>
+      {open && (
+        <div id={id} className="rr-detail">
+          <p className="rr-observed">{translate(copy.observed)}</p>
+          {issue.anchor && (
+            <button
+              type="button"
+              className="rr-locate"
+              disabled={disabled}
+              onClick={() => onLocate(issue.anchor, issue.where)}
+            >
+              <Crosshair size={15} aria-hidden="true" />
+              {english ? "Show in Word" : "Voir dans Word"}
+            </button>
+          )}
+          <p className="rr-action">{translate(copy.action)}</p>
+          {hasBefore && (
+            <div className="rr-before">
+              <strong>{english ? "Original passage" : "Passage actuel"}</strong>
+              <blockquote dir="auto">{original}</blockquote>
+            </div>
+          )}
+          {issue.input && issue.fix && (
+            <label className="rr-edit">
+              {issue.suggestion != null || hasBefore
+                ? english
+                  ? "Proposed wording"
+                  : "Reformulation proposée"
+                : english
+                  ? "Text to insert"
+                  : "Texte à insérer"}
+              <textarea
+                rows={hasBefore ? 4 : 3}
+                dir="auto"
+                value={answer}
+                onChange={(event) => setAnswer(event.target.value)}
+                disabled={disabled}
+              />
+            </label>
+          )}
+          {!!issue.suggestion && (!issue.input || !issue.fix) && (
+            <div className="rr-before rr-proposed">
+              <strong>
+                {english ? "Suggested wording" : "Proposition de rédaction"}
+              </strong>
+              <blockquote dir="auto">{issue.suggestion}</blockquote>
+            </div>
+          )}
+          {issue.source && (
+            <p className="rr-source">
+              <BookOpen
+                size={14}
+                aria-label={english ? "Source" : "Source de la remarque"}
+              />
+              <span>
+                {copy.level && <strong>{translate(copy.level)} · </strong>}
+                {issue.url ? (
+                  <a href={issue.url} target="_blank" rel="noreferrer">
+                    {translate(copy.source)}{" "}
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                ) : (
+                  translate(copy.source)
+                )}
+              </span>
+            </p>
+          )}
+          {issue.fix && (
+            <button
+              type="button"
+              className="rr-apply"
+              disabled={disabled || (issue.input && !answer.trim())}
+              onClick={() => onCorrect(issue)}
+            >
+              <Check size={16} aria-hidden="true" />
+              {english ? "Apply · 1 credit" : "Appliquer · 1 crédit"}
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export default function ReportReview({
+  report,
+  english,
+  selected,
+  onSelect,
+  onLocate,
+  onCorrect,
+  answer = "",
+  setAnswer,
+  busy,
+  stale,
+  ready,
+  onRefresh,
+  locateNotice,
+}) {
+  const [filter, setFilter] = useState("all");
+  const [limit, setLimit] = useState(8);
+  const label = labels[english ? "en" : "fr"];
+  const issues = report?.issues ?? [];
+  const filtered = useMemo(
+    () =>
+      filter === "all"
+        ? issues
+        : issues.filter((issue) => issueCategory(issue) === filter),
+    [filter, issues],
+  );
+  const review = report?.review;
+  const disabled = !!busy || !ready || stale;
+  const counts = [];
+  if (Number.isInteger(review?.paragraphCount)) {
+    const n = review.paragraphCount;
+    counts.push(
+      n +
+        (english
+          ? n === 1
+            ? " paragraph read"
+            : " paragraphs read"
+          : n > 1
+            ? " paragraphes lus"
+            : " paragraphe lu"),
+    );
+  }
+  if (Number.isInteger(review?.chapterCount)) {
+    const n = review.chapterCount;
+    counts.push(
+      n +
+        (english
+          ? n === 1
+            ? " chapter found"
+            : " chapters found"
+          : n > 1
+            ? " chapitres repérés"
+            : " chapitre repéré"),
+    );
+  }
+  if (!report) {
+    return (
+      <section className="rr-review rr-pending" aria-live="polite">
+        <ScanText aria-hidden="true" size={20} />
+        {busy || !ready ? (
+          <span>
+            {english
+              ? "Preparing your report review…"
+              : "Préparation de la relecture…"}
+          </span>
+        ) : (
+          <button type="button" onClick={onRefresh}>
+            {english ? "Review the report" : "Analyser le rapport"}
+          </button>
+        )}
+      </section>
+    );
+  }
+  if (review?.paragraphCount === 0) {
+    return (
+      <section className="rr-review rr-blank" aria-live="polite">
+        <ScanText size={21} aria-hidden="true" />
+        <strong>
+          {english
+            ? "No readable paragraphs yet"
+            : "Aucun paragraphe lisible pour le moment"}
+        </strong>
+        <p>
+          {english
+            ? "Add text in Word, then refresh the review. For a scanned report, run text recognition on the source PDF first."
+            : "Ajoutez du texte dans Word, puis actualisez la relecture. Pour un document scanné, effectuez d’abord une reconnaissance de texte sur le PDF source."}
+        </p>
+        <button
+          type="button"
+          className="rr-more"
+          disabled={!!busy || !ready}
+          onClick={onRefresh}
+        >
+          <RefreshCw size={15} aria-hidden="true" />
+          {english ? "Refresh review" : "Actualiser le diagnostic"}
+        </button>
+      </section>
+    );
+  }
+  return (
+    <section
+      className="rr-review"
+      aria-label={english ? "Report findings" : "Résultats de la relecture"}
+    >
+      <div className="rr-overview">
+        <div className="rr-overview-row">
+          <h3>
+            <b>{issues.length}</b>
+            <span>
+              {english
+                ? issues.length === 1
+                  ? "item to review"
+                  : "items to review"
+                : issues.length > 1
+                  ? "points à examiner"
+                  : "point à examiner"}
+            </span>
+          </h3>
+          <button
+            type="button"
+            className="rr-reload"
+            onClick={onRefresh}
+            disabled={!!busy || !ready}
+            title={english ? "Refresh review" : "Actualiser le diagnostic"}
+            aria-label={english ? "Refresh review" : "Actualiser le diagnostic"}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+          </button>
+        </div>
+        {counts.length > 0 && <p className="rr-counts">{counts.join(" · ")}</p>}
+      </div>
+      {review && (
+        <p className="rr-scope">
+          <BookOpen size={14} aria-hidden="true" />
+          {english
+            ? review.scopeLabelEn ||
+              review.scopeLabel ||
+              "Be Smart writing guidance for this programme."
+            : review.scopeLabel ||
+              "Repères de rédaction de l’atelier pour ce parcours."}
+        </p>
+      )}
+      {review?.converted && (
+        <p className="rr-scope">
+          <ScanText size={14} aria-hidden="true" />
+          {english
+            ? "Text extracted from PDF. The original PDF layout cannot be assessed from this copy."
+            : "Texte extrait d’un PDF. La mise en page du PDF original ne peut pas être évaluée sur cette copie."}
+        </p>
+      )}
+      {stale && (
+        <p className="rr-stale" role="status">
+          {english
+            ? "Your document or programme has changed."
+            : "Le document ou le parcours a changé."}{" "}
+          <button type="button" onClick={onRefresh} disabled={!!busy || !ready}>
+            {english ? "Refresh review" : "Actualiser le diagnostic"}
+          </button>
+        </p>
+      )}
+      <Outline
+        entries={review?.outline || []}
+        english={english}
+        disabled={disabled}
+        onLocate={onLocate}
+      />
+      <Checks
+        sections={review?.checkedSections || []}
+        manuals={report.manuals || []}
+        english={english}
+        onLocate={onLocate}
+        disabled={disabled}
+      />
+      <div
+        className="rr-filters"
+        role="group"
+        aria-label={english ? "Filter review items" : "Filtrer les remarques"}
+      >
+        {filters.map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={filter === key}
+            onClick={() => {
+              setFilter(key);
+              setLimit(8);
+            }}
+          >
+            {label[key]}
+          </button>
+        ))}
+      </div>
+      {locateNotice && (
+        <p className="rr-notice" role="status">
+          {locateNotice}
+        </p>
+      )}
+      {filtered.length ? (
+        <ol className="rr-list">
+          {filtered.slice(0, limit).map((issue) => (
+            <ReviewItem
+              key={issue.id}
+              issue={issue}
+              open={selected === issue.id}
+              {...{
+                english,
+                answer,
+                setAnswer,
+                onSelect,
+                onLocate,
+                onCorrect,
+                disabled,
+              }}
+            />
+          ))}
+        </ol>
+      ) : (
+        <p className="rr-empty" role="status">
+          <FileCheck2 size={18} aria-hidden="true" />
+          {english
+            ? filter === "all"
+              ? "The checks run found no issues."
+              : "No findings in this category."
+            : filter === "all"
+              ? "Les contrôles effectués n’ont relevé aucun écart."
+              : "Aucune remarque dans cette catégorie."}
+        </p>
+      )}
+      {filtered.length > limit && (
+        <button
+          type="button"
+          className="rr-more"
+          onClick={() => setLimit(limit + 12)}
+        >
+          {english ? "Show more" : "Afficher la suite"} (
+          {Math.min(filtered.length, limit)}/{filtered.length})
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      )}
+    </section>
+  );
+}

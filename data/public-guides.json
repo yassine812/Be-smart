@@ -394,7 +394,14 @@
       ],
       "pages": "2 imprimée, §4"
     },
-    "summaryWords": "250 à 300"
+    "summaryWords": "250 à 300",
+    "chapterRules": {
+      "tocMaxLevel": {
+        "value": 3,
+        "reference": "p. 2 imprimée, § 5.2",
+        "level": "required"
+      }
+    }
   },
   {
     "id": "mit-licences-report",
@@ -470,7 +477,14 @@
         "level": "required",
         "type": "manual"
       }
-    ]
+    ],
+    "chapterRules": {
+      "tocAlternative": {
+        "value": "front-summary-or-end-toc",
+        "reference": "p. 25, § 4.3.4",
+        "level": "required"
+      }
+    }
   },
   {
     "id": "mit-licences-slides",
@@ -692,7 +706,8 @@
         "action": "Présentez le projet dans un résumé accompagné de mots-clés.",
         "reference": "art. 12, p. 3",
         "level": "required",
-        "type": "heading"
+        "type": "heading",
+        "position": "front"
       },
       {
         "title": "Table des matières",
@@ -1623,6 +1638,33 @@
       "lineSpacing": 1.5,
       "headingPt": 16,
       "pages": "6 imprimée, PDF p. 9"
+    },
+    "chapterRules": {
+      "sectionOrder": {
+        "value": true,
+        "reference": "§ 3 et 3.1, PDF p. 4–5",
+        "level": "required"
+      },
+      "chapterIntro": {
+        "value": true,
+        "reference": "§ 3.3, PDF p. 7",
+        "level": "advice"
+      },
+      "chapterConclusion": {
+        "value": true,
+        "reference": "§ 3.3, PDF p. 7",
+        "level": "advice"
+      },
+      "headingHierarchy": {
+        "value": true,
+        "reference": "§ 4.1, PDF p. 9",
+        "level": "required"
+      },
+      "tableCaption": {
+        "value": "above",
+        "reference": "§ 4.3, PDF p. 9",
+        "level": "required"
+      }
     }
   }
 ]

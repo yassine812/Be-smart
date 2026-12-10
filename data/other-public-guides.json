@@ -30,6 +30,19 @@
         "type": "manual"
       },
       {
+        "title": "Remerciements",
+        "aliases": [
+          "Remerciement",
+          "Acknowledgements",
+          "Acknowledgments"
+        ],
+        "action": "Remerciez les personnes qui ont contribué au projet dans les pages préparatoires.",
+        "reference": "Tableau 1, PDF p. 1",
+        "type": "heading",
+        "level": "required",
+        "position": "front"
+      },
+      {
         "title": "Résumé",
         "aliases": [
           "Résumé",
@@ -38,7 +51,8 @@
         "action": "Environ 150 mots suffisent pour situer le problème, la démarche et vos principaux résultats.",
         "reference": "p. 1–3, § 3.1.3",
         "level": "required",
-        "type": "heading"
+        "type": "heading",
+        "position": "front"
       },
       {
         "title": "Sommaire",
@@ -118,7 +132,14 @@
       "lineSpacing": 1.5,
       "pages": "6"
     },
-    "schoolId": "atofu-8445"
+    "schoolId": "atofu-8445",
+    "chapterRules": {
+      "sectionOrder": {
+        "value": true,
+        "reference": "Tableau 1, PDF p. 1–2",
+        "level": "required"
+      }
+    }
   },
   {
     "id": "issig-gabes-soins-report",
@@ -192,7 +213,14 @@
         "type": "manual"
       }
     ],
-    "schoolId": "atofu-7701"
+    "schoolId": "atofu-7701",
+    "chapterRules": {
+      "tocMaxLevel": {
+        "value": 3,
+        "reference": "p. 1, § 2.3",
+        "level": "required"
+      }
+    }
   },
   {
     "id": "esprit-ingenieur-jour-depot",

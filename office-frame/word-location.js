@@ -1,0 +1,91 @@
+const mark = "be-smart-review";
+const sourceText = (value) => value.replace(/[\t\r\n\uFFFC]/gu, "").trim();
+
+// Word stores tabs, breaks and drawings as nodes between its text runs. The
+// diagnostic reads the runs; the editor also exposes these nodes as characters.
+function matchingParagraphs(editor, expected, partial) {
+  if (!expected) return [];
+  const candidates = new Map();
+  const probes = new Set();
+  for (const paragraph of editor.getParagraphs({ fields: "result" })) {
+    const actual = sourceText(paragraph.acceptedText);
+    if (partial ? !actual.includes(expected) : actual !== expected) continue;
+    const words = paragraph.acceptedText.match(/[^\s\uFFFC]+/gu);
+    if (!words?.length) continue;
+    candidates.set(paragraph.blockId, paragraph);
+    // A short, contiguous piece of the model text can be found even when a
+    // tab, field or drawing splits what was concatenated from the XML runs.
+    probes.add(
+      words.reduce((a, b) => (a.length >= b.length ? a : b)).slice(0, 80),
+    );
+  }
+  const matches = new Map();
+  for (const probe of probes) {
+    for (const hit of editor.findMatches(probe, { matchCase: true })) {
+      const paragraph = candidates.get(hit.blockId);
+      if (paragraph && (!hit.scope || hit.scope.kind === "body"))
+        matches.set(hit.blockId, { index: hit.paragraphIndex, paragraph });
+    }
+  }
+  return [...matches.values()].sort((a, b) => a.index - b.index);
+}
+
+export function focusReportLocation(editor, where, anchor) {
+  editor.clearHighlights(mark);
+  let match;
+  if (anchor) {
+    if (
+      !Number.isInteger(anchor.paragraph) ||
+      anchor.paragraph < 0 ||
+      typeof anchor.text !== "string"
+    )
+      return false;
+    const candidates = matchingParagraphs(
+      editor,
+      sourceText(anchor.text),
+      false,
+    );
+    match = candidates[anchor.occurrence ?? 0];
+    if (
+      !match ||
+      match.index !== anchor.paragraph ||
+      (anchor.occurrence == null && candidates.length !== 1)
+    )
+      return false;
+  } else {
+    const excerpt = where
+      ?.match(/«\s*([\s\S]+)\s*»/u)?.[1]
+      ?.trim()
+      .replace(/…$/u, "");
+    if (!excerpt) return false;
+    const candidates = matchingParagraphs(editor, sourceText(excerpt), true);
+    if (candidates.length !== 1) return false;
+    [match] = candidates;
+  }
+  const { blockId, text } = match.paragraph;
+  if (
+    !editor.scrollToBlock(blockId, {
+      block: "centerIfNeeded",
+      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
+        ?.matches
+        ? "instant"
+        : "smooth",
+      offsetPx: 24,
+    })
+  )
+    return false;
+  if (text.length) {
+    editor.setHighlights(
+      mark,
+      [{ blockId, start: 0, length: text.length, expectedText: text }],
+      {
+        color: "rgba(126, 87, 221, 0.24)",
+      },
+    );
+  }
+  return true;
+}
+
+export function clearReportLocation(editor) {
+  editor.clearHighlights(mark);
+}
