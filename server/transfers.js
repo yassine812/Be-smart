@@ -1,5 +1,5 @@
 import { failure } from "../lib/billing.js";
-import { sqlClient, studentId } from "./vercel-platform.js";
+import { sqlClient, studentId, requestOrigin } from "./vercel-platform.js";
 
 const chunkBytes = 512 * 1024;
 const partLimit = 20;
@@ -13,7 +13,10 @@ async function remove(db, student, id) {
 export async function transferEndpoint(req) {
   try {
     const url = new URL(req.url);
-    if (req.headers.get("origin") && req.headers.get("origin") !== url.origin)
+    if (
+      req.headers.get("origin") &&
+      req.headers.get("origin") !== requestOrigin(req)
+    )
       throw failure("Origine non autorisée.", 403);
     const student = await studentId(req);
     if (!student)

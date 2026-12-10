@@ -5,7 +5,13 @@ import {
   evidence,
   writingSystem,
 } from "../../../../lib/drafting.js";
-import { env, ownAccounts, studentId, attachUpload } from "#be-smart-platform";
+import {
+  env,
+  ownAccounts,
+  studentId,
+  attachUpload,
+  requestOrigin,
+} from "#be-smart-platform";
 import {
   validSelection,
   profileFor,
@@ -195,11 +201,8 @@ export async function POST(req, ctx) {
   try {
     const { action } = await ctx.params,
       id = await studentId(req);
-    const origin = new URL(req.url).origin;
-    if (
-      req.headers.get("origin") &&
-      new URL(req.headers.get("origin")).host !== new URL(req.url).host
-    )
+    const origin = requestOrigin(req);
+    if (req.headers.get("origin") && req.headers.get("origin") !== origin)
       throw failure("Origine non autorisée.", 403);
     if (
       ![

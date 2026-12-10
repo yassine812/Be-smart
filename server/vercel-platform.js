@@ -3,6 +3,11 @@ import { LibsqlDialect } from "@libsql/kysely-libsql";
 import { betterAuth } from "better-auth";
 
 export const ownAccounts = true;
+export function requestOrigin(req) {
+  const url = new URL(req.url);
+  const host = req.headers.get("host") || url.host;
+  return (process.env.VERCEL ? "https:" : url.protocol) + "//" + host;
+}
 let database, auth;
 export function sqlClient() {
   if (!database) {
