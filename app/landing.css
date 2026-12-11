@@ -23,8 +23,8 @@
   color: var(--bs-ink);
 }
 .bs-wrap {
-  width: min(1232px, calc(100% - clamp(40px, 9vw, 150px)));
-  margin-inline: auto;
+  width: 100%;
+  padding-inline: clamp(18px, 4vw, 80px);
 }
 .bs-header {
   border-bottom: 1px solid var(--bs-line);
@@ -925,9 +925,6 @@ main.bs-main {
   }
 }
 @media (max-width: 460px) {
-  .bs-wrap {
-    width: calc(100% - 36px);
-  }
   .bs-cards {
     grid-template-columns: 1fr;
   }

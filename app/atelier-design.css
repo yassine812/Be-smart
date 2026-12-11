@@ -14,18 +14,12 @@
   --bs-line: #e5e0ee;
 }
 .bs-header {
-  background: #f8f6fd;
-  border: 0;
-  padding: 15px 0 12px;
+  background: white;
+  border-bottom: 1px solid var(--bs-line);
 }
 .bs-headrow {
-  width: min(1300px, calc(100% - 54px));
-  min-height: 66px;
-  background: #fff;
-  border: 1px solid #e0dae9;
-  border-radius: 22px;
-  padding: 8px 12px 8px 22px;
-  box-shadow: 0 4px 14px #392b5810;
+  min-height: 72px;
+  padding-block: 8px;
 }
 .bs-nav {
   gap: 3px;
@@ -62,17 +56,11 @@
   gap: 8px;
   min-height: 42px;
 }
-.home-stage {
-  background: #f8f6fd;
-  padding: 0 clamp(15px, 2.1vw, 38px) 12px;
-}
 .bs-hero {
   overflow: hidden;
   isolation: isolate;
   position: relative;
-  width: min(1394px, 100%);
-  padding: clamp(39px, 4.15vw, 64px) clamp(28px, 5.7vw, 87px);
-  border-radius: 32px;
+  padding-block: clamp(39px, 4.15vw, 64px);
   gap: clamp(26px, 4vw, 66px);
   background:
     radial-gradient(ellipse at 63% 95%, #51446e 0, transparent 45%),
@@ -93,7 +81,7 @@
 }
 .bs .bs-hero h1 {
   color: white;
-  font-size: clamp(61px, 6vw, 91px);
+  font-size: clamp(61px, 6vw, 110px);
   line-height: 0.98;
   letter-spacing: -0.075em;
 }
@@ -141,6 +129,7 @@
 }
 .bs-photo {
   aspect-ratio: 1.47;
+  max-height: 600px;
   border-radius: 22px 52px 22px 52px;
   box-shadow: 0 13px 35px #150c2a40;
 }
@@ -415,22 +404,14 @@
   .bs-nav a {
     padding: 7px 9px;
   }
-  .bs-hero {
-    padding-inline: 38px;
-  }
   .home-editors-heading > a {
     max-width: 240px;
   }
 }
 @media (max-width: 760px) {
-  .bs-header {
-    padding: 9px 0;
-  }
   .bs-headrow {
     min-height: 57px;
-    padding: 6px 9px 6px 13px;
-    width: calc(100% - 24px);
-    border-radius: 17px;
+    padding-block: 6px;
   }
   .bs .bs-nav-open {
     padding: 8px;
@@ -440,14 +421,9 @@
   .bs .bs-nav-open a {
     padding: 11px;
   }
-  .home-stage {
-    padding: 0 10px 10px;
-  }
   .bs-hero {
-    width: 100%;
-    padding: 31px 24px 34px;
+    padding-block: 31px 34px;
     gap: 24px;
-    border-radius: 22px;
   }
   .bs .bs-hero h1 {
     font-size: clamp(52px, 10vw, 74px);
@@ -482,7 +458,7 @@
 }
 @media (max-width: 440px) {
   .bs-hero {
-    padding: 26px 19px 27px;
+    padding-block: 26px 27px;
   }
   .bs .bs-hero h1 {
     font-size: clamp(45px, 12vw, 59px);
@@ -1039,7 +1015,6 @@
 }
 @media (min-width: 761px) and (max-width: 850px) {
   .bs-headrow {
-    width: calc(100% - 20px);
     gap: 6px;
     padding-inline: 8px;
   }
