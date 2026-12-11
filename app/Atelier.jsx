@@ -146,7 +146,6 @@ export default function Atelier() {
     [note, N] = useState(""),
     [progress, Z] = useState(0);
   const navigationDraft = useRef(null);
-  const resumeAfterLogin = useRef(null);
   const input = useRef(),
     dialog = useRef(),
     currentRun = useRef(false);
@@ -249,13 +248,7 @@ export default function Atelier() {
     if (!modal) return;
     const el = dialog.current;
     el?.showModal();
-    return () => {
-      el?.close();
-      if (modal === "login") {
-        resumeAfterLogin.current?.(null);
-        resumeAfterLogin.current = null;
-      }
-    };
+    return () => el?.close();
   }, [modal]);
   const openDocumentMatches =
     doc?.id === docId && (doc?.owner === owner || doc?.owner === "visiteur");
@@ -555,16 +548,6 @@ export default function Atelier() {
       E(e.message);
     }
   }
-  function handleError(e) {
-    if (e.status === 401) {
-      Q("login");
-      if (e.resume)
-        return new Promise((resolve) => {
-          resumeAfterLogin.current?.(null);
-          resumeAfterLogin.current = resolve;
-        });
-    }
-  }
   async function fix(issue) {
     if (busy || currentRun.current) return;
     currentRun.current = true;
@@ -615,7 +598,6 @@ export default function Atelier() {
       );
     } catch (e) {
       E(e.message);
-      handleError(e);
     } finally {
       B("");
       currentRun.current = false;
@@ -812,7 +794,6 @@ export default function Atelier() {
                 openAnother={(f) =>
                   startEditor(f, doc.kind, doc.section, doc.track)
                 }
-                onAuthRequired={handleError}
                 history={() => history(owner)}
                 detail={(f, k, s, t) => analyze(f, k, s, t, false, doc.id)}
                 reviewText={(file, tool) => {
@@ -1010,7 +991,7 @@ export default function Atelier() {
           {view === "studio" && accountReady && (
             <Studio
               uiLanguage={uiLanguage}
-              {...{ section, track, kind, account, save, handleError }}
+              {...{ section, track, kind, account, save }}
               change={choose}
               setKind={chooseKind}
             />
@@ -1037,7 +1018,6 @@ export default function Atelier() {
                   location.hash = "edition/" + reviewingDraft.id;
                 })
               }
-              handleError={handleError}
             />
           )}
           {view === "guides" && (
@@ -1404,11 +1384,8 @@ export default function Atelier() {
                 const updated = await refresh();
                 if (!updated?.signed)
                   throw new Error(translate("Connexion interrompue."));
-                const resume = resumeAfterLogin.current;
-                resumeAfterLogin.current = null;
                 Q("");
                 E("");
-                resume?.(updated.account);
               }}
             />
           ) : (

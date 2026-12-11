@@ -2,7 +2,7 @@
 
 Application en français et en anglais pour les étudiants des établissements tunisiens. Elle analyse un rapport Word, une présentation PowerPoint ou le texte d’un PDF. Une correction Word ou PowerPoint modifie une copie du fichier importé. Pour un PDF, l’export reconstruit un document Office à partir du texte extrait. Les PDF scannés nécessitent une reconnaissance de texte préalable.
 
-Les fichiers DOCX et PPTX s’ouvrent dans deux éditeurs en français. L’éditeur de rapport propose les pages, les styles, les tableaux et les illustrations. L’éditeur de présentation propose les miniatures, les objets et les notes. Les modifications manuelles sont enregistrées sur cet appareil. Les comptes étudiants peuvent appliquer des corrections et générer des rapports ou des présentations sans limite d’utilisations. Le panneau « Diagnostic PFE » analyse la version en cours et permet d’appliquer les corrections proposées avant de télécharger une copie.
+Les fichiers DOCX et PPTX s’ouvrent dans deux éditeurs en français. L’éditeur de rapport propose les pages, les styles, les tableaux et les illustrations. L’éditeur de présentation propose les miniatures, les objets et les notes. Les modifications manuelles sont enregistrées sur cet appareil. Les étudiants peuvent appliquer des corrections et générer des rapports ou des présentations en mode invité, sans inscription. La fiche approuvée du studio invité reste rattachée à son onglet. Le panneau « Diagnostic PFE » analyse la version en cours et permet d’appliquer les corrections proposées avant de télécharger une copie.
 
 ## Démarrer en local
 
@@ -23,7 +23,7 @@ La migration initialise une nouvelle base. Pour les démarrages suivants, utilis
 
 Le projet Vercel utilise Next.js et la commande `npm run build:vercel`. Les comptes Be Smart utilisent Better Auth. La base SQLite Turso conserve les sessions et les validations du studio. Configurez `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` et une valeur aléatoire d’au moins 32 caractères pour `BETTER_AUTH_SECRET` dans les variables de production. Vercel fournit le domaine de production. Pour une exécution locale ou un domaine personnalisé, définissez `BETTER_AUTH_URL`. Le build applique les migrations avant de compiler.
 
-Sur Vercel, les gros fichiers Office sont analysés dans le navigateur. Pour la correction ou la transcription de plus de 3,5 Mio, le client transfère des fragments rattachés au compte. Le serveur les supprime après reconstitution. Les fragments de transferts interrompus expirent après dix minutes et sont purgés lors d’un transfert ultérieur.
+Sur Vercel, les gros fichiers Office sont analysés dans le navigateur. Pour la correction ou la transcription de plus de 3,5 Mio, le client transfère des fragments rattachés au compte ou à la session invitée de correction. Le serveur les supprime après reconstitution. Les fragments de transferts interrompus expirent après dix minutes et sont purgés lors d’un transfert ultérieur.
 
 ## Guides et périmètre
 

@@ -1,3 +1,4 @@
+import { guestOwner } from "../lib/guest-workspace.js";
 import { failure } from "../lib/http-error.js";
 import { sqlClient, studentId, requestOrigin } from "./vercel-platform.js";
 
@@ -18,9 +19,8 @@ export async function transferEndpoint(req) {
       req.headers.get("origin") !== requestOrigin(req)
     )
       throw failure("Origine non autorisée.", 403);
-    const student = await studentId(req);
-    if (!student)
-      throw failure("Connectez-vous pour utiliser votre compte.", 401);
+    const student = (await studentId(req)) || (await guestOwner(req));
+    if (!student) throw failure("Session de transfert manquante.", 400);
     const id = url.searchParams.get("id"),
       part = Number(url.searchParams.get("part"));
     if (!validId(id)) throw failure("Transfert invalide.");

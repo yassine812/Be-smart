@@ -40,6 +40,7 @@ import {
   makeReport,
   presentationContent,
 } from "../../../../lib/export.js";
+import { guestOwner } from "../../../../lib/guest-workspace.js";
 import { failure } from "../../../../lib/http-error.js";
 export const dynamic = "force-dynamic";
 const send = (x, status = 200) =>
@@ -63,8 +64,8 @@ async function ready(request) {
     signed: !!id,
     ownAccounts,
     account: id ? await hash(id) : null,
-    cloudAI: !!env.GROQ_API_KEY,
-    webScan: !!env.QUETEXT_API_KEY,
+    cloudAI: !!id && !!env.GROQ_API_KEY,
+    webScan: !!id && !!env.QUETEXT_API_KEY,
   };
 }
 export async function GET(req) {
@@ -236,7 +237,10 @@ export async function POST(req, ctx) {
       ].includes(action)
     )
       throw failure("Action inconnue.", 404);
-    if (!id && !["inspect", "wiki"].includes(action))
+    if (
+      !id &&
+      !["inspect", "wiki", "fix", "approve", "generate"].includes(action)
+    )
       throw failure(
         "Connectez-vous à votre compte Be Smart pour continuer.",
         401,
@@ -247,7 +251,8 @@ export async function POST(req, ctx) {
       kind = f.get("kind"),
       section = f.get("section"),
       track = f.get("track");
-    if (f.has("upload")) await attachUpload(f, id, action);
+    if (f.has("upload"))
+      await attachUpload(f, id || (await guestOwner(req)), action);
     if (action === "wiki") return send(await wikipedia(f));
     if (action === "web-start" || action === "web-status")
       return send(await webScan(env, id, f, action, hash));
@@ -397,7 +402,10 @@ export async function POST(req, ctx) {
     let bytes;
     if (action === "generate" || action === "approve") {
       const b = validBrief(JSON.parse(f.get("brief") || "{}"), section);
-      await approval(f, id, section, track, b, action === "approve");
+      const owner = id || (await guestOwner(req));
+      if (!owner)
+        throw failure("Rouvrez le studio pour reprendre votre projet.", 409);
+      await approval(f, owner, section, track, b, action === "approve");
       if (action === "approve") return send({ approved: true });
       if (
         kind === "report" &&

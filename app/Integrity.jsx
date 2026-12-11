@@ -328,7 +328,6 @@ function Plagiarism({
   loadFile,
   clearFile,
   fileBusy,
-  handleError,
 }) {
   const t = interfaceText(uiLanguage);
   const [text, T] = useState(""),
@@ -490,7 +489,6 @@ function Plagiarism({
     } catch (ex) {
       if (owned.current && !signal.aborted) {
         E(ex.message || t("La comparaison a échoué."));
-        handleError(ex);
       }
     } finally {
       ctl.current = null;
@@ -727,7 +725,6 @@ function Humanizer({
   clearFile,
   fileBusy,
   applyPassage,
-  handleError,
 }) {
   const t = interfaceText(uiLanguage);
   const english = uiLanguage === "en";
@@ -807,7 +804,6 @@ function Humanizer({
     } catch (ex) {
       if (!c.signal.aborted) {
         E(ex.message);
-        handleError(ex);
       }
     } finally {
       ctl.current = null;
@@ -1012,7 +1008,9 @@ function Humanizer({
                 {applyPassage && out !== text && (
                   <button className="primary" disabled={locked} onClick={apply}>
                     <Check />
-                    {english ? "Apply and open the document" : "Appliquer et ouvrir le document"}
+                    {english
+                      ? "Apply and open the document"
+                      : "Appliquer et ouvrir le document"}
                   </button>
                 )}
                 <button className="outline compact" onClick={copy}>
@@ -1064,7 +1062,6 @@ export default function Integrity({
   selectedFile,
   applyPassage,
   returnToEditor,
-  handleError,
 }) {
   const t = interfaceText(uiLanguage);
   const [doc, D] = useState(null),
@@ -1102,7 +1099,6 @@ export default function Integrity({
       E("");
     },
     fileBusy: busy,
-    handleError,
   };
   return (
     <>

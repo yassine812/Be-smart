@@ -196,7 +196,6 @@ function Conversation({
   setKind,
   account,
   save,
-  handleError,
 }) {
   const english = language === "en";
   const report = kind === "report";
@@ -778,7 +777,6 @@ function Conversation({
     } catch (ex) {
       E(ex.message);
       if (ex.status === 409) setC((p) => ({ ...p, signature: "" }));
-      handleError(ex);
     } finally {
       lock.current = false;
       B("");

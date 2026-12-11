@@ -47,7 +47,6 @@ export default function OfficeWorkspace({
   owner,
   leave,
   openAnother,
-  onAuthRequired,
   history,
   detail,
   reviewText,
@@ -226,7 +225,6 @@ export default function OfficeWorkspace({
       await task();
     } catch (e) {
       update(setError, e.message);
-      onAuthRequired(e);
     } finally {
       locked.current = false;
       update(setBusy, "");
@@ -307,16 +305,6 @@ export default function OfficeWorkspace({
     boot,
   ]);
   async function correct(issue, proposal) {
-    if (owner === "visiteur") {
-      const account = await onAuthRequired(
-        Object.assign(Error("Connexion requise"), {
-          status: 401,
-          resume: true,
-        }),
-      );
-      if (!account || !active.current) return false;
-      draftOwner.current = account;
-    }
     let applied = false;
     await run(
       async () => {
