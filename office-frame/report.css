@@ -1,0 +1,121 @@
+.word-desk {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #f4f5f8;
+}
+.word-desk > .docx-editor {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 0 !important;
+}
+.report-ribbon {
+  flex: none;
+  background: #fff;
+  border-bottom: 1px solid #dcdbe4;
+  color: #302940;
+  font: 13px/1.4 system-ui;
+}
+.ribbon-tabs,
+.ribbon-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px clamp(8px, 2vw, 24px);
+  overflow-x: auto;
+}
+.ribbon-tabs {
+  color: #69538b;
+  border-bottom: 1px solid #f0edf4;
+  background: #fbfaff;
+}
+.report-ribbon button {
+  border: 0;
+  background: none;
+  color: #4a4356;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 5px 9px;
+  border-radius: 5px;
+}
+.ribbon-tabs button[aria-pressed="true"] {
+  font-weight: 650;
+  background: #ece6f9;
+  color: #503087;
+}
+.ribbon-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.report-ribbon button:hover {
+  background: #f0ecf7;
+}
+.report-ribbon button:disabled {
+  opacity: 0.55;
+}
+.report-ribbon small {
+  padding-inline: 14px;
+  color: #6d3c21;
+}
+.bs-passage-mark {
+  outline: 2px solid #8552d6;
+  border-radius: 3px;
+}
+html.bs-cover-focus [data-page-index="0"].docx-page {
+  outline: 4px solid #8452d1;
+  outline-offset: -5px;
+}
+html.bs-point-mode .docx-page,
+html.bs-point-mode .docx-page * {
+  cursor: crosshair !important;
+}
+
+.bs-menu-start,
+.bs-menu-start + div > span:first-child {
+  display: none;
+}
+.word-desk div:has(> .bs-menu-start) {
+  flex-wrap: wrap;
+  align-items: center !important;
+  gap: 2px 12px !important;
+  padding-block: 2px !important;
+}
+.word-desk .report-ribbon {
+  display: contents;
+}
+.ribbon-tabs {
+  border: 0;
+  border-left: 1px solid #e3dfea;
+  padding: 2px 8px;
+  background: transparent;
+  max-width: 100%;
+  min-width: 0;
+}
+.ribbon-actions {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid #ebe7f1;
+  padding: 5px 0 0;
+  background: white;
+}
+@media (max-width: 600px) {
+  .word-desk div:has(> .bs-menu-start) {
+    gap: 2px !important;
+  }
+  .ribbon-tabs {
+    border: 0;
+    padding-left: 0;
+  }
+  .ribbon-actions,
+  .ribbon-tabs {
+    scrollbar-width: thin;
+  }
+  .report-ribbon button {
+    padding: 4px 6px;
+  }
+}

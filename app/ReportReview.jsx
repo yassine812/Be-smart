@@ -3,6 +3,11 @@
 import { useId, useMemo, useState } from "react";
 import {
   BookOpen,
+  Palette,
+  Type,
+  AlignLeft,
+  MessagesSquare,
+  ArrowLeft,
   Check,
   ChevronDown,
   ChevronRight,
@@ -23,24 +28,20 @@ import { reportEnglish, reportLocation } from "./report-review-copy";
 import HeadingReview from "./HeadingReview";
 import "./report-review.css";
 
-const filters = ["all", "structure", "format", "writing"];
-const labels = {
-  fr: {
-    all: "Tout",
-    structure: "Structure",
-    format: "Mise en page",
-    writing: "Rédaction",
-  },
-  en: {
-    all: "All",
-    structure: "Structure",
-    format: "Layout",
-    writing: "Writing",
-  },
-};
-
+const categories = [
+  ["cover", "Couverture", "Cover", Palette],
+  ["structure", "Plan et rubriques", "Structure", ListTree],
+  ["numbering", "Numérotation", "Numbering", ListOrdered],
+  ["format", "Typographie et mise en page", "Typography & layout", Type],
+  ["writing", "Rédaction", "Writing", AlignLeft],
+];
+function groupFor(issue) {
+  return ["cover", "numbering"].includes(issue.group)
+    ? issue.group
+    : issueCategory(issue);
+}
 function issueCategory(issue) {
-  if (labels.fr[issue.category] && issue.category !== "all")
+  if (["structure", "format", "writing"].includes(issue.category))
     return issue.category;
   if (/^(margin|font)-/.test(issue.id)) return "format";
   return "structure";
@@ -297,6 +298,7 @@ function ReviewItem({
   onLocate,
   onCorrect,
   disabled,
+  onDiscuss,
 }) {
   const id = useId();
   const category = issueCategory(issue);
@@ -332,6 +334,9 @@ function ReviewItem({
       </button>
       {open && (
         <div id={id} className="rr-detail">
+          <strong className="rr-caption">
+            {english ? "What I found" : "Constat"}
+          </strong>
           <p className="rr-observed">{translate(copy.observed)}</p>
           {issue.anchor && (
             <button
@@ -344,6 +349,9 @@ function ReviewItem({
               {english ? "Show passage" : "Voir le passage"}
             </button>
           )}
+          <strong className="rr-caption">
+            {english ? "What to do" : "À faire"}
+          </strong>
           <p className="rr-action">{translate(copy.action)}</p>
           {hasBefore && (
             <div className="rr-before">
@@ -396,6 +404,15 @@ function ReviewItem({
               </span>
             </p>
           )}
+          <button
+            className="rr-locate"
+            type="button"
+            disabled={disabled}
+            onClick={() => onDiscuss(issue)}
+          >
+            <MessagesSquare size={15} />
+            {english ? "Discuss this finding" : "Discuter de ce point"}
+          </button>
           {issue.fix && (
             <button
               type="button"
@@ -430,30 +447,44 @@ export default function ReportReview({
   ready,
   onRefresh,
   locateNotice,
+  onDiscuss,
 }) {
-  const [filter, setFilter] = useState("all");
-  const [limit, setLimit] = useState(8);
-  const label = labels[english ? "en" : "fr"];
   const issues = report?.issues ?? [];
-  const filtered = useMemo(
-    () =>
-      filter === "all"
-        ? issues
-        : issues.filter((issue) => issueCategory(issue) === filter),
-    [filter, issues],
+  const [filter, setFilter] = useState(() => {
+    const focused = issues.find((issue) => issue.id === selected);
+    return focused ? groupFor(focused) : null;
+  });
+  const [limit, setLimit] = useState(() =>
+    Math.max(
+      8,
+      issues
+        .filter((issue) => groupFor(issue) === filter)
+        .findIndex((issue) => issue.id === selected) + 1,
+    ),
   );
+  const groups = useMemo(
+    () =>
+      Object.fromEntries(
+        categories.map(([id]) => [
+          id,
+          issues.filter((issue) => groupFor(issue) === id),
+        ]),
+      ),
+    [issues],
+  );
+  const filtered = filter ? groups[filter] : groups.cover.slice(0, 1);
   const review = report?.review;
   const disabled = !!busy || !ready || stale;
   function showIssue(id) {
     const issue = issues.find((x) => x.id === id);
     if (!issue) return;
-    const category = issueCategory(issue);
+    const category = groupFor(issue);
     setFilter(category);
     setLimit(
       Math.max(
         8,
         issues
-          .filter((x) => issueCategory(x) === category)
+          .filter((x) => groupFor(x) === category)
           .findIndex((x) => x.id === id) + 1,
       ),
     );
@@ -608,59 +639,44 @@ export default function ReportReview({
           </button>
         </p>
       )}
-      {review?.numbering && (
-        <NumberingReview
-          summary={review.numbering}
-          issues={issues.filter((i) => i.group === "numbering")}
-          english={english}
-          onIssue={showIssue}
-          disabled={disabled}
-        />
-      )}
-      {(!review?.converted || review.measuredPdf) && (
-        <HeadingReview
-          titles={review?.titles}
-          onEdit={onEdit}
-          guide={review?.headingGuide}
-          english={english}
-          original={original}
-          disabled={disabled}
-          onLocate={onLocate}
-          onIssue={showIssue}
-        />
-      )}
-      <Outline
-        entries={review?.outline || []}
-        english={english}
-        disabled={disabled}
-        onLocate={onLocate}
-      />
-      <Checks
-        sections={review?.checkedSections || []}
-        manuals={report.manuals || []}
-        english={english}
-        onLocate={onLocate}
-        disabled={disabled}
-      />
-      <div
-        className="rr-filters"
-        role="group"
-        aria-label={english ? "Filter review items" : "Filtrer les remarques"}
-      >
-        {filters.map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filter === key}
-            onClick={() => {
-              setFilter(key);
-              setLimit(8);
-            }}
-          >
-            {label[key]}
+      {!filter ? (
+        <div
+          className="review-categories"
+          aria-label={
+            english ? "Review categories" : "Catégories du diagnostic"
+          }
+        >
+          {categories.map(([id, fr, en, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              data-group={id}
+              onClick={() => {
+                setFilter(id);
+                setLimit(8);
+              }}
+            >
+              <span className="category-icon">
+                <Icon size={17} />
+              </span>
+              <strong>{english ? en : fr}</strong>
+              <b>{groups[id].length}</b>
+              <ChevronRight size={14} />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="category-heading">
+          <button type="button" onClick={() => setFilter(null)}>
+            <ArrowLeft size={15} />
+            {english ? "Categories" : "Catégories"}
           </button>
-        ))}
-      </div>
+          <strong>
+            {categories.find((x) => x[0] === filter)[english ? 2 : 1]} ·{" "}
+            {filtered.length}
+          </strong>
+        </div>
+      )}
       {locateNotice && (
         <p className="rr-notice" role="status">
           {locateNotice}
@@ -673,6 +689,7 @@ export default function ReportReview({
               key={issue.id}
               issue={issue}
               open={selected === issue.id}
+              onDiscuss={onDiscuss}
               {...{
                 english,
                 answer,
@@ -686,16 +703,18 @@ export default function ReportReview({
           ))}
         </ol>
       ) : (
-        <p className="rr-empty" role="status">
-          <FileCheck2 size={18} aria-hidden="true" />
-          {english
-            ? filter === "all"
-              ? "The checks run found no issues."
-              : "No findings in this category."
-            : filter === "all"
-              ? "Les contrôles effectués n’ont relevé aucun écart."
-              : "Aucune remarque dans cette catégorie."}
-        </p>
+        (filter || !issues.length) && (
+          <p className="rr-empty" role="status">
+            <FileCheck2 size={18} aria-hidden="true" />
+            {english
+              ? !filter
+                ? "The checks run found no issues."
+                : "No findings in this category."
+              : !filter
+                ? "Les contrôles effectués n’ont relevé aucun écart."
+                : "Aucune remarque dans cette catégorie."}
+          </p>
+        )
       )}
       {filtered.length > limit && (
         <button
@@ -708,6 +727,48 @@ export default function ReportReview({
           <ChevronRight size={15} aria-hidden="true" />
         </button>
       )}
+      <details className="review-reference">
+        <summary>
+          <BookOpen size={15} />
+          {english
+            ? "Outline, headings and checks"
+            : "Plan, titres et contrôles détaillés"}
+        </summary>
+        {review?.numbering && (
+          <NumberingReview
+            summary={review.numbering}
+            issues={issues.filter((i) => i.group === "numbering")}
+            english={english}
+            onIssue={showIssue}
+            disabled={disabled}
+          />
+        )}
+        {(!review?.converted || review.measuredPdf) && (
+          <HeadingReview
+            titles={review?.titles}
+            onEdit={onEdit}
+            guide={review?.headingGuide}
+            english={english}
+            original={original}
+            disabled={disabled}
+            onLocate={onLocate}
+            onIssue={showIssue}
+          />
+        )}
+        <Outline
+          entries={review?.outline || []}
+          english={english}
+          disabled={disabled}
+          onLocate={onLocate}
+        />
+        <Checks
+          sections={review?.checkedSections || []}
+          manuals={report.manuals || []}
+          english={english}
+          onLocate={onLocate}
+          disabled={disabled}
+        />
+      </details>
     </section>
   );
 }

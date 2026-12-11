@@ -31,9 +31,25 @@ function matchingParagraphs(editor, expected, partial) {
 }
 
 export function focusReportLocation(editor, where, anchor, edit = false) {
-  editor.clearHighlights(mark);
+  clearReportLocation(editor);
+  if (anchor?.region === "cover" && anchor.page === 1) {
+    const shown = editor.scrollToPage(1);
+    if (shown)
+      globalThis.document?.documentElement.classList.add("bs-cover-focus");
+    return shown;
+  }
   let match;
-  if (anchor) {
+  if (anchor?.blockId && anchor.text) {
+    const paragraph = editor.getParagraphText(anchor.blockId, {
+      fields: "result",
+    });
+    if (
+      !paragraph ||
+      sourceText(paragraph.acceptedText) !== sourceText(anchor.text)
+    )
+      return false;
+    match = { paragraph };
+  } else if (anchor) {
     if (
       !Number.isInteger(anchor.paragraph) ||
       anchor.paragraph < 0 ||
@@ -48,7 +64,7 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
     match = candidates[anchor.occurrence ?? 0];
     if (
       !match ||
-      match.index !== anchor.paragraph ||
+      (match.index !== anchor.paragraph && candidates.length !== 1) ||
       (anchor.occurrence == null && candidates.length !== 1)
     )
       return false;
@@ -86,12 +102,15 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
       return editor.selectMatch(range).ok;
     }
     editor.setHighlights(mark, [range], {
-      color: "rgba(126, 87, 221, 0.24)",
+      color: "rgba(155, 107, 241, 0.23)",
+      className: "bs-passage-mark",
+      priority: 20,
     });
   }
   return true;
 }
 
 export function clearReportLocation(editor) {
+  globalThis.document?.documentElement.classList.remove("bs-cover-focus");
   editor.clearHighlights(mark);
 }

@@ -3,7 +3,14 @@ import { useRef, useState, useEffect } from "react";
 import { Mic, Square } from "lucide-react";
 import { post } from "../lib/client";
 
-export default function Voice({ onText, onState, cloud, disabled, english }) {
+export default function Voice({
+  onText,
+  onState,
+  cloud,
+  disabled,
+  english,
+  compact = false,
+}) {
   const [phase, setPhase] = useState("idle");
   const [detail, setDetail] = useState("");
   const [error, setError] = useState("");
@@ -128,8 +135,18 @@ export default function Voice({ onText, onState, cloud, disabled, english }) {
     }
   }
   return (
-    <div className="voice">
+    <div className={"voice" + (compact ? " voice-icon-only" : "")}>
       <button
+        title={
+          phase === "listening"
+            ? t("Terminer la dictée", "Finish dictation")
+            : t("Dicter ma réponse", "Dictate my answer")
+        }
+        aria-label={
+          phase === "listening"
+            ? t("Terminer la dictée", "Finish dictation")
+            : t("Dicter ma réponse", "Dictate my answer")
+        }
         type="button"
         className={
           "outline compact " + (phase === "listening" ? "recording" : "")
@@ -142,9 +159,10 @@ export default function Voice({ onText, onState, cloud, disabled, english }) {
         }
       >
         {phase === "listening" ? <Square /> : <Mic />}
-        {phase === "listening"
-          ? t("Terminer la dictée", "Finish dictation")
-          : t("Dicter ma réponse", "Dictate my answer")}
+        {!compact &&
+          (phase === "listening"
+            ? t("Terminer la dictée", "Finish dictation")
+            : t("Dicter ma réponse", "Dictate my answer"))}
       </button>
       {detail && <small role="status">{detail}</small>}
       {error && (

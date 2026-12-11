@@ -864,6 +864,7 @@ export default function Atelier() {
           {view === "editor" &&
             (openDocumentMatches && accountReady ? (
               <OfficeWorkspace
+                cloud={!!(account?.cloudAI && account?.account)}
                 uiLanguage={uiLanguage}
                 key={doc.id}
                 doc={doc}

@@ -14,6 +14,7 @@ import {
   Presentation,
   ScanLine,
   Upload,
+  MoreHorizontal,
   X,
 } from "lucide-react";
 import { post, download, stored } from "../lib/client";
@@ -24,6 +25,8 @@ import {
   programName,
 } from "../lib/catalog";
 import ReportReview from "./ReportReview";
+import ReportAdviser from "./ReportAdviser";
+import "./report-desk.css";
 import PdfReader from "./PdfReader";
 import DefenseReview from "./DefenseReview";
 import PersonalGuide from "./PersonalGuide";
@@ -38,6 +41,7 @@ const media = {
 export default function OfficeWorkspace({
   doc,
   navigationDraft,
+  cloud,
   uiLanguage = "fr",
   owner,
   leave,
@@ -107,6 +111,10 @@ export default function OfficeWorkspace({
     [info, setInfo] = useState(""),
     [selected, select] = useState(""),
     [answer, setAnswer] = useState("");
+  const [chatOpen, setChatOpen] = useState(false),
+    [point, setPoint] = useState(null),
+    [picking, setPicking] = useState(false),
+    [callout, setCallout] = useState(null);
   const [reviewRequest, setReviewRequest] = useState(0),
     [reading, setReading] = useState(false),
     [locateNotice, setLocateNotice] = useState("");
@@ -221,12 +229,24 @@ export default function OfficeWorkspace({
     }
   }
   useEffect(() => {
-    if (!panel || !reviewReady) return;
+    if ((!panel && !chatOpen) || !reviewReady) {
+      setReading(false);
+      return;
+    }
     const controller = new AbortController();
     const version = rev.current;
     const [section, track] = validSelection(...profile)
       ? profile
       : [genericSchool, genericProgram];
+    if (
+      report?.version === version &&
+      report.section === section &&
+      report.track === track &&
+      report.request === reviewRequest
+    ) {
+      setReading(false);
+      return;
+    }
     setReading(true);
     setError("");
     (async () => {
@@ -241,7 +261,9 @@ export default function OfficeWorkspace({
         controller.signal,
       );
       if (controller.signal.aborted || rev.current !== version) return;
-      setReport({ ...result, version, section, track });
+      setReport({ ...result, version, section, track, request: reviewRequest });
+      setCallout(null);
+      setPoint(null);
       select("");
       setAnswer("");
       setLocateNotice("");
@@ -254,7 +276,7 @@ export default function OfficeWorkspace({
         if (!controller.signal.aborted) setReading(false);
       });
     return () => controller.abort();
-  }, [k, reviewReady, panel, profile, reviewRequest, boot]);
+  }, [k, reviewReady, panel || chatOpen, profile, reviewRequest, boot]);
   async function correct(issue) {
     await run(
       async () => {
@@ -347,12 +369,13 @@ export default function OfficeWorkspace({
                 const target = awaitingLocation.current;
                 awaitingLocation.current = null;
                 requestAnimationFrame(() => {
-                  if (alive())
-                    api.focusLocation?.(
-                      target.where,
-                      target.anchor,
-                      target.edit,
-                    );
+                  if (!alive()) return;
+                  const located = api.focusLocation?.(
+                    target.where,
+                    target.anchor,
+                    target.edit,
+                  );
+                  if (located && target.issue) setCallout(target.issue);
                 });
               }
             }
@@ -362,6 +385,8 @@ export default function OfficeWorkspace({
               rev.current++;
               setDirty(true);
               setStale(true);
+              setCallout(null);
+              setPoint(null);
               {
                 clearTimeout(readTimer.current);
                 readTimer.current = setTimeout(
@@ -434,13 +459,18 @@ export default function OfficeWorkspace({
     );
     setInfo("");
     setLocateNotice("");
-    if (selected === issue.id) editor.current?.clearLocation?.();
-    else if (
+    setPoint(null);
+    if (selected === issue.id) {
+      editor.current?.clearLocation?.();
+      reader.current?.clear?.();
+      setCallout(null);
+    } else if (
       issue.anchor &&
       !stale &&
-      !window.matchMedia("(max-width: 760px)").matches
+      (k === "report" || !window.matchMedia("(max-width: 760px)").matches)
     )
-      locate(issue.anchor, issue.where);
+      locate(issue.anchor, issue.where, issue);
+    else setCallout(null);
   }
   function editAt(anchor, where) {
     if (stale) return;
@@ -452,9 +482,11 @@ export default function OfficeWorkspace({
       );
     else awaitingLocation.current = { where, anchor, edit: true };
   }
-  function locate(anchor, where) {
+  function locate(anchor, where, issue) {
+    setCallout(null);
     if (stale) return;
     if (original && anchor?.page && reader.current?.focusLocation(anchor)) {
+      if (issue) setCallout(issue);
       setLocateNotice(
         (english ? "Original PDF · page " : "PDF original · page ") +
           anchor.page,
@@ -463,13 +495,14 @@ export default function OfficeWorkspace({
       return;
     }
     if (original) {
-      awaitingLocation.current = { where, anchor };
+      awaitingLocation.current = { where, anchor, issue };
       showWord();
       if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
       if (!ready) return;
       awaitingLocation.current = null;
     }
     const found = editor.current?.focusLocation?.(where, anchor);
+    if (found && issue && k === "report") setCallout(issue);
     setLocateNotice(
       found && k === "slides"
         ? english
@@ -486,6 +519,97 @@ export default function OfficeWorkspace({
     if (found && window.matchMedia("(max-width: 760px)").matches)
       setPanel(false);
   }
+  function choosePoint() {
+    if (picking) {
+      editor.current?.cancelPick?.();
+      setPicking(false);
+      return;
+    }
+    setChatOpen(true);
+    setPicking(true);
+    setCallout(null);
+    editor.current?.clearLocation?.();
+    if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+    if (original) return;
+    if (!editor.current?.pickPassage) {
+      setPicking(false);
+      return;
+    }
+    editor.current.pickPassage((chosen) => {
+      setPicking(false);
+      if (!chosen) return;
+      const same =
+        report?.passages?.filter((p) => p.text === chosen.text) || [];
+      setPoint({ ...chosen, ...(same.length === 1 ? same[0] : {}) });
+      select("");
+    });
+  }
+  useEffect(() => {
+    if (!picking) return;
+    function escape(event) {
+      if (event.key === "Escape") {
+        editor.current?.cancelPick?.();
+        setPicking(false);
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [picking]);
+  function pickPdf(event) {
+    if (!picking || !original) return;
+    const el = event.target.closest(".pdf-page");
+    if (!el) return;
+    const bounds = el.getBoundingClientRect(),
+      page = Number(el.dataset.page);
+    const x = (event.clientX - bounds.left) / bounds.width,
+      y = (event.clientY - bounds.top) / bounds.height;
+    const row = report?.passages
+      ?.filter((p) => p.page === page && p.bbox)
+      .find(
+        ({ bbox: [l, t, w, h] }) =>
+          x >= l && x <= l + w && y >= t && y <= t + h,
+      );
+    const anchor = row || {
+      page,
+      bbox: [Math.max(0, x - 0.02), Math.max(0, y - 0.015), 0.04, 0.03],
+      text: "",
+    };
+    reader.current?.focusLocation(anchor);
+    setPoint(anchor);
+    select("");
+    setPicking(false);
+  }
+  function discuss(issue) {
+    select(issue.id);
+    setPoint(null);
+    setChatOpen(true);
+    setCallout(null);
+    if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+    requestAnimationFrame(() =>
+      document.querySelector(".adviser-compose input")?.focus(),
+    );
+  }
+  const languageControl = (
+    <select
+      className="office-locale"
+      aria-label="Langue de l’éditeur / Editor language"
+      value={locale}
+      onChange={(event) => {
+        const value = event.target.value;
+        setLocale(value);
+        try {
+          localStorage.setItem("be-smart-editor-language", value);
+        } catch {}
+      }}
+    >
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+  );
+  const currentIssue = report?.issues.find((i) => i.id === selected);
+  const note =
+    callout &&
+    (english && callout.en ? { ...callout, ...callout.en } : callout);
   return (
     <div
       className={
@@ -567,32 +691,52 @@ export default function OfficeWorkspace({
           </small>
         </div>
         <div className="office-commands">
-          <select
-            className="office-locale"
-            aria-label="Langue de l’éditeur / Editor language"
-            value={locale}
-            onChange={(event) => {
-              const value = event.target.value;
-              setLocale(value);
-              try {
-                localStorage.setItem("be-smart-editor-language", value);
-              } catch {}
-            }}
-          >
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-          </select>
-          <button
-            className="office-ghost"
-            onClick={() => picker.current?.click()}
-            disabled={!!busy}
-            title={english ? "Open another file" : "Ouvrir un autre fichier"}
-            aria-label={
-              english ? "Open another file" : "Ouvrir un autre fichier"
-            }
-          >
-            <Upload />
-          </button>
+          {k === "report" ? (
+            <details className="desk-options">
+              <summary
+                aria-label={
+                  english ? "Document options" : "Options du document"
+                }
+                title={english ? "Document options" : "Options du document"}
+              >
+                <MoreHorizontal size={20} />
+              </summary>
+              <div>
+                <label>
+                  {english ? "Editor language" : "Langue de l’éditeur"}
+                  {languageControl}
+                </label>
+                <button
+                  type="button"
+                  disabled={!!busy}
+                  onClick={(event) => {
+                    event.currentTarget.closest("details").open = false;
+                    picker.current?.click();
+                  }}
+                >
+                  <Upload size={14} />
+                  {english ? "Open another file" : "Ouvrir un autre fichier"}
+                </button>
+              </div>
+            </details>
+          ) : (
+            <>
+              {languageControl}{" "}
+              <button
+                className="office-ghost"
+                onClick={() => picker.current?.click()}
+                disabled={!!busy}
+                title={
+                  english ? "Open another file" : "Ouvrir un autre fichier"
+                }
+                aria-label={
+                  english ? "Open another file" : "Ouvrir un autre fichier"
+                }
+              >
+                <Upload />
+              </button>
+            </>
+          )}
           <button
             className={"office-review" + (panel ? " chosen" : "")}
             aria-expanded={panel}
@@ -602,7 +746,15 @@ export default function OfficeWorkspace({
             }}
           >
             <BookOpenCheck />
-            <span>{english ? "PFE review" : "Diagnostic PFE"}</span>
+            <span>
+              {k === "report"
+                ? english
+                  ? "Review"
+                  : "Diagnostic"
+                : english
+                  ? "PFE review"
+                  : "Diagnostic PFE"}
+            </span>
           </button>
           <button
             className="office-export"
@@ -621,7 +773,15 @@ export default function OfficeWorkspace({
             }
           >
             <Download />
-            <span>{english ? "Download" : "Télécharger"}</span>
+            <span>
+              {k === "report"
+                ? english
+                  ? "Export"
+                  : "Exporter"
+                : english
+                  ? "Download"
+                  : "Télécharger"}
+            </span>
           </button>
         </div>
       </div>
@@ -700,48 +860,119 @@ export default function OfficeWorkspace({
         </div>
       )}
       <div className="office-body">
-        <div className="office-canvas">
-          {hasPdf && (
-            <div
-              style={{ height: "100%", display: original ? "block" : "none" }}
-            >
-              <PdfReader
-                file={doc.originalPdf}
-                sizes={doc.pdfPageSizes}
-                ref={reader}
-                english={english}
+        <div className="desk-column">
+          <div
+            className={"office-canvas" + (picking ? " is-pointing" : "")}
+            onClickCapture={pickPdf}
+          >
+            {hasPdf && (
+              <div
+                style={{ height: "100%", display: original ? "block" : "none" }}
+              >
+                <PdfReader
+                  file={doc.originalPdf}
+                  sizes={doc.pdfPageSizes}
+                  ref={reader}
+                  english={english}
+                />
+              </div>
+            )}
+            {wordStarted && (
+              <iframe
+                className={original ? "office-word-hidden" : undefined}
+                aria-hidden={original || undefined}
+                ref={frame}
+                key={boot}
+                title={
+                  k === "report"
+                    ? english
+                      ? "Word report editor"
+                      : "Éditeur de rapport Word"
+                    : english
+                      ? "PowerPoint presentation editor"
+                      : "Éditeur de présentation PowerPoint"
+                }
+                src="/edition/index.html"
+                onLoad={loadFrame}
+                allow="fullscreen; clipboard-write"
+                allowFullScreen
+                inert={!!busy || original}
               />
-            </div>
-          )}
-          {wordStarted && (
-            <iframe
-              className={original ? "office-word-hidden" : undefined}
-              aria-hidden={original || undefined}
-              ref={frame}
-              key={boot}
-              title={
-                k === "report"
-                  ? english
-                    ? "Word report editor"
-                    : "Éditeur de rapport Word"
-                  : english
-                    ? "PowerPoint presentation editor"
-                    : "Éditeur de présentation PowerPoint"
-              }
-              src="/edition/index.html"
-              onLoad={loadFrame}
-              allow="fullscreen; clipboard-write"
-              allowFullScreen
-              inert={!!busy || original}
+            )}
+            {note && !stale && (
+              <div className="desk-callout" role="status">
+                <div>
+                  <small>{note.where}</small>
+                  <strong>{note.title}</strong>
+                  <p>{note.observed}</p>
+                  <p>{note.action}</p>
+                  {!panel && (
+                    <button
+                      className="desk-discuss"
+                      type="button"
+                      onClick={() => setPanel(true)}
+                    >
+                      {english ? "Review correction" : "Voir la correction"}
+                    </button>
+                  )}
+                  <button
+                    className="desk-discuss"
+                    type="button"
+                    onClick={() => discuss(callout)}
+                  >
+                    {english ? "Ask the reviewer" : "En parler au rapporteur"}
+                  </button>
+                </div>
+                <button
+                  aria-label={
+                    english ? "Close annotation" : "Fermer l’annotation"
+                  }
+                  onClick={() => setCallout(null)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+            {busy && (
+              <div className="office-wait">
+                <span>
+                  <LoaderCircle />
+                  {busy}
+                </span>
+              </div>
+            )}
+          </div>
+          {k === "report" && (
+            <ReportAdviser
+              key={doc.id + profile.join("/")}
+              report={report}
+              english={english}
+              cloud={cloud}
+              disabled={!!busy || !reviewReady || stale}
+              open={chatOpen}
+              setOpen={setChatOpen}
+              issue={currentIssue}
+              point={point}
+              picking={picking}
+              choosePoint={choosePoint}
+              clearPoint={() => {
+                setPoint(null);
+                setCallout(null);
+                select("");
+                editor.current?.clearLocation?.();
+                reader.current?.clear?.();
+              }}
+              onLocate={(a, w) => {
+                if (
+                  Number.isInteger(a.paragraph) ||
+                  a.region ||
+                  a.blockId ||
+                  original
+                )
+                  locate(a, w);
+                else if (a.page) editor.current?.showPage?.(a.page);
+              }}
             />
-          )}
-          {busy && (
-            <div className="office-wait">
-              <span>
-                <LoaderCircle />
-                {busy}
-              </span>
-            </div>
           )}
         </div>
         {panel && (
@@ -815,6 +1046,7 @@ export default function OfficeWorkspace({
             )}
             {k === "report" ? (
               <ReportReview
+                onDiscuss={discuss}
                 original={original}
                 textPages={doc.pdfTextPages}
                 onEdit={editAt}

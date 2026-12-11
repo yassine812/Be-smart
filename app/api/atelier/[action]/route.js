@@ -1,3 +1,4 @@
+import { adviserInstruction } from "../../../../lib/report-adviser.js";
 import {
   prepareWording,
   transcriptionPrompt,
@@ -247,6 +248,7 @@ export async function POST(req, ctx) {
         "compose",
         "chapter",
         "transcribe",
+        "report-advice",
       ].includes(action)
     )
       throw failure("Action inconnue.", 404);
@@ -268,9 +270,14 @@ export async function POST(req, ctx) {
     if (action === "verify")
       return send(await verifyPayment(env, id, String(f.get("order"))));
     if (
-      ["rewrite", "compose", "chapter", "transcribe", "humanize"].includes(
-        action,
-      )
+      [
+        "rewrite",
+        "compose",
+        "chapter",
+        "transcribe",
+        "humanize",
+        "report-advice",
+      ].includes(action)
     ) {
       if (!env.GROQ_API_KEY)
         throw failure("Le modèle en ligne n’est pas activé.", 503);
@@ -291,6 +298,21 @@ export async function POST(req, ctx) {
         body.set("model", "whisper-large-v3");
         body.set("prompt", transcriptionPrompt);
         endpoint = "audio/transcriptions";
+      } else if (action === "report-advice") {
+        const notes = String(f.get("evidence") || "");
+        if (!notes.trim() || notes.length > 14000)
+          throw failure("Contexte du rapport invalide.");
+        endpoint = "chat/completions";
+        headers["Content-Type"] = "application/json";
+        body = JSON.stringify({
+          model: env.GROQ_TEXT_MODEL || "llama-3.3-70b-versatile",
+          temperature: 0.15,
+          max_tokens: 420,
+          messages: [
+            { role: "system", content: adviserInstruction(f.get("language")) },
+            { role: "user", content: notes },
+          ],
+        });
       } else if (action === "humanize") {
         const passage = String(f.get("passage") || "").trim();
         if (!passage || passage.length > 6000)
