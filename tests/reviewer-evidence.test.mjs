@@ -82,3 +82,24 @@ test("La capture est reliée à un extrait unique et le modèle de Bizerte reste
     /isetbz/,
   );
 });
+test("La capture d’un ancien diagnostic est relue à partir des rubriques du fichier ouvert", () => {
+  const report = {
+    review: {
+      checkedSections: [
+        { title: "Résumé", found: true, anchor: { paragraph: 8 } },
+        { title: "Bibliographie et sitographie", found: false },
+      ],
+    },
+  };
+  const text =
+    "Remarques\nVérifier le niveau de ce sous-titre\nRésumé\nBibliographie et sitographie";
+  const reply = readReviewScreenshot(
+    text,
+    report,
+    false,
+    "Le résumé est-il absent ?",
+  );
+  assert.match(reply.text, /Résumé — titre retrouvé/);
+  assert.equal(reply.anchor.paragraph, 8);
+  assert.doesNotMatch(reply.text, /saut de style|Bibliographie/);
+});
