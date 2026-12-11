@@ -49,9 +49,6 @@ export default function ReportRibbon({ engine, en, openDialog }) {
       : [
           [
             ListTree,
-            RefreshCw,
-            Hash,
-            TextQuote,
             tr("Table des matières", "Table of contents"),
             () => command({ type: "insertToc" }),
           ],

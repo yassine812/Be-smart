@@ -73,7 +73,11 @@ export default function ReportAdviser({
         /^(?:explique(?:r)? (?:ce point|le probl[eè]me)|pourquoi (?:la couverture|le fond|ce (?:point|passage))|comment corriger (?:ce point|ce probl[eè]me)|explain this (?:issue|finding)|why is (?:the cover|this flagged))\b/i.test(
           q,
         );
-      if (focus && explain) {
+      const askAboutCover =
+        focus?.group === "cover" &&
+        /(?:3lech|3lach|alech|علاش|لماذا|why|pourquoi)/i.test(q) &&
+        /(?:asfer|jaune|yellow|صفرا|صفراء|cover|couverture|garde)/i.test(q);
+      if (focus && (explain || askAboutCover)) {
         const f = english ? { ...focus, ...focus.en } : focus;
         result = f.observed + "\n\n" + f.action;
       } else {
