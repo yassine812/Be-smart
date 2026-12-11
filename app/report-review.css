@@ -770,3 +770,100 @@
   padding-inline-start: 1.2em;
   margin: 0.5em 0;
 }
+.bibliography-draft {
+  display: grid;
+  gap: 0.65rem;
+  color: #41334f;
+  font-size: 0.8rem;
+  margin: 0.65rem 0;
+  min-width: 0;
+}
+.bibliography-draft .bib-title {
+  display: grid;
+  gap: 0.4rem;
+}
+.bib-title strong,
+.bib-controls,
+.bibliography-draft button,
+.bib-reading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.bib-title strong {
+  color: #53377b;
+}
+.bibliography-draft textarea,
+.bib-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #c7bbd8;
+  background: #fff;
+  color: #30243c;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.5;
+}
+.bibliography-draft textarea {
+  resize: vertical;
+}
+.bibliography-draft summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.bibliography-draft ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.bibliography-draft li {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  overflow-wrap: anywhere;
+}
+.bibliography-draft li > span,
+.bib-reading a {
+  min-width: 0;
+  flex: 1 1 170px;
+}
+.bibliography-draft button {
+  border: 1px solid #d8cce8;
+  padding: 0.25rem 0.5rem;
+  border-radius: 7px;
+  color: #583b7c;
+  background: #f8f5fb;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.bibliography-draft button:disabled {
+  opacity: 0.55;
+}
+.bib-reading a {
+  color: #583b7c;
+  text-decoration: underline;
+}
+.bib-reading a svg {
+  flex-shrink: 0;
+}
+.bib-form {
+  display: grid;
+  gap: 0.5rem;
+  background: #f7f4fa;
+  border-radius: 10px;
+  padding: 0.65rem;
+}
+.bib-form label {
+  display: grid;
+  gap: 0.2rem;
+}
+.bib-controls {
+  flex-wrap: wrap;
+}

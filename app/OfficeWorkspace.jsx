@@ -1278,6 +1278,7 @@ export default function OfficeWorkspace({
               onReference={(i) => {
                 if (i) {
                   select(i.id);
+                  setAnswer(i.suggestion ?? "");
                   if (i.anchor) locate(i.anchor, i.where);
                 }
               }}

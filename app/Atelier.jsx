@@ -1,4 +1,5 @@
 "use client";
+import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
 import { interfaceText } from "../lib/interface-copy";
 import { useState, useEffect, useRef } from "react";
@@ -1222,7 +1223,18 @@ export default function Atelier() {
                   {issue.fix &&
                     (active === issue.id ? (
                       <div className="applybox">
-                        {issue.input && (
+                        {issue.bibliography && (
+                          <BibliographyDraft
+                            draft={issue.bibliography}
+                            value={answers[issue.id] ?? issue.suggestion ?? ""}
+                            onChange={(text) =>
+                              U({ ...answers, [issue.id]: text })
+                            }
+                            english={uiLanguage === "en"}
+                            disabled={!!busy}
+                          />
+                        )}
+                        {issue.input && !issue.bibliography && (
                           <label>
                             {issue.original && (
                               <blockquote>{issue.original}</blockquote>

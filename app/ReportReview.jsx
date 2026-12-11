@@ -1,4 +1,5 @@
 "use client";
+import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
 
 import { useEffect, useId, useMemo, useState } from "react";
@@ -411,7 +412,25 @@ function ReviewItem({
               <blockquote dir="auto">{original}</blockquote>
             </div>
           )}
-          {issue.input && issue.fix && (
+          {issue.bibliography && issue.fix && (
+            <BibliographyDraft
+              draft={issue.bibliography}
+              value={answer}
+              onChange={setAnswer}
+              english={english}
+              disabled={disabled}
+              onLocate={(a) =>
+                onLocate(
+                  a,
+                  a.page
+                    ? "Page " + a.page
+                    : (english ? "Paragraph " : "Paragraphe ") +
+                        (a.paragraph + 1),
+                )
+              }
+            />
+          )}
+          {issue.input && issue.fix && !issue.bibliography && (
             <label className="rr-edit">
               {issue.suggestion != null || hasBefore
                 ? english

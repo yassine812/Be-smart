@@ -468,9 +468,10 @@ export async function POST(req, ctx) {
             "Relancez l’analyse pour actualiser cette correction.",
             409,
           );
-        const answer = String(f.get("answer") || "")
-          .trim()
-          .slice(0, 12000);
+        const rawAnswer = String(f.get("answer") || "").trim();
+        const answer = selected.bibliography
+          ? rawAnswer
+          : rawAnswer.slice(0, 12000);
         if (selected.input && !answer)
           throw failure("Ajoutez le texte à insérer.");
         if (kind === "report")

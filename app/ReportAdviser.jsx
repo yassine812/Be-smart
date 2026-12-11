@@ -12,6 +12,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Voice from "./Voice";
+import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
 import { prepareImage, reviewImage } from "../lib/reviewer-images";
 import { post, localCompletion } from "../lib/client";
@@ -554,7 +555,27 @@ export default function ReportAdviser({
                     if (!eligible) return null;
                     return (
                       <div className="adviser-action">
-                        {finding?.input && (
+                        {finding?.bibliography && (
+                          <BibliographyDraft
+                            draft={finding.bibliography}
+                            value={m.answer ?? finding.suggestion ?? ""}
+                            onChange={(value) =>
+                              M((rows) =>
+                                rows.map((r, j) =>
+                                  i === j ? { ...r, answer: value } : r,
+                                ),
+                              )
+                            }
+                            english={english}
+                            disabled={
+                              disabled ||
+                              !!busy ||
+                              m.version !== report?.version
+                            }
+                            onLocate={onLocate}
+                          />
+                        )}
+                        {finding?.input && !finding.bibliography && (
                           <textarea
                             aria-label={tr(
                               "Texte de la correction",
