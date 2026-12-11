@@ -1,4 +1,5 @@
 "use client";
+import GuideSource from "./GuideSource";
 import { interfaceText } from "../lib/interface-copy";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -1119,9 +1120,15 @@ export default function Atelier() {
                     <p key={i}>
                       <b>{r.title}.</b> {r.action}{" "}
                       {r.url ? (
-                        <a href={r.url} target="_blank" rel="noreferrer">
+                        <GuideSource
+                          url={r.url}
+                          reference={[r.source, r.reference || r.title]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          english={uiLanguage === "en"}
+                        >
                           {r.source} · {r.reference}
-                        </a>
+                        </GuideSource>
                       ) : (
                         <span>
                           {r.source} · {r.reference}
@@ -1190,9 +1197,13 @@ export default function Atelier() {
                     </span>
                     <small>
                       {issue.url ? (
-                        <a href={issue.url} target="_blank" rel="noreferrer">
+                        <GuideSource
+                          url={issue.url}
+                          reference={issue.source}
+                          english={uiLanguage === "en"}
+                        >
                           {issue.source}
-                        </a>
+                        </GuideSource>
                       ) : (
                         issue.source
                       )}

@@ -1,4 +1,5 @@
 "use client";
+import GuideSource from "./GuideSource";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -742,9 +743,9 @@ export function PlanReview({
         </p>
         {gu.map((g) => (
           <p key={g.id}>
-            <a href={g.url} target="_blank" rel="noreferrer">
+            <GuideSource url={g.url} reference={g.title} english={en}>
               {g.title}
-            </a>
+            </GuideSource>
           </p>
         ))}
         {profile.workshop && <p>{profile.formatGuide?.title}</p>}

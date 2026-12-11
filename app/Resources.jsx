@@ -1,7 +1,8 @@
 "use client";
+import GuideSource from "./GuideSource";
 import { interfaceText } from "../lib/interface-copy";
 import { useMemo, useState } from "react";
-import { BookOpen, ExternalLink, GraduationCap, Search } from "lucide-react";
+import { BookOpen, GraduationCap, Search } from "lucide-react";
 import {
   schools,
   programCount,
@@ -48,12 +49,12 @@ export function GuideCard({ g, uiLanguage }) {
           ))}
         </ul>
       </details>
-      <a href={g.url} target="_blank" rel="noreferrer">
+      <GuideSource url={g.url} reference={g.title} english={english}>
         {english
           ? "View institutional source"
           : "Consulter la source institutionnelle"}{" "}
-        <ExternalLink size={14} />
-      </a>
+        <BookOpen size={12} aria-hidden="true" />
+      </GuideSource>
     </article>
   );
 }

@@ -1,0 +1,131 @@
+button.guide-source-link {
+  display: inline;
+  color: #584080;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 0;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.guide-source-link svg {
+  vertical-align: middle;
+}
+dialog.guide-dialog {
+  color: #292139;
+  background: white;
+  border: 1px solid #dcd5e8;
+  padding: 0;
+  border-radius: 20px;
+  width: min(700px, calc(100vw - 24px));
+  max-width: 100%;
+  margin: auto;
+  box-shadow: 0 20px 70px #21143938;
+}
+.guide-dialog::backdrop {
+  background: #21193273;
+}
+.guide-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86dvh, 850px);
+  overflow: hidden;
+}
+.guide-sheet header,
+.guide-sheet footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  flex-shrink: 0;
+}
+.guide-sheet h2 {
+  margin: 0;
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.35;
+  flex: 1;
+}
+.guide-emblem {
+  display: grid;
+  place-items: center;
+  background: #eee8fb;
+  color: #633d9f;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.guide-sheet button {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #ded9e8;
+  border-radius: 9px;
+  background: white;
+  color: #4f396f;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+}
+.guide-sheet button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.guide-reference {
+  margin: 0;
+  padding: 0 18px 14px;
+  color: #655775;
+  font-size: 13px;
+}
+.guide-viewport {
+  min-height: 90px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f2eff6;
+  padding: 12px clamp(6px, 4vw, 36px);
+  border-block: 1px solid #e3deeb;
+}
+.guide-viewport img,
+.guide-viewport canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  box-shadow: 0 1px 5px #22103322;
+}
+.guide-fallback a {
+  text-decoration: underline;
+}
+.guide-sheet footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-pager,
+.guide-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.guide-download {
+  background: #56328d;
+  color: white;
+  text-decoration: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-sheet {
+    animation: guide-appear 0.15s ease-out;
+  }
+  @keyframes guide-appear {
+    from {
+      opacity: 0.4;
+      transform: translateY(5px);
+    }
+  }
+}

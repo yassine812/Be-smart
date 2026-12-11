@@ -1,4 +1,5 @@
 "use client";
+import GuideSource from "./GuideSource";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -202,6 +203,20 @@ export default function DefenseReview({
   const defense = report?.defense,
     disabled = busy || stale || !ready;
   const t = (s) => (english ? englishCopy(s, interfaceText("en")) : s);
+  useEffect(() => {
+    const target = report?.issues.find((i) => i.id === selected);
+    if (!target) return;
+    const scope = tab === "all" ? "all" : target.category;
+    setTab(scope);
+    setLimit((n) =>
+      Math.max(
+        n,
+        report.issues
+          .filter((i) => scope === "all" || i.category === scope)
+          .indexOf(target) + 1,
+      ),
+    );
+  }, [selected]);
   if (!defense)
     return (
       <div className="rr-review rr-pending">
@@ -342,9 +357,15 @@ export default function DefenseReview({
               <p>{t(m.action)}</p>
               <small>
                 {m.url ? (
-                  <a href={m.url} target="_blank" rel="noreferrer">
+                  <GuideSource
+                    url={m.url}
+                    reference={[m.source, m.reference || m.title]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    english={english}
+                  >
                     {m.source}
-                  </a>
+                  </GuideSource>
                 ) : (
                   m.source
                 )}{" "}
@@ -446,9 +467,13 @@ export default function DefenseReview({
                   <small className="rr-source">
                     {t(issue.level)} ·{" "}
                     {issue.url ? (
-                      <a href={issue.url} target="_blank" rel="noreferrer">
+                      <GuideSource
+                        url={issue.url}
+                        reference={issue.source}
+                        english={english}
+                      >
                         {t(issue.source)}
-                      </a>
+                      </GuideSource>
                     ) : (
                       t(issue.source)
                     )}

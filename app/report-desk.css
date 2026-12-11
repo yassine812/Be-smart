@@ -586,3 +586,51 @@
 .adviser-context > svg {
   flex: none;
 }
+.correction-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-bottom: 1px solid #e3dce9;
+  background: #faf8ff;
+  color: #5a3f78;
+  font-size: 12px;
+}
+.correction-nav > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.correction-nav > div > svg {
+  flex-shrink: 0;
+}
+.correction-nav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.correction-nav b {
+  margin-inline-start: 6px;
+  color: #31253f;
+}
+.correction-nav button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #dcd3e8;
+  background: white;
+  border-radius: 8px;
+  width: 32px;
+  height: 30px;
+  cursor: pointer;
+  color: #5b4080;
+}
+.correction-nav button:hover:enabled {
+  background: #eee7f8;
+}
+.correction-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

@@ -1,6 +1,7 @@
 "use client";
+import GuideSource from "./GuideSource";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   BookOpen,
   Palette,
@@ -14,7 +15,6 @@ import {
   Crosshair,
   ClipboardList,
   CircleDashed,
-  ExternalLink,
   FileCheck2,
   ListTree,
   ListOrdered,
@@ -270,10 +270,15 @@ function Checks({ sections, manuals, english, onLocate, disabled }) {
                 {rule.source && (
                   <small>
                     {rule.url ? (
-                      <a href={rule.url} target="_blank" rel="noreferrer">
-                        {rule.source}{" "}
-                        <ExternalLink aria-hidden="true" size={11} />
-                      </a>
+                      <GuideSource
+                        url={rule.url}
+                        reference={[rule.source, rule.reference || rule.title]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        english={english}
+                      >
+                        {rule.source} <BookOpen size={12} aria-hidden="true" />
+                      </GuideSource>
                     ) : (
                       rule.source
                     )}
@@ -395,10 +400,14 @@ function ReviewItem({
               <span>
                 {copy.level && <strong>{translate(copy.level)} · </strong>}
                 {issue.url ? (
-                  <a href={issue.url} target="_blank" rel="noreferrer">
+                  <GuideSource
+                    url={issue.url}
+                    reference={issue.source}
+                    english={english}
+                  >
                     {translate(copy.source)}{" "}
-                    <ExternalLink size={11} aria-hidden="true" />
-                  </a>
+                    <BookOpen size={12} aria-hidden="true" />
+                  </GuideSource>
                 ) : (
                   translate(copy.source)
                 )}
@@ -489,6 +498,18 @@ export default function ReportReview({
         : [];
   const review = report?.review;
   const disabled = !!busy || !ready || stale;
+  // History arrows can select an issue outside the currently open category.
+  useEffect(() => {
+    if (!focused) return;
+    const category = groupFor(focused);
+    setFilter((value) => (value || all ? category : null));
+    setLimit((value) =>
+      Math.max(
+        value,
+        groups[category].findIndex((i) => i.id === focused.id) + 1,
+      ),
+    );
+  }, [selected]);
   function showIssue(id) {
     const issue = issues.find((x) => x.id === id);
     if (!issue) return;

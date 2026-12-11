@@ -30,6 +30,63 @@ function matchingParagraphs(editor, expected, partial) {
   return [...matches.values()].sort((a, b) => a.index - b.index);
 }
 
+let cancelReveal;
+function revealPaginatedBlock(editor, blockId) {
+  if (!globalThis.document) return;
+  const selector =
+    ".docx-paragraph-fragment[data-paragraph-id=" + CSS.escape(blockId) + "]";
+  // Word materialises distant pages after the scroll request. Keep the pointer
+  // on the same paragraph when its final page becomes available.
+  const style = document.createElement("style");
+  style.textContent =
+    selector +
+    "{outline:2px solid #8552d6;outline-offset:3px;border-radius:3px}";
+  document.head.append(style);
+  const input = new AbortController();
+  let timeout,
+    attempts = 0,
+    visibleChecks = 0;
+  const stop = () => {
+    clearTimeout(timeout);
+    input.abort();
+  };
+  cancelReveal = () => {
+    stop();
+    style.remove();
+  };
+  for (const event of ["wheel", "pointerdown", "keydown", "touchstart"])
+    document.addEventListener(event, stop, {
+      capture: true,
+      passive: true,
+      signal: input.signal,
+    });
+  function check() {
+    const el = document.querySelector(selector);
+    const rect = el?.getBoundingClientRect();
+    if (
+      rect?.height &&
+      rect.bottom > 65 &&
+      rect.top < window.innerHeight - 20
+    ) {
+      if (++visibleChecks >= 3) {
+        stop();
+        return;
+      }
+    } else {
+      visibleChecks = 0;
+      if (rect?.height)
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+      else
+        editor.scrollToBlock(blockId, {
+          block: "centerIfNeeded",
+          behavior: "instant",
+        });
+    }
+    if (++attempts < 24) timeout = setTimeout(check, 150);
+    else stop();
+  }
+  timeout = setTimeout(check, 100);
+}
 export function focusReportLocation(editor, where, anchor, edit = false) {
   clearReportLocation(editor);
   if (anchor?.region === "cover" && anchor.page === 1) {
@@ -84,14 +141,12 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
   if (
     !editor.scrollToBlock(blockId, {
       block: "centerIfNeeded",
-      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
-        ?.matches
-        ? "instant"
-        : "smooth",
+      behavior: "instant",
       offsetPx: 24,
     })
   )
     return false;
+  if (!edit) revealPaginatedBlock(editor, blockId);
   if (text.length) {
     const range = {
       blockId,
@@ -113,6 +168,8 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
 }
 
 export function clearReportLocation(editor) {
+  cancelReveal?.();
+  cancelReveal = undefined;
   globalThis.document?.documentElement.classList.remove("bs-cover-focus");
   editor.clearHighlights(mark);
 }

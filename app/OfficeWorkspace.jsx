@@ -2,6 +2,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Check,
   BookOpenCheck,
   ChevronDown,
   Download,
@@ -25,6 +29,12 @@ import {
   programName,
 } from "../lib/catalog";
 import ReportReview from "./ReportReview";
+import {
+  addVisit,
+  correctedAnchor,
+  currentAnchor,
+} from "../lib/correction-navigation";
+import { priorityIssues } from "../lib/report-actions";
 import { correctReportFile } from "../lib/report-correction";
 import ReportAdviser from "./ReportAdviser";
 import "./report-desk.css";
@@ -118,6 +128,24 @@ export default function OfficeWorkspace({
     [reading, setReading] = useState(false),
     [locateNotice, setLocateNotice] = useState("");
   const readTimer = useRef(null);
+  const pendingCorrection = useRef(null);
+  const [navigation, setNavigation] = useState({ entries: [], index: -1 });
+  const [navigationError, setNavigationError] = useState(false);
+  const pendingVisit = navigation.entries[navigation.index];
+  function visit(issue, anchor, version, applied = false) {
+    if (!anchor) return;
+    const entry = {
+      id: issue.id,
+      title: issue.title || (english ? "Revised passage" : "Passage reformulé"),
+      englishTitle: issue.en?.title,
+      where: issue.where,
+      anchor,
+      applied,
+      version,
+    };
+    setNavigation((old) => addVisit(old, entry));
+    setNavigationError(false);
+  }
   const [personalTime, setPersonalTime] = useState(null);
   const [fileTitle, setFileTitle] = useState(null);
   const k = doc.kind,
@@ -232,7 +260,7 @@ export default function OfficeWorkspace({
   }
   useEffect(() => {
     if (
-      (k !== "report" && !panel && !chatOpen) ||
+      (k !== "report" && !panel && !chatOpen && !pendingCorrection.current) ||
       (!reviewReady && k !== "report")
     ) {
       setReading(false);
@@ -363,31 +391,20 @@ export default function OfficeWorkspace({
         update(setReady, false);
         editor.current = null;
         const firstChange = proposal?.changes?.[0];
-        const revisedAnchor = firstChange && {
-          paragraph: firstChange.paragraph,
-          text: firstChange.text.replace(
-            firstChange.from,
-            () => firstChange.to,
-          ),
+        visit(issue, issue.anchor || firstChange, report.version);
+        pendingCorrection.current = {
+          issue,
+          answer: fields.answer,
+          firstChange,
+          version: rev.current,
         };
-        if (hasPdf || issue.afterAnchor || revisedAnchor) {
-          awaitingLocation.current = {
-            where: issue.where,
-            anchor: revisedAnchor || issue.afterAnchor || issue.anchor,
-            edit: true,
-          };
-          showWord();
-          if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
-        }
+        awaitingLocation.current = null;
+        if (hasPdf) showWord();
+        if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
         update(setBoot, (n) => n + 1);
         update(setReport, null);
         update(select, "");
-        update(
-          setInfo,
-          english
-            ? "Correction applied to the open document."
-            : "Correction appliquée au document ouvert.",
-        );
+        update(setInfo, "");
         applied = true;
       },
       english ? "Applying correction…" : "Application de la correction…",
@@ -516,7 +533,89 @@ export default function OfficeWorkspace({
       document.removeEventListener("visibilitychange", hide);
     };
   }, []);
-  function chooseIssue(issue) {
+  useEffect(() => {
+    const pending = pendingCorrection.current;
+    if (!ready || !pending || report?.version !== pending.version) return;
+    pendingCorrection.current = null;
+    const { issue, answer, firstChange } = pending;
+    const anchor = correctedAnchor(issue, report, answer, firstChange);
+    const located =
+      anchor && editor.current?.focusLocation?.(issue.where, anchor);
+    if (Number.isInteger(issue.afterAnchor?.slide)) {
+      setNavigation((old) => ({
+        ...old,
+        entries: old.entries.map((entry) =>
+          entry.anchor.slide >= issue.afterAnchor.slide
+            ? {
+                ...entry,
+                anchor: { ...entry.anchor, slide: entry.anchor.slide + 1 },
+              }
+            : entry,
+        ),
+      }));
+    }
+    if (anchor) visit(issue, anchor, report.version, true);
+    // Carry rewritten passages forward so a previous visit can still be revisited.
+    const before = firstChange || issue.anchor;
+    if (
+      before?.text &&
+      anchor?.text &&
+      before.text !== anchor.text &&
+      !issue.id.startsWith("section-")
+    ) {
+      setNavigation((old) => ({
+        ...old,
+        entries: old.entries.map((entry) =>
+          entry.anchor.paragraph === before.paragraph &&
+          entry.anchor.text === before.text
+            ? { ...entry, anchor }
+            : entry,
+        ),
+      }));
+    }
+    setNavigationError(!located);
+    if (!located)
+      setInfo(
+        english
+          ? "Correction applied. The passage could not be displayed."
+          : "Correction appliquée. L’emplacement exact n’a pas pu être affiché.",
+      );
+  }, [ready, report]);
+  function followVisit(index) {
+    const entry = navigation.entries[index];
+    if (!entry || !report) return;
+    const anchor = currentAnchor(entry.anchor, report);
+    setNavigation((old) => ({ ...old, index }));
+    setCallout(null);
+    setPoint(null);
+    setInfo("");
+    const finding =
+      !entry.applied &&
+      report.issues.find(
+        (i) =>
+          i.id === entry.id &&
+          (i.anchor?.text
+            ? i.anchor.text === anchor?.text
+            : i.anchor?.region === anchor?.region &&
+              i.anchor?.slide === anchor?.slide),
+      );
+    select(finding?.id || "");
+    setAnswer(
+      finding?.suggestion ||
+        (finding?.input && k === "slides" ? finding.original || "" : ""),
+    );
+    if (original && anchor?.page && !entry.applied) {
+      setNavigationError(!reader.current?.focusLocation(anchor));
+    } else if (anchor) {
+      if (original) showWord();
+      if (!ready) awaitingLocation.current = { where: entry.where, anchor };
+      setNavigationError(
+        ready && !editor.current?.focusLocation?.(entry.where, anchor),
+      );
+    } else setNavigationError(true);
+    if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
+  }
+  function chooseIssue(issue, fromArrow = false) {
     select(selected === issue.id ? "" : issue.id);
     setAnswer(
       issue.suggestion ??
@@ -532,8 +631,11 @@ export default function OfficeWorkspace({
     } else if (
       issue.anchor &&
       !stale &&
-      (k === "report" || !window.matchMedia("(max-width: 760px)").matches)
+      (k === "report" ||
+        fromArrow ||
+        !window.matchMedia("(max-width: 760px)").matches)
     ) {
+      visit(issue, issue.anchor, report.version);
       locate(issue.anchor, issue.where, issue);
       if (k === "report") setChatOpen(true);
     } else setCallout(null);
@@ -716,6 +818,24 @@ export default function OfficeWorkspace({
     </select>
   );
   const currentIssue = report?.issues.find((i) => i.id === selected);
+  const visitTitle =
+    english && pendingVisit?.englishTitle
+      ? pendingVisit.englishTitle
+      : pendingVisit?.title;
+  const nextUnvisited = (
+    k === "report" ? priorityIssues(report) : report?.issues || []
+  ).find(
+    (i) =>
+      i.anchor &&
+      !navigation.entries.some(
+        (e) =>
+          !e.applied &&
+          e.id === i.id &&
+          (e.version === report.version ||
+            (i.anchor.text && i.anchor.text === e.anchor.text)),
+      ),
+  );
+  const navDisabled = !!busy || stale || !reviewReady || !report;
   const note =
     callout &&
     (english && callout.en ? { ...callout, ...callout.en } : callout);
@@ -1003,6 +1123,68 @@ export default function OfficeWorkspace({
       )}
       <div className="office-body">
         <div className="desk-column">
+          {pendingVisit && (
+            <nav
+              className="correction-nav"
+              aria-label={
+                english ? "Correction history" : "Parcours des corrections"
+              }
+            >
+              <div aria-live="polite">
+                {pendingVisit.applied ? (
+                  <Check size={16} />
+                ) : (
+                  <MapPin size={15} />
+                )}
+                <span>
+                  {navigationError
+                    ? english
+                      ? "Location unavailable"
+                      : "Emplacement indisponible"
+                    : pendingVisit.applied
+                      ? english
+                        ? "Correction applied"
+                        : "Correction appliquée"
+                      : english
+                        ? "Reviewing"
+                        : "Point examiné"}{" "}
+                  <b>{visitTitle}</b>
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={navDisabled || navigation.index < 1}
+                onClick={() => followVisit(navigation.index - 1)}
+                title={
+                  english ? "Previous correction" : "Correction précédente"
+                }
+                aria-label={
+                  english ? "Previous correction" : "Correction précédente"
+                }
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                disabled={
+                  navDisabled ||
+                  !(
+                    navigation.index + 1 < navigation.entries.length ||
+                    nextUnvisited
+                  )
+                }
+                onClick={() =>
+                  navigation.index + 1 < navigation.entries.length
+                    ? followVisit(navigation.index + 1)
+                    : chooseIssue(nextUnvisited, true)
+                }
+                title={english ? "Next correction" : "Correction suivante"}
+                aria-label={english ? "Next correction" : "Correction suivante"}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </nav>
+          )}
           <div
             className={"office-canvas" + (picking ? " is-pointing" : "")}
             onClickCapture={pickPdf}

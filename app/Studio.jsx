@@ -1,4 +1,5 @@
 "use client";
+import GuideSource from "./GuideSource";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -1491,9 +1492,13 @@ function Conversation({
               </summary>
               {forProfile.map((g) => (
                 <p key={g.id}>
-                  <a href={g.url} target="_blank" rel="noreferrer">
+                  <GuideSource
+                    url={g.url}
+                    reference={g.title}
+                    english={english}
+                  >
                     {g.title}
-                  </a>
+                  </GuideSource>
                 </p>
               ))}
               {section === "atofu-8241" &&
