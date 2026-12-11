@@ -175,6 +175,7 @@
       {
         "title": "Couverture",
         "aliases": [],
+        "coverLogo": "institution",
         "action": "Utilisez une couverture blanche portant le logo de l’institut. Suivez l’annexe 1 pour le recto et inscrivez un titre précis sans abréviation ni marque commerciale.",
         "reference": "p. 1, 3, § 1.1",
         "level": "required",

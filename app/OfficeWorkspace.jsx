@@ -353,7 +353,7 @@ export default function OfficeWorkspace({
     reviewRequest,
     boot,
   ]);
-  async function correct(issue, proposal) {
+  async function correct(issue, proposal, logo) {
     let applied = false;
     await run(
       async () => {
@@ -385,7 +385,7 @@ export default function OfficeWorkspace({
         };
         const blob =
           k === "report"
-            ? await correctReportFile(file, fields)
+            ? await correctReportFile(file, fields, logo)
             : await post("fix", { ...fields, file }, true);
         current.current = { ...current.current, blob, time: Date.now() };
         ++rev.current;

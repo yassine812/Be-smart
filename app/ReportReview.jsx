@@ -1,10 +1,12 @@
 "use client";
 import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
+import { logoFileToPng } from "../lib/client-image";
 
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   BookOpen,
+  ImagePlus,
   Workflow,
   Palette,
   Type,
@@ -313,6 +315,17 @@ function ReviewItem({
   disabled,
   onDiscuss,
 }) {
+  const [logoError, setLogoError] = useState("");
+  async function chooseLogo(file) {
+    if (!file) return;
+    setLogoError("");
+    try {
+      const png = await logoFileToPng(file, english);
+      await onCorrect(issue, undefined, png);
+    } catch (error) {
+      setLogoError(error.message);
+    }
+  }
   const id = useId();
   const category = issueCategory(issue);
   const copy = english && issue.en ? { ...issue, ...issue.en } : issue;
@@ -484,6 +497,24 @@ function ReviewItem({
             <MessagesSquare size={15} />
             {english ? "Discuss this finding" : "Discuter de ce point"}
           </button>
+          {issue.chooseLogo && (
+            <label className="file-pick rr-logo-pick">
+              <ImagePlus size={16} aria-hidden="true" />
+              {english
+                ? "Add my institution’s logo"
+                : "Ajouter le logo de mon établissement"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={disabled}
+                onChange={(event) => {
+                  chooseLogo(event.target.files[0]);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+          )}
+          {logoError && <small role="alert">{logoError}</small>}
           {issue.fix && (
             <button
               type="button"

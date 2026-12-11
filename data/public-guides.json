@@ -482,6 +482,7 @@
       {
         "title": "Identification du rapport",
         "aliases": [],
+        "coverLogo": "institution",
         "action": "Faites correspondre la couverture et la page de titre. Vérifiez le logo, le nom, le parcours, l’encadrement et l’année universitaire.",
         "reference": "p. 25, §4.3.4",
         "level": "required",
