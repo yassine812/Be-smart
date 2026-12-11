@@ -246,12 +246,23 @@ function Checks({ sections, manuals, english, onLocate, disabled }) {
                     disabled={disabled}
                     onClick={() => onLocate(entry.anchor, entry.title)}
                   >
-                    {title}
+                    {entry.documentTitle || title}
                   </button>
                 ) : (
                   <span>{title}</span>
                 )}
-                <small>{status}</small>
+                <small>
+                  {entry.entryCount > 0
+                    ? entry.entryCount +
+                      (english
+                        ? entry.entryCount === 1
+                          ? " entry"
+                          : " entries"
+                        : entry.entryCount === 1
+                          ? " entrée"
+                          : " entrées")
+                    : status}
+                </small>
               </li>
             );
           })}
@@ -359,6 +370,26 @@ function ReviewItem({
             {english ? "What to do" : "À faire"}
           </strong>
           <p className="rr-action">{translate(copy.action)}</p>
+          {issue.entryPreview?.length > 0 && (
+            <details className="rr-entry-preview">
+              <summary>
+                {english ? "Preview list entries" : "Aperçu des entrées"} ·{" "}
+                {issue.entryCount}
+              </summary>
+              <ul>
+                {issue.entryPreview.map((text, i) => (
+                  <li key={i}>{text}</li>
+                ))}
+              </ul>
+              {issue.entryCount > issue.entryPreview.length && (
+                <small>
+                  {english
+                    ? "First three captions"
+                    : "Trois premières légendes"}
+                </small>
+              )}
+            </details>
+          )}
           {hasBefore && (
             <div className="rr-before">
               <strong>{english ? "Original passage" : "Passage actuel"}</strong>
@@ -431,7 +462,13 @@ function ReviewItem({
               onClick={() => onCorrect(issue)}
             >
               <Check size={16} aria-hidden="true" />
-              {english ? "Apply" : "Appliquer"}
+              {issue.id.startsWith("duplicateindex-")
+                ? english
+                  ? "Remove empty block"
+                  : "Retirer le bloc vide"
+                : english
+                  ? "Apply"
+                  : "Appliquer"}
             </button>
           )}
         </div>

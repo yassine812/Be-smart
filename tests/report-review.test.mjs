@@ -168,15 +168,19 @@ test("les en-têtes PDF répétés et les entrées à points espacés ne dédoub
 });
 
 test("une correction ajoute la liste des figures sous son titre et se vérifie en relisant le fichier", () => {
-  const doc = fromBody(wordP("Liste des figures") + chapter);
+  const doc = fromBody(
+    wordP("Liste des figures") +
+      chapter +
+      '<w:p><w:r><w:t>Figure </w:t></w:r><w:fldSimple w:instr="SEQ Figure"><w:r><w:t>1</w:t></w:r></w:fldSimple><w:r><w:t> : Prototype</w:t></w:r></w:p>',
+  );
   const result = inspectDocument(doc, "report", ...ti);
   const issue = result.issues.find((x) => x.id.startsWith("listfield-"));
   assert.ok(issue?.fix);
   applyWord(doc, issue.id, "", ...ti);
   const reopened = openOffice(writeOffice(doc), "report");
   assert.ok(
-    attr(tags(reopened.doc, W, "fldSimple")[0], W, "instr").includes(
-      '\\c "Figure"',
+    tags(reopened.doc, W, "instrText").some((t) =>
+      t.textContent.includes('\\c "Figure"'),
     ),
   );
   assert.equal(
@@ -243,4 +247,139 @@ test("les vérifications des résumés et de la nétographie respectent la fili�
   );
   assert.ok(!process.some((x) => x.id.startsWith("web-date")));
   assert.ok(!run(general).some((x) => /^(web-date|keywords-)/.test(x.id)));
+});
+
+const listName = wordP("Liste des tables");
+const manualEntry = (text, n) =>
+  '<w:p><w:pPr><w:pStyle w:val="TableofFigures"/></w:pPr><w:r><w:t>' +
+  text +
+  "</w:t><w:tab/><w:t>" +
+  n +
+  "</w:t></w:r></w:p>";
+const existingList =
+  listName +
+  manualEntry("Table 1 : Mesures", 7) +
+  manualEntry("Table 2 : Résultats", 12);
+const staleList =
+  wordP("Liste des tableaux", "TOCHeading") +
+  wField(
+    'TOC \\c "Tableau"',
+    "Actualisez ce champ dans Word pour afficher la liste.",
+  );
+const realCaptions =
+  wordP("Table 1 : Mesures") +
+  wordP("Texte de discussion.") +
+  wordP("Table 2 : Résultats");
+test("la liste de Bizerte est reconnue sous son titre d’origine et les entrées sont comptées", () => {
+  const o = fromBody(
+    existingList + wordP("Introduction General") + chapter + realCaptions,
+  );
+  const r = inspectDocument(o, "report", ...ti);
+  const s = r.review.checkedSections.find(
+    (x) => x.title === "Liste des tableaux",
+  );
+  assert.equal(s.documentTitle, "Liste des tables");
+  assert.equal(s.entryCount, 2);
+  assert.ok(
+    r.review.checkedSections.find((x) => x.title === "Introduction générale")
+      .found,
+  );
+  assert.ok(
+    !r.issues.some(
+      (i) => i.title === "Liste des tableaux" && i.id.startsWith("section-"),
+    ),
+  );
+  assert.ok(
+    !r.issues.some(
+      (i) => i.fix && /^(?:listfield|duplicateindex|populateindex)-/.test(i.id),
+    ),
+  );
+});
+test("le nettoyage d’une ancienne correction conserve le document d’origine à l’identique", () => {
+  const original = fromBody(existingList + chapter + realCaptions);
+  for (const body of [
+    existingList + staleList + chapter + realCaptions,
+    staleList + existingList + chapter + realCaptions,
+  ]) {
+    const o = fromBody(body),
+      issues = inspectDocument(o, "report", ...ti).issues;
+    const fix = issues.find((i) => i.id.startsWith("duplicateindex-"));
+    assert.equal(fix.afterAnchor.text, "Liste des tables");
+    assert.match(fix.observed, /2 entrées/);
+    assert.ok(!issues.some((i) => i.id.startsWith("populateindex-")));
+    applyWord(o, fix.id, "", ...ti);
+    assert.equal(o.doc.toString(), original.doc.toString());
+  }
+});
+test("une deuxième rubrique éditée par l’étudiant ne peut pas être supprimée comme doublon vide", () => {
+  const authored =
+    wordP("Liste des tableaux", "TOCHeading") +
+    wordP("Tableau 1 : Travail personnel");
+  const o = fromBody(existingList + authored + chapter + realCaptions);
+  assert.ok(
+    !inspectDocument(o, "report", ...ti).issues.some((i) =>
+      i.id.startsWith("duplicateindex-"),
+    ),
+  );
+});
+test("sans légendes vérifiables, le bouton ne peut pas ajouter un champ vide", () => {
+  const o = fromBody(
+    wordP("Liste des figures") +
+      chapter +
+      wordP("La figure 2 apparaît dans cet exemple."),
+  );
+  const issues = inspectDocument(o, "report", ...ti).issues;
+  assert.equal(issues.find((i) => i.id.startsWith("listfield-"))?.fix, false);
+  assert.ok(!issues.some((i) => i.title === "Liste des tableaux" && i.fix));
+});
+test("la nouvelle liste contient les vraies légendes, des renvois uniques et des sauts de page", () => {
+  const o = fromBody(
+    wordP("Sommaire") +
+      wField(mainField, "Chapitre I") +
+      wordP("Introduction générale", "Heading1") +
+      chapter +
+      realCaptions,
+  );
+  const fix = inspectDocument(o, "report", ...ti).issues.find(
+    (i) => i.title === "Liste des tableaux" && i.fix,
+  );
+  assert.deepEqual(fix.entryPreview, [
+    "Table 1 : Mesures",
+    "Table 2 : Résultats",
+  ]);
+  applyWord(o, fix.id, "", ...ti);
+  const updated = openOffice(writeOffice(o), "report");
+  const idx = updated.blocks.findIndex((p) => p.text === "Liste des tableaux");
+  assert.deepEqual(
+    updated.blocks.slice(idx + 1, idx + 4).map((p) => p.text),
+    ["Table 1 : Mesures", "Table 2 : Résultats", "Introduction générale"],
+  );
+  assert.equal(tags(updated.ps[idx], W, "pageBreakBefore").length, 1);
+  assert.equal(tags(updated.ps[idx + 3], W, "pageBreakBefore").length, 1);
+  for (const p of updated.ps.slice(idx + 1, idx + 3)) {
+    const target = attr(tags(p, W, "hyperlink")[0], W, "anchor");
+    assert.ok(
+      tags(updated.doc, W, "bookmarkStart").some(
+        (b) => attr(b, W, "name") === target,
+      ),
+    );
+    assert.ok(
+      attr(tags(p, W, "fldSimple")[0], W, "instr").includes(
+        "PAGEREF " + target,
+      ),
+    );
+  }
+  const r = inspectDocument(updated, "report", ...ti);
+  assert.equal(
+    r.review.checkedSections.find((s) => s.title === "Liste des tableaux")
+      .entryCount,
+    2,
+  );
+  assert.ok(
+    !r.issues.some(
+      (i) =>
+        i.id.startsWith("duplicateindex-") ||
+        (i.id.startsWith("listfield-") && i.fix),
+    ),
+  );
 });

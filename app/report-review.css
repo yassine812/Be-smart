@@ -756,3 +756,17 @@
   padding: 7px 0;
   color: #5a358d;
 }
+.rr-entry-preview {
+  margin: 0.5em 0;
+  padding: 0.55em 0.75em;
+  background: #f6f3fb;
+  border-radius: 8px;
+}
+.rr-entry-preview summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.rr-entry-preview ul {
+  padding-inline-start: 1.2em;
+  margin: 0.5em 0;
+}
