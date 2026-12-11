@@ -2,7 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { inputLanguage, polishEnglish } from "../lib/conversation.js";
 import { lightHumanize } from "../lib/humanize.js";
-import { speechSegments, transcriptionPrefix } from "../lib/whisper-input.js";
+import {
+  languageProbeRanges,
+  speechSegments,
+  transcriptionPrefix,
+} from "../lib/whisper-input.js";
+
+test("Un changement de langue rapide peut être vérifié entre deux mots", () => {
+  const pcm = new Float32Array(36000).fill(0.08);
+  pcm.fill(0, 16000, 17600);
+  pcm.fill(0, 23000, 23480);
+  assert.deepEqual(languageProbeRanges(pcm), [
+    [0, 16800],
+    [16800, 36000],
+  ]);
+});
 
 test("voice uses acoustic language scores, then transcribes the original words", () => {
   const tokens = transcriptionPrefix({
