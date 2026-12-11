@@ -876,6 +876,11 @@
       }
     ],
     "chapterRules": {
+      "startPageNumbering": {
+        "value": "romanListsDecimalBody",
+        "level": "advice",
+        "reference": "Modèle français, Introduction générale, p. 5–9 du PDF"
+      },
       "chapterIntro": {
         "value": true,
         "level": "advice",

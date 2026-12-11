@@ -90,6 +90,15 @@
   background: #deeff6;
   color: #315c75;
 }
+.rr-outline .design-check {
+  display: block;
+  white-space: normal;
+  margin-top: 0.25rem;
+}
+[data-group="design"] .category-icon {
+  background: #dff1ed;
+  color: #176052;
+}
 [data-group="writing"] .category-icon {
   background: #dff2e8;
   color: #2f6b50;

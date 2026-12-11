@@ -5,6 +5,7 @@ import GuideSource from "./GuideSource";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   BookOpen,
+  Workflow,
   Palette,
   Type,
   AlignLeft,
@@ -34,11 +35,12 @@ const categories = [
   ["cover", "Couverture", "Cover", Palette],
   ["structure", "Plan et rubriques", "Structure", ListTree],
   ["numbering", "Numérotation", "Numbering", ListOrdered],
+  ["design", "Conception et diagrammes", "Design and diagrams", Workflow],
   ["format", "Typographie et mise en page", "Typography & layout", Type],
   ["writing", "Rédaction", "Writing", AlignLeft],
 ];
 function groupFor(issue) {
-  return ["cover", "numbering"].includes(issue.group)
+  return ["cover", "numbering", "design"].includes(issue.group)
     ? issue.group
     : issueCategory(issue);
 }
@@ -60,6 +62,10 @@ function NumberingReview({ summary, issues, english, onIssue, disabled }) {
   )
     return null;
   const pageRules = {
+    romanListsDecimalBody: tr(
+      "Listes en i, ii, iii · Introduction générale à la page 1 · Numérotation continue dans les chapitres",
+      "Lists i, ii, iii · General introduction on page 1 · Chapters continue the same series",
+    ),
     lowerRomanFrontDecimalBody: tr(
       "Préliminaires en i, ii, iii · Introduction à partir de 1 · Annexes A1, A2",
       "Front matter i, ii, iii · Introduction starts at 1 · Appendices A1, A2",
@@ -755,7 +761,11 @@ export default function ReportReview({
           }
         >
           {categories
-            .filter(([id]) => groups[id].length)
+            .filter(
+              ([id]) =>
+                groups[id].length ||
+                (id === "design" && review?.designFigures?.length),
+            )
             .map(([id, fr, en, Icon]) => (
               <button
                 key={id}
@@ -788,6 +798,36 @@ export default function ReportReview({
             </strong>
           </div>
         )
+      )}
+      {filter === "design" && review?.designFigures?.length > 0 && (
+        <details className="rr-outline">
+          <summary>
+            <Workflow size={16} />
+            {english
+              ? "Diagrams identified by their captions"
+              : "Schémas repérés par leur légende"}
+          </summary>
+          <ol>
+            {review.designFigures.map((figure) => (
+              <li key={figure.anchor.paragraph}>
+                <button
+                  disabled={disabled}
+                  onClick={() => onLocate(figure.anchor, figure.where)}
+                >
+                  <span>
+                    {figure.title}
+                    <small className="design-check">
+                      {figure.check[english ? 1 : 0]}
+                    </small>
+                  </span>
+                  {figure.anchor.page && (
+                    <small>Page {figure.anchor.page}</small>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
       {locateNotice &&
         selected &&
