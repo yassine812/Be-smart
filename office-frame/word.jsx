@@ -5,6 +5,7 @@ import { customFonts } from "@docx-editor.dev/core/editor";
 import { packagedFonts } from "@docx-editor.dev/fonts";
 import fr from "@docx-editor.dev/i18n/fr";
 import "@docx-editor.dev/core/styles/editor.css";
+import { pagePassages } from "./report-page.js";
 import ReportRibbon from "./ReportRibbon";
 import "./report.css";
 const fontPack = packagedFonts();
@@ -29,6 +30,27 @@ export default function Word({ bytes, title, host, language }) {
   const [engine, setEngine] = useState(null),
     [dialog, setDialog] = useState("");
   const picking = useRef(null);
+  const [advanced, setAdvanced] = useState(false);
+  useEffect(() => {
+    if (!engine) return;
+    function clicked(event) {
+      if (picking.current || advanced) return;
+      const page = event
+        .composedPath()
+        .find((n) => n?.classList?.contains("docx-page"));
+      if (!page) return;
+      const pos = engine.positionAtPoint(event.clientX, event.clientY);
+      const row =
+        pos && engine.getParagraphText(pos.paragraphId, { fields: "result" });
+      host.point?.({
+        page: Number(page.dataset.pageIndex) + 1,
+        text: row?.acceptedText.trim() || "",
+        blockId: row?.blockId,
+      });
+    }
+    document.addEventListener("pointerdown", clicked, true);
+    return () => document.removeEventListener("pointerdown", clicked, true);
+  }, [engine, advanced, host]);
   function cancelPick() {
     picking.current?.();
     picking.current = null;
@@ -77,7 +99,23 @@ export default function Word({ bytes, title, host, language }) {
     };
   }
   return (
-    <div className="word-desk">
+    <div className={"word-desk" + (advanced ? "" : " guided-reading")}>
+      <div className="reading-modes">
+        <button
+          type="button"
+          aria-pressed={!advanced}
+          onClick={() => setAdvanced(false)}
+        >
+          {language === "en" ? "Guided review" : "Relecture guidée"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={advanced}
+          onClick={() => setAdvanced(true)}
+        >
+          {language === "en" ? "Word tools" : "Outils Word"}
+        </button>
+      </div>
       <DocxEditor
         ref={ref}
         document={bytes}
@@ -115,6 +153,7 @@ export default function Word({ bytes, title, host, language }) {
         onReady={(editor) => {
           setEngine(editor);
           host.ready({
+            pagePassages: (n) => pagePassages(editor, n),
             showPage: (n) => editor.scrollToPage(n),
             pickPassage: (cb) => pickPassage(editor, cb),
             cancelPick,

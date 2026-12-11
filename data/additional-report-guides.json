@@ -764,5 +764,128 @@
         "type": "manual"
       }
     ]
+  },
+  {
+    "id": "isetbz-ge-modele-2026",
+    "schoolId": "atofu-8217",
+    "school": "Institut Supérieur des Études Technologiques de Bizerte",
+    "degreeTerms": [
+      "Licence"
+    ],
+    "programTerms": [
+      "Génie électrique"
+    ],
+    "title": "ISET Bizerte · Modèle PFE du département Génie électrique (2026)",
+    "year": "2026",
+    "url": "https://github.com/isetbz/upfe/tree/81f647a/fr-rapport",
+    "kind": "report",
+    "rules": [
+      {
+        "type": "heading",
+        "title": "Table des matières",
+        "aliases": [
+          "Sommaire",
+          "Table of contents"
+        ],
+        "position": "front",
+        "level": "advice",
+        "action": "Générer le sommaire à partir des titres.",
+        "reference": "Modèle français, Table des matières"
+      },
+      {
+        "type": "heading",
+        "title": "Liste des figures",
+        "aliases": [
+          "Table des figures",
+          "List of figures"
+        ],
+        "position": "front",
+        "level": "advice",
+        "action": "Rassembler les figures à partir de leurs légendes.",
+        "reference": "Modèle français, Liste des figures"
+      },
+      {
+        "type": "heading",
+        "title": "Liste des tableaux",
+        "aliases": [
+          "Table des tableaux",
+          "List of tables"
+        ],
+        "position": "front",
+        "level": "advice",
+        "action": "Rassembler les tableaux à partir de leurs légendes.",
+        "reference": "Modèle français, Liste des tableaux"
+      },
+      {
+        "type": "heading",
+        "title": "Introduction générale",
+        "aliases": [
+          "General introduction"
+        ],
+        "position": "body",
+        "level": "advice",
+        "action": "Présenter le contexte, les motivations et le plan du rapport.",
+        "reference": "Modèle français, Introduction générale"
+      },
+      {
+        "type": "heading",
+        "title": "Conclusion générale",
+        "aliases": [
+          "Conclusion et perspectives",
+          "General conclusion"
+        ],
+        "position": "end",
+        "level": "advice",
+        "action": "Conclure le rapport par un bilan du projet.",
+        "reference": "Modèle français, Conclusion générale"
+      },
+      {
+        "type": "heading",
+        "title": "Bibliographie et sitographie",
+        "aliases": [
+          "Bibliographie",
+          "Références",
+          "References"
+        ],
+        "position": "end",
+        "level": "advice",
+        "action": "Réunir les références citées dans le texte.",
+        "reference": "Modèle français, Bibliographie et sitographie"
+      },
+      {
+        "type": "heading",
+        "title": "Résumé",
+        "aliases": [
+          "Résumé en français"
+        ],
+        "position": "end",
+        "level": "advice",
+        "action": "Résumer le projet en français et donner les mots-clés.",
+        "reference": "Modèle français, Résumé"
+      },
+      {
+        "type": "heading",
+        "title": "Abstract",
+        "aliases": [
+          "English abstract"
+        ],
+        "position": "end",
+        "level": "advice",
+        "action": "Présenter le résumé et les mots-clés en anglais.",
+        "reference": "Modèle français, Abstract"
+      }
+    ],
+    "chapterRules": {
+      "chapterIntro": {
+        "value": true,
+        "level": "advice",
+        "reference": "Modèle français, chapitres 1 à 3"
+      },
+      "chapterConclusion": {
+        "value": true,
+        "level": "advice",
+        "reference": "Modèle français, chapitres 1 à 3"
+      }
+    }
   }
 ]

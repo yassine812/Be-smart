@@ -1,3 +1,6 @@
+import { reportProgramme } from "../../../../lib/report-program.js";
+import { revisionInstruction } from "../../../../lib/report-actions.js";
+import { applyReportRevision } from "../../../../lib/report-revisions.js";
 import { adviserInstruction } from "../../../../lib/report-adviser.js";
 import {
   prepareWording,
@@ -307,9 +310,15 @@ export async function POST(req, ctx) {
         body = JSON.stringify({
           model: env.GROQ_TEXT_MODEL || "llama-3.3-70b-versatile",
           temperature: 0.15,
-          max_tokens: 420,
+          max_tokens: f.get("purpose") === "revision" ? 2048 : 420,
           messages: [
-            { role: "system", content: adviserInstruction(f.get("language")) },
+            {
+              role: "system",
+              content:
+                f.get("purpose") === "revision"
+                  ? revisionInstruction
+                  : adviserInstruction(f.get("language")),
+            },
             { role: "user", content: notes },
           ],
         });
@@ -444,47 +453,83 @@ export async function POST(req, ctx) {
     } else {
       const { o, token } = await getDoc(f, kind, section, track);
       const converted = f.get("converted") === "true";
-      if (action === "inspect")
-        return send(inspectDocument(o, kind, section, track, converted));
-      const issues = inspect(o, kind, section, track, { converted });
-      const selected = issues.find((x) => x.id === f.get("issue") && x.fix);
-      if (!selected)
-        throw failure(
-          "Relancez l’analyse pour actualiser cette correction.",
-          409,
-        );
-      const answer = String(f.get("answer") || "")
-        .trim()
-        .slice(0, 12000);
-      if (selected.input && !answer)
-        throw failure("Ajoutez le texte à insérer.");
-      if (kind === "report")
-        applyWord(o, selected.id, answer, section, track, converted, selected);
-      else applySlide(o, selected.id, answer, selected.title, selected);
-      bytes = writeOffice(o);
-      if (kind === "slides" && selected.id.startsWith("dense-")) {
-        const updated = openOffice(bytes, "slides");
-        if (
-          inspect(updated, kind, section, track).some(
-            (issue) => issue.id === selected.id,
-          )
-        )
-          throw failure(
-            "La diapositive dépasse encore le seuil indiqué. Raccourcissez la proposition avant de l’appliquer.",
-            422,
+      if (action === "inspect") {
+        if (kind === "report") {
+          const programme = reportProgramme(
+            o.blocks,
+            section,
+            track,
+            f.get("manualProfile") === "true",
           );
+          return send({
+            ...inspectDocument(
+              o,
+              kind,
+              programme.section,
+              programme.track,
+              converted,
+            ),
+            programme,
+          });
+        }
+        return send(inspectDocument(o, kind, section, track, converted));
       }
-      operation = await hash(
-        JSON.stringify([
-          "fix",
-          kind,
-          section,
-          track,
-          token,
-          selected.id,
-          answer,
-        ]),
-      );
+      if (kind === "report" && f.get("issue") === "revision-range") {
+        const changes = JSON.parse(String(f.get("changes") || "null"));
+        applyReportRevision(o, changes);
+        bytes = writeOffice(o);
+        operation = await hash(
+          JSON.stringify(["revision-range", id, token, changes]),
+        );
+      } else {
+        const issues = inspect(o, kind, section, track, { converted });
+        const selected = issues.find((x) => x.id === f.get("issue") && x.fix);
+        if (!selected)
+          throw failure(
+            "Relancez l’analyse pour actualiser cette correction.",
+            409,
+          );
+        const answer = String(f.get("answer") || "")
+          .trim()
+          .slice(0, 12000);
+        if (selected.input && !answer)
+          throw failure("Ajoutez le texte à insérer.");
+        if (kind === "report")
+          applyWord(
+            o,
+            selected.id,
+            answer,
+            section,
+            track,
+            converted,
+            selected,
+          );
+        else applySlide(o, selected.id, answer, selected.title, selected);
+        bytes = writeOffice(o);
+        if (kind === "slides" && selected.id.startsWith("dense-")) {
+          const updated = openOffice(bytes, "slides");
+          if (
+            inspect(updated, kind, section, track).some(
+              (issue) => issue.id === selected.id,
+            )
+          )
+            throw failure(
+              "La diapositive dépasse encore le seuil indiqué. Raccourcissez la proposition avant de l’appliquer.",
+              422,
+            );
+        }
+        operation = await hash(
+          JSON.stringify([
+            "fix",
+            kind,
+            section,
+            track,
+            token,
+            selected.id,
+            answer,
+          ]),
+        );
+      }
     }
     await redeem(env.DB, id, kind, operation);
     const ext = kind === "report" ? "docx" : "pptx";

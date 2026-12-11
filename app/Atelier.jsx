@@ -148,6 +148,7 @@ export default function Atelier() {
     [note, N] = useState(""),
     [progress, Z] = useState(0);
   const navigationDraft = useRef(null);
+  const resumeAfterLogin = useRef(null);
   const input = useRef(),
     dialog = useRef(),
     currentRun = useRef(false);
@@ -251,7 +252,13 @@ export default function Atelier() {
     if (!modal) return;
     const el = dialog.current;
     el?.showModal();
-    return () => el?.close();
+    return () => {
+      el?.close();
+      if (modal === "login") {
+        resumeAfterLogin.current?.(null);
+        resumeAfterLogin.current = null;
+      }
+    };
   }, [modal]);
   useEffect(() => {
     const order = new URLSearchParams(location.search).get("paiement");
@@ -483,7 +490,12 @@ export default function Atelier() {
     E("");
     N("");
     try {
-      const p = { kind: k, section: s, track: t };
+      const p = {
+        kind: k,
+        section: s,
+        track: t,
+        manualProfile: !!sourceDraftId,
+      };
       if (f.name.toLowerCase().endsWith(".pdf") && k === "report") {
         const { importPdfReport } = await import("../lib/import-pdf-report.js");
         const prepared = await importPdfReport(f, s, t, uiLanguage);
@@ -494,6 +506,10 @@ export default function Atelier() {
       else p.file = f;
       B(translate("Vérification du référentiel…"));
       const r = await post("inspect", p);
+      if (r.programme) {
+        s = p.section = r.programme.section;
+        t = p.track = r.programme.track;
+      }
       F(f);
       R({ ...r, name: f.name, k, s, t, pdf: !!p.pages, sourceDraftId });
       P(p);
@@ -553,7 +569,14 @@ export default function Atelier() {
     }
   }
   function handleError(e) {
-    if (e.status === 401) Q("login");
+    if (e.status === 401) {
+      Q("login");
+      if (e.resume)
+        return new Promise((resolve) => {
+          resumeAfterLogin.current?.(null);
+          resumeAfterLogin.current = resolve;
+        });
+    }
     if (e.status === 402) Q("limit");
   }
   async function fix(issue) {
@@ -1577,8 +1600,11 @@ export default function Atelier() {
                 const updated = await refresh();
                 if (!updated?.signed)
                   throw new Error(translate("Connexion interrompue."));
+                const resume = resumeAfterLogin.current;
+                resumeAfterLogin.current = null;
                 Q("");
                 E("");
+                resume?.(updated.account);
               }}
             />
           ) : modal === "login" ? (

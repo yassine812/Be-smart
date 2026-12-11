@@ -119,3 +119,31 @@ html.bs-point-mode .docx-page * {
     padding: 4px 6px;
   }
 }
+
+.reading-modes {
+  display: flex;
+  gap: 4px;
+  padding: 6px 14px;
+  border-bottom: 1px solid #e4deed;
+  background: #fbfaff;
+  font: 13px system-ui;
+}
+.reading-modes button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #655a70;
+  font: inherit;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.reading-modes button[aria-pressed="true"] {
+  background: #ede5fb;
+  font-weight: 650;
+  color: #542c90;
+}
+.guided-reading .docx-editor > div:has(> .bs-menu-start),
+.guided-reading .docx-editor > div:has(.bs-menu-start),
+.guided-reading [data-testid="docx-editor-ruler-row"] {
+  display: none !important;
+}

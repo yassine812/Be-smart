@@ -436,3 +436,134 @@
   white-space: pre-wrap;
   line-height: 1.45;
 }
+.review-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 2px 8px;
+}
+.review-step small {
+  color: #6a5a7a;
+  font-size: 0.75rem;
+}
+.review-step h3 {
+  margin: 0.18em 0;
+  font-size: 1.2rem;
+}
+.review-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  float: none;
+  border: 0;
+  background: #f3eef9;
+  color: #543e70;
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin-bottom: 9px;
+  font-size: 0.8rem;
+}
+.review-all b {
+  font-variant-numeric: tabular-nums;
+}
+.adviser-shortcuts,
+.adviser-context {
+  max-width: 760px;
+  margin: 4px auto;
+}
+.adviser-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.adviser-shortcuts button,
+.adviser-action button {
+  border: 1px solid #d9cbea;
+  border-radius: 7px;
+  padding: 4px 9px;
+  background: white;
+  color: #583e84;
+  cursor: pointer;
+}
+.adviser-action button {
+  background: #5f3991;
+  color: white;
+  padding: 7px 12px;
+  margin: 5px 0;
+}
+.adviser-action textarea {
+  width: 100%;
+  min-height: 4em;
+}
+.adviser-preview {
+  background: #f6f3fa;
+  border-radius: 8px;
+  padding: 6px 9px;
+  margin: 6px 0;
+}
+.adviser-preview > div + div {
+  border-top: 1px solid #ddd3e8;
+  margin-top: 5px;
+}
+.adviser-applied {
+  color: #28794a;
+  font-size: 0.82rem;
+}
+.office-text-tools[hidden] {
+  display: none;
+}
+.desk-options[open] > div:has(.desk-programme) {
+  width: min(390px, 82vw);
+  max-height: 70vh;
+  overflow: auto;
+}
+.desk-programme {
+  font-size: 0.83rem;
+  padding: 8px;
+}
+
+.review-next {
+  margin: 2px 0 14px;
+  padding: 17px 18px;
+  border: 1px solid #e0d5ef;
+  border-radius: 15px;
+  background: linear-gradient(125deg, #f4effb, #fff 85%);
+}
+.review-next-group,
+.review-next button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.review-next-group {
+  color: #694798;
+}
+.review-next h4 {
+  margin: 0.55rem 0 0.35rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: #332542;
+}
+.review-next p {
+  margin: 0 0 0.8rem;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #52485d;
+}
+.review-next button {
+  border: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  color: white;
+  background: #613b8f;
+  cursor: pointer;
+}
+.review-next button:hover {
+  background: #4c2a78;
+}
+.review-next button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}

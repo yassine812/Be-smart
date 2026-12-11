@@ -64,7 +64,9 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
     match = candidates[anchor.occurrence ?? 0];
     if (
       !match ||
-      (match.index !== anchor.paragraph && candidates.length !== 1) ||
+      (match.index !== anchor.paragraph &&
+        candidates.length !== 1 &&
+        candidates.length !== anchor.occurrences) ||
       (anchor.occurrence == null && candidates.length !== 1)
     )
       return false;

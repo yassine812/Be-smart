@@ -25,6 +25,7 @@ import {
 import { documentHeading } from "../lib/document-language";
 import { interfaceText } from "../lib/interface-copy";
 import { reportEnglish, reportLocation } from "./report-review-copy";
+import { priorityIssues } from "../lib/report-actions";
 import HeadingReview from "./HeadingReview";
 import "./report-review.css";
 
@@ -472,7 +473,20 @@ export default function ReportReview({
       ),
     [issues],
   );
-  const filtered = filter ? groups[filter] : groups.cover.slice(0, 1);
+  const [all, setAll] = useState(false);
+  const focused = issues.find((i) => i.id === selected);
+  const first = priorityIssues(report)[0];
+  const next = !all && !focused && !filter && first;
+  const nextCopy = english && next?.en ? { ...next, ...next.en } : next;
+  const nextGroup = next && categories.find(([id]) => id === groupFor(next));
+  const GroupIcon = nextGroup?.[3];
+  const filtered = filter
+    ? groups[filter]
+    : focused
+      ? [focused]
+      : first
+        ? [first]
+        : [];
   const review = report?.review;
   const disabled = !!busy || !ready || stale;
   function showIssue(id) {
@@ -576,44 +590,28 @@ export default function ReportReview({
       className="rr-review"
       aria-label={english ? "Report findings" : "Résultats de la relecture"}
     >
-      <div className="rr-overview">
-        <div className="rr-overview-row">
+      <div className="review-step">
+        <div>
           <h3>
-            <b>{issues.length}</b>
-            <span>
-              {english
-                ? issues.length === 1
-                  ? "item to review"
-                  : "items to review"
-                : issues.length > 1
-                  ? "points à examiner"
-                  : "point à examiner"}
-            </span>
+            {filter
+              ? english
+                ? "Findings"
+                : "Remarques"
+              : english
+                ? "Next correction"
+                : "Prochaine correction"}
           </h3>
-          <button
-            type="button"
-            className="rr-reload"
-            onClick={onRefresh}
-            disabled={!!busy || !ready}
-            title={english ? "Refresh review" : "Actualiser le diagnostic"}
-            aria-label={english ? "Refresh review" : "Actualiser le diagnostic"}
-          >
-            <RefreshCw size={16} aria-hidden="true" />
-          </button>
         </div>
-        {counts.length > 0 && <p className="rr-counts">{counts.join(" · ")}</p>}
+        <button
+          className="rr-reload"
+          type="button"
+          onClick={onRefresh}
+          disabled={!!busy || !ready}
+          aria-label={english ? "Refresh review" : "Actualiser le diagnostic"}
+        >
+          <RefreshCw size={15} />
+        </button>
       </div>
-      {review && (
-        <p className="rr-scope">
-          <BookOpen size={14} aria-hidden="true" />
-          {english
-            ? review.scopeLabelEn ||
-              review.scopeLabel ||
-              "Be Smart writing guidance for this programme."
-            : review.scopeLabel ||
-              "Repères de rédaction de l’atelier pour ce parcours."}
-        </p>
-      )}
       {review?.pageCount && textPages > 0 && textPages < review.pageCount && (
         <p className="rr-scope">
           {english
@@ -639,50 +637,93 @@ export default function ReportReview({
           </button>
         </p>
       )}
-      {!filter ? (
+      {next && (
+        <article className="review-next" data-group={nextGroup[0]}>
+          <span className="review-next-group">
+            <GroupIcon size={15} />
+            {nextGroup[english ? 2 : 1]}
+          </span>
+          <h4>
+            {english
+              ? documentHeading(reportEnglish(nextCopy.title), "en")
+              : nextCopy.title}
+          </h4>
+          <p>
+            {english ? reportEnglish(nextCopy.observed) : nextCopy.observed}
+          </p>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onSelect(next)}
+          >
+            {english ? "Review in the report" : "Examiner dans le rapport"}{" "}
+            <ChevronRight size={16} />
+          </button>
+        </article>
+      )}
+      <button
+        className="review-all"
+        type="button"
+        aria-expanded={all}
+        onClick={() => {
+          setAll(!all);
+          setFilter(null);
+        }}
+      >
+        {english ? "All findings" : "Toutes les remarques"}{" "}
+        <b>{issues.length}</b>
+        <ChevronDown size={15} />
+      </button>
+      {all && !filter ? (
         <div
           className="review-categories"
           aria-label={
             english ? "Review categories" : "Catégories du diagnostic"
           }
         >
-          {categories.map(([id, fr, en, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              data-group={id}
-              onClick={() => {
-                setFilter(id);
-                setLimit(8);
-              }}
-            >
-              <span className="category-icon">
-                <Icon size={17} />
-              </span>
-              <strong>{english ? en : fr}</strong>
-              <b>{groups[id].length}</b>
-              <ChevronRight size={14} />
-            </button>
-          ))}
+          {categories
+            .filter(([id]) => groups[id].length)
+            .map(([id, fr, en, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                data-group={id}
+                onClick={() => {
+                  setFilter(id);
+                  setLimit(8);
+                }}
+              >
+                <span className="category-icon">
+                  <Icon size={17} />
+                </span>
+                <strong>{english ? en : fr}</strong>
+                <b>{groups[id].length}</b>
+                <ChevronRight size={14} />
+              </button>
+            ))}
         </div>
       ) : (
-        <div className="category-heading">
-          <button type="button" onClick={() => setFilter(null)}>
-            <ArrowLeft size={15} />
-            {english ? "Categories" : "Catégories"}
-          </button>
-          <strong>
-            {categories.find((x) => x[0] === filter)[english ? 2 : 1]} ·{" "}
-            {filtered.length}
-          </strong>
-        </div>
+        filter && (
+          <div className="category-heading">
+            <button type="button" onClick={() => setFilter(null)}>
+              <ArrowLeft size={15} />
+              {english ? "Categories" : "Catégories"}
+            </button>
+            <strong>
+              {categories.find((x) => x[0] === filter)[english ? 2 : 1]} ·{" "}
+              {filtered.length}
+            </strong>
+          </div>
+        )
       )}
-      {locateNotice && (
-        <p className="rr-notice" role="status">
-          {locateNotice}
-        </p>
-      )}
-      {filtered.length ? (
+      {locateNotice &&
+        selected &&
+        !/surligné|highlighted/i.test(locateNotice) && (
+          <p className="rr-notice" role="status">
+            {locateNotice}
+          </p>
+        )}
+      {next || (all && !filter && !focused) ? null : filtered.length ? (
         <ol className="rr-list">
           {filtered.slice(0, limit).map((issue) => (
             <ReviewItem
@@ -734,6 +775,7 @@ export default function ReportReview({
             ? "Outline, headings and checks"
             : "Plan, titres et contrôles détaillés"}
         </summary>
+        <p className="rr-counts">{counts.join(" · ")}</p>
         {review?.numbering && (
           <NumberingReview
             summary={review.numbering}

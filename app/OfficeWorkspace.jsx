@@ -25,6 +25,7 @@ import {
   programName,
 } from "../lib/catalog";
 import ReportReview from "./ReportReview";
+import { correctReportFile } from "../lib/report-correction";
 import ReportAdviser from "./ReportAdviser";
 import "./report-desk.css";
 import PdfReader from "./PdfReader";
@@ -124,7 +125,11 @@ export default function OfficeWorkspace({
   const k = doc.kind,
     Icon = k === "report" ? FileText : Presentation;
   const actual = () =>
-    validSelection(...profile) ? profile : [genericSchool, genericProgram];
+    k === "report" && report?.programme
+      ? [report.programme.section, report.programme.track]
+      : validSelection(...profile)
+        ? profile
+        : [genericSchool, genericProgram];
   function update(fn, value) {
     if (active.current) fn(value);
   }
@@ -229,7 +234,10 @@ export default function OfficeWorkspace({
     }
   }
   useEffect(() => {
-    if ((!panel && !chatOpen) || !reviewReady) {
+    if (
+      (k !== "report" && !panel && !chatOpen) ||
+      (!reviewReady && k !== "report")
+    ) {
       setReading(false);
       return;
     }
@@ -240,8 +248,8 @@ export default function OfficeWorkspace({
       : [genericSchool, genericProgram];
     if (
       report?.version === version &&
-      report.section === section &&
-      report.track === track &&
+      report.requestSection === section &&
+      report.requestTrack === track &&
       report.request === reviewRequest
     ) {
       setReading(false);
@@ -257,11 +265,26 @@ export default function OfficeWorkspace({
           : await afterChange.current.save();
       if (controller.signal.aborted || rev.current !== version) return;
       const result = await readReport(
-        { file, kind: k, section, track, converted: !!row.converted },
+        {
+          file,
+          kind: k,
+          section,
+          track,
+          converted: !!row.converted,
+          manualProfile: !!row.manualProfile,
+        },
         controller.signal,
       );
       if (controller.signal.aborted || rev.current !== version) return;
-      setReport({ ...result, version, section, track, request: reviewRequest });
+      setReport({
+        ...result,
+        version,
+        section: result.programme?.section || section,
+        track: result.programme?.track || track,
+        requestSection: section,
+        requestTrack: track,
+        request: reviewRequest,
+      });
       setCallout(null);
       setPoint(null);
       select("");
@@ -276,8 +299,26 @@ export default function OfficeWorkspace({
         if (!controller.signal.aborted) setReading(false);
       });
     return () => controller.abort();
-  }, [k, reviewReady, panel || chatOpen, profile, reviewRequest, boot]);
-  async function correct(issue) {
+  }, [
+    k,
+    k === "report" || reviewReady,
+    k === "report" || panel || chatOpen,
+    profile,
+    reviewRequest,
+    boot,
+  ]);
+  async function correct(issue, proposal) {
+    if (owner === "visiteur") {
+      const account = await onLimit(
+        Object.assign(Error("Connexion requise"), {
+          status: 401,
+          resume: true,
+        }),
+      );
+      if (!account || !active.current) return false;
+      creditOwner.current = account;
+    }
+    let applied = false;
     await run(
       async () => {
         const file = await snapshot(),
@@ -291,19 +332,25 @@ export default function OfficeWorkspace({
           throw Error(
             "Actualisez le diagnostic pour appliquer la correction à la dernière version.",
           );
-        const blob = await post(
-          "fix",
-          {
-            file,
-            kind: k,
-            section,
-            track,
-            issue: issue.id,
-            answer,
-            converted: !!current.current.converted,
-          },
-          true,
-        );
+        if (proposal && proposal.version !== report.version)
+          throw Error(
+            "Ce passage a changé. Demandez une nouvelle proposition.",
+          );
+        const fields = {
+          kind: k,
+          section,
+          track,
+          issue: issue.id,
+          answer: proposal?.answer ?? answer,
+          converted: !!current.current.converted,
+          ...(proposal?.changes
+            ? { changes: JSON.stringify(proposal.changes) }
+            : {}),
+        };
+        const blob =
+          k === "report"
+            ? await correctReportFile(file, fields)
+            : await post("fix", { ...fields, file }, true);
         current.current = { ...current.current, blob, time: Date.now() };
         ++rev.current;
         saved.current = rev.current;
@@ -315,10 +362,18 @@ export default function OfficeWorkspace({
         update(setDirty, false);
         update(setReady, false);
         editor.current = null;
-        if (hasPdf || issue.afterAnchor) {
+        const firstChange = proposal?.changes?.[0];
+        const revisedAnchor = firstChange && {
+          paragraph: firstChange.paragraph,
+          text: firstChange.text.replace(
+            firstChange.from,
+            () => firstChange.to,
+          ),
+        };
+        if (hasPdf || issue.afterAnchor || revisedAnchor) {
           awaitingLocation.current = {
             where: issue.where,
-            anchor: issue.afterAnchor || issue.anchor,
+            anchor: revisedAnchor || issue.afterAnchor || issue.anchor,
             edit: true,
           };
           showWord();
@@ -333,15 +388,22 @@ export default function OfficeWorkspace({
             ? "Correction applied to the open document."
             : "Correction appliquée au document ouvert.",
         );
+        applied = true;
         await refresh();
       },
       english ? "Applying correction…" : "Application de la correction…",
     );
+    return applied;
   }
   function changeProfile(s, t) {
     setProfile([s, t]);
     setStale(true);
-    current.current = { ...current.current, section: s, track: t };
+    current.current = {
+      ...current.current,
+      section: s,
+      track: t,
+      manualProfile: true,
+    };
     autosave();
   }
   async function loadFrame() {
@@ -361,6 +423,9 @@ export default function OfficeWorkspace({
           language: localeRef.current,
         },
         {
+          point(chosen) {
+            if (alive()) afterChange.current.pin(chosen);
+          },
           ready(api) {
             if (alive()) {
               editor.current = api;
@@ -413,6 +478,7 @@ export default function OfficeWorkspace({
     }
   }
   afterChange.current = {
+    pin: attachPassage,
     open: () => picker.current?.click(),
     download: exportFile,
     save: snapshot,
@@ -468,9 +534,10 @@ export default function OfficeWorkspace({
       issue.anchor &&
       !stale &&
       (k === "report" || !window.matchMedia("(max-width: 760px)").matches)
-    )
+    ) {
       locate(issue.anchor, issue.where, issue);
-    else setCallout(null);
+      if (k === "report") setChatOpen(true);
+    } else setCallout(null);
   }
   function editAt(anchor, where) {
     if (stale) return;
@@ -519,6 +586,20 @@ export default function OfficeWorkspace({
     if (found && window.matchMedia("(max-width: 760px)").matches)
       setPanel(false);
   }
+  function attachPassage(chosen) {
+    if (!chosen || k !== "report") return;
+    const hits = chosen.text
+      ? report?.passages?.filter((p) => p.text === chosen.text)
+      : [];
+    setPoint({ ...chosen, ...(hits?.length === 1 ? hits[0] : {}) });
+    select("");
+    setCallout(null);
+    setLocateNotice("");
+  }
+  async function readPage(page) {
+    if (original) return report.passages.filter((p) => p.page === page);
+    return (await editor.current?.pagePassages?.(page)) || [];
+  }
   function choosePoint() {
     if (picking) {
       editor.current?.cancelPick?.();
@@ -538,10 +619,7 @@ export default function OfficeWorkspace({
     editor.current.pickPassage((chosen) => {
       setPicking(false);
       if (!chosen) return;
-      const same =
-        report?.passages?.filter((p) => p.text === chosen.text) || [];
-      setPoint({ ...chosen, ...(same.length === 1 ? same[0] : {}) });
-      select("");
+      attachPassage(chosen);
     });
   }
   useEffect(() => {
@@ -556,7 +634,7 @@ export default function OfficeWorkspace({
     return () => window.removeEventListener("keydown", escape);
   }, [picking]);
   function pickPdf(event) {
-    if (!picking || !original) return;
+    if (!original) return;
     const el = event.target.closest(".pdf-page");
     if (!el) return;
     const bounds = el.getBoundingClientRect(),
@@ -574,7 +652,7 @@ export default function OfficeWorkspace({
       bbox: [Math.max(0, x - 0.02), Math.max(0, y - 0.015), 0.04, 0.03],
       text: "",
     };
-    reader.current?.focusLocation(anchor);
+    if (picking) reader.current?.focusLocation(anchor);
     setPoint(anchor);
     select("");
     setPicking(false);
@@ -589,6 +667,36 @@ export default function OfficeWorkspace({
       document.querySelector(".adviser-compose input")?.focus(),
     );
   }
+  const textTools = (
+    <div className="office-text-tools">
+      {[
+        [
+          "plagiat",
+          FileSearch,
+          english ? "Check similarity" : "Vérifier les similitudes",
+        ],
+        [
+          "humanizer",
+          Feather,
+          english ? "Revise a passage" : "Reformuler un passage",
+        ],
+      ].map(([tool, ToolIcon, label]) => (
+        <button
+          key={tool}
+          disabled={!!busy || !reviewReady}
+          onClick={() =>
+            run(
+              async () => reviewText(await snapshot(), tool),
+              english ? "Opening document…" : "Ouverture du document…",
+            )
+          }
+        >
+          <ToolIcon size={15} />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
   const languageControl = (
     <select
       className="office-locale"
@@ -702,6 +810,39 @@ export default function OfficeWorkspace({
                 <MoreHorizontal size={20} />
               </summary>
               <div>
+                <button
+                  type="button"
+                  onClick={() => setProfileEdit(!profileEdit)}
+                >
+                  {english ? "Programme and guide" : "Parcours et guide"}
+                </button>
+                {profileEdit && (
+                  <div className="desk-programme">
+                    <p>
+                      {[report?.programme?.school, report?.programme?.programme]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <SelectSection
+                      uiLanguage={locale}
+                      section={actual()[0]}
+                      track={actual()[1]}
+                      change={changeProfile}
+                    />
+                    {validSelection(...actual()) && (
+                      <PersonalGuide
+                        key={actual().join("/")}
+                        profileKey={actual()}
+                        kind={k}
+                        english={english}
+                        report={report}
+                        locate={locate}
+                        disabled={stale || !reviewReady}
+                      />
+                    )}
+                  </div>
+                )}
+                {textTools}
                 <label>
                   {english ? "Editor language" : "Langue de l’éditeur"}
                   {languageControl}
@@ -944,10 +1085,19 @@ export default function OfficeWorkspace({
           </div>
           {k === "report" && (
             <ReportAdviser
-              key={doc.id + profile.join("/")}
+              key={doc.id}
               report={report}
               english={english}
               cloud={cloud}
+              readPage={readPage}
+              onApply={correct}
+              onReference={(i) => {
+                if (i) {
+                  select(i.id);
+                  setPoint(null);
+                  if (i.anchor) locate(i.anchor, i.where);
+                }
+              }}
               disabled={!!busy || !reviewReady || stale}
               open={chatOpen}
               setOpen={setChatOpen}
@@ -1005,44 +1155,50 @@ export default function OfficeWorkspace({
                 <PanelRightClose />
               </button>
             </div>
-            <button
-              className="office-profile"
-              aria-expanded={profileEdit}
-              onClick={() => setProfileEdit(!profileEdit)}
-            >
-              <span>
-                <small>
-                  {english ? "Programme guidelines" : "Référentiel du parcours"}
-                </small>
-                <strong>
-                  {validSelection(...profile)
-                    ? programName(...profile)
-                    : english
-                      ? "General guidelines"
-                      : "Parcours général"}
-                </strong>
-              </span>
-              <ChevronDown />
-            </button>
-            {profileEdit && (
-              <SelectSection
-                uiLanguage={locale}
-                section={profile[0]}
-                track={profile[1]}
-                change={changeProfile}
-              />
-            )}
-            {validSelection(...profile) && (
-              <PersonalGuide
-                key={JSON.stringify([profile, k])}
-                profileKey={profile}
-                kind={k}
-                english={english}
-                report={report}
-                locate={locate}
-                disabled={stale || !reviewReady}
-                onTiming={setPersonalTime}
-              />
+            {k === "slides" && (
+              <>
+                <button
+                  className="office-profile"
+                  aria-expanded={profileEdit}
+                  onClick={() => setProfileEdit(!profileEdit)}
+                >
+                  <span>
+                    <small>
+                      {english
+                        ? "Programme guidelines"
+                        : "Référentiel du parcours"}
+                    </small>
+                    <strong>
+                      {validSelection(...profile)
+                        ? programName(...profile)
+                        : english
+                          ? "General guidelines"
+                          : "Parcours général"}
+                    </strong>
+                  </span>
+                  <ChevronDown />
+                </button>
+                {profileEdit && (
+                  <SelectSection
+                    uiLanguage={locale}
+                    section={profile[0]}
+                    track={profile[1]}
+                    change={changeProfile}
+                  />
+                )}
+                {validSelection(...profile) && (
+                  <PersonalGuide
+                    key={JSON.stringify([profile, k])}
+                    profileKey={profile}
+                    kind={k}
+                    english={english}
+                    report={report}
+                    locate={locate}
+                    disabled={stale || !reviewReady}
+                    onTiming={setPersonalTime}
+                  />
+                )}
+              </>
             )}
             {k === "report" ? (
               <ReportReview
@@ -1089,34 +1245,7 @@ export default function OfficeWorkspace({
                 }
               />
             )}
-            <div className="office-text-tools">
-              {[
-                [
-                  "plagiat",
-                  FileSearch,
-                  english ? "Check similarity" : "Vérifier les similitudes",
-                ],
-                [
-                  "humanizer",
-                  Feather,
-                  english ? "Revise a passage" : "Reformuler un passage",
-                ],
-              ].map(([tool, ToolIcon, label]) => (
-                <button
-                  key={tool}
-                  disabled={!!busy || !reviewReady}
-                  onClick={() =>
-                    run(
-                      async () => reviewText(await snapshot(), tool),
-                      english ? "Opening document…" : "Ouverture du document…",
-                    )
-                  }
-                >
-                  <ToolIcon size={15} />
-                  {label}
-                </button>
-              ))}
-            </div>
+            {k === "slides" && textTools}
           </aside>
         )}
       </div>

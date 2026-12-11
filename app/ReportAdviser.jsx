@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 import Voice from "./Voice";
 import { post, localCompletion } from "../lib/client";
-import {
-  directReportAnswer,
-  reviewContext,
-  adviserInstruction,
-} from "../lib/report-adviser";
+import { reviewContext, adviserInstruction } from "../lib/report-adviser";
 
+import {
+  reportRequest,
+  rewriteScope,
+  draftRevision,
+  revisionGuidance,
+} from "../lib/report-actions";
 export default function ReportAdviser({
   report,
   english,
@@ -30,6 +32,9 @@ export default function ReportAdviser({
   setOpen,
   disabled,
   onLocate,
+  readPage,
+  onApply,
+  onReference,
 }) {
   const [text, T] = useState(""),
     [messages, M] = useState([]),
@@ -64,6 +69,34 @@ export default function ReportAdviser({
     M([...history, { role: "user", text: q }]);
     B(tr("Lecture du passage…", "Reading the passage…"));
     try {
+      const last = history.filter((m) => m.role === "assistant").at(-1);
+      const agree =
+        /^(?:(?:oui|ok|yes)[ ,]+)?(?:applique(?:r)?(?:[ -]la|[ -]le| ça| la correction| cette version)?|apply(?: it| this)?|valide(?: cette version)?|طبّق|طبق)[.! ]*$/i.test(
+          q,
+        );
+      if (
+        agree &&
+        last?.issueId &&
+        !last.applied &&
+        last.version === report.version &&
+        (!issue ||
+          issue.id === last.issueId ||
+          last.issueId === "revision-range")
+      ) {
+        const applied = await applyMessage(last, history.lastIndexOf(last));
+        if (applied)
+          M((rows) => [
+            ...rows,
+            {
+              role: "assistant",
+              text: tr(
+                "La correction est enregistrée. Tu peux continuer la relecture.",
+                "The correction has been saved. You can continue reviewing.",
+              ),
+            },
+          ]);
+        return;
+      }
       const { focus, evidence, facts } = reviewContext(
         report,
         q,
@@ -72,21 +105,80 @@ export default function ReportAdviser({
         history,
         english,
       );
-      let result;
-      const direct = !point && !issue && directReportAnswer(report, q, english);
-      const explain =
-        /^(?:explique(?:r)? (?:ce point|le probl[eè]me)|pourquoi (?:la couverture|le fond|ce (?:point|passage))|comment corriger (?:ce point|ce probl[eè]me)|explain this (?:issue|finding)|why is (?:the cover|this flagged))\b/i.test(
+      let reply = reportRequest(report, q, point, issue, history, english);
+      if (reply?.issueId && reply.issueId !== issue?.id)
+        onReference?.(report.issues.find((i) => i.id === reply.issueId));
+      if (reply?.rewrite) {
+        const previous = history
+          .filter((m) => m.scope && m.version === report.version)
+          .at(-1);
+        const contextId = JSON.stringify([
+          point?.paragraph,
+          point?.page,
+          point?.text,
+          issue?.id,
+        ]);
+        const followUp =
+          previous &&
+          previous.contextId === contextId &&
+          !/page|chapitre|section|partie|introduction|conclusion/i.test(q);
+        const scope = followUp
+          ? {
+              ...previous.scope,
+              rows: previous.scope.rows.map((row) => ({
+                ...row,
+                draft: previous.changes.find(
+                  (c) => c.paragraph === row.paragraph,
+                )?.to,
+              })),
+            }
+          : await rewriteScope(report, q, point, issue, readPage, english);
+        scope.guidance = revisionGuidance(report, scope);
+        const changes = await draftRevision(
+          scope,
           q,
+          english,
+          async (system, prompt, signal) => {
+            if (cloud)
+              return (
+                await post(
+                  "report-advice",
+                  {
+                    purpose: "revision",
+                    evidence: prompt,
+                    language: english ? "en" : "fr",
+                  },
+                  false,
+                  signal,
+                )
+              ).text;
+            return localCompletion(system, prompt, B, signal, "", {
+              maxTokens: Math.max(
+                260,
+                Math.min(1600, Math.ceil(prompt.length * 0.7)),
+              ),
+            });
+          },
+          B,
+          controller.signal,
         );
-      const askAboutCover =
-        focus?.group === "cover" &&
-        /(?:3lech|3lach|alech|علاش|لماذا|why|pourquoi)/i.test(q) &&
-        /(?:asfer|jaune|yellow|صفرا|صفراء|cover|couverture|garde)/i.test(q);
-      if (direct) result = direct.text;
-      else if (focus && (explain || askAboutCover)) {
-        const f = english ? { ...focus, ...focus.en } : focus;
-        result = f.observed + "\n\n" + f.action;
-      } else {
+        reply = {
+          text: changes.length
+            ? tr("Voici ma proposition pour ", "Here is my draft for ") +
+              scope.label +
+              "."
+            : tr(
+                "Ce passage est déjà identique à la proposition.",
+                "The passage already matches the draft.",
+              ),
+          scope,
+          contextId,
+          changes,
+          anchor: scope.rows[0],
+          issueId: changes.length ? "revision-range" : undefined,
+        };
+      }
+      if (!reply) {
         const context = JSON.stringify(
           cloud
             ? facts
@@ -103,7 +195,7 @@ export default function ReportAdviser({
                 programme: facts.programme,
               },
         );
-        result = cloud
+        const result = cloud
           ? (
               await post(
                 "report-advice",
@@ -125,24 +217,25 @@ export default function ReportAdviser({
                 },
               },
             );
+        reply = {
+          text: result,
+          anchor: point || focus?.anchor || evidence[0],
+          where: focus?.where,
+        };
       }
       if (controller.signal.aborted) return;
-      const source = direct?.anchor || point || focus?.anchor || evidence[0];
       M([
         ...history,
         { role: "user", text: q },
-        {
-          role: "assistant",
-          text: result,
-          anchor: source,
-          where: focus?.where,
-        },
+        { role: "assistant", ...reply, version: report.version },
       ]);
     } catch (err) {
       if (!controller.signal.aborted) {
-        T(q);
-        M(history);
-        E(err.message);
+        M([
+          ...history,
+          { role: "user", text: q },
+          { role: "assistant", text: err.message },
+        ]);
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -151,6 +244,27 @@ export default function ReportAdviser({
       }
       ctl.current = null;
     }
+  }
+  async function applyMessage(m, index) {
+    const finding =
+      m.issueId === "revision-range"
+        ? { id: m.issueId }
+        : report?.issues.find((f) => f.id === m.issueId);
+    if (
+      !finding ||
+      (finding.input && !(m.answer ?? finding.suggestion ?? "").trim())
+    )
+      return false;
+    const ok = await onApply(finding, {
+      version: m.version,
+      changes: m.changes,
+      answer: m.answer ?? finding.suggestion ?? "",
+    });
+    if (ok)
+      M((list) =>
+        list.map((row, i) => (i === index ? { ...row, applied: true } : row)),
+      );
+    return ok;
   }
   return (
     <section
@@ -178,6 +292,103 @@ export default function ReportAdviser({
                     : tr("Rapporteur", "Reviewer")}
                 </small>
                 <p dir="auto">{m.text}</p>
+                {!!m.scope?.protectedCount && (
+                  <small>
+                    {tr(
+                      "Passages à mise en forme complexe conservés · ",
+                      "Protected formatted passages kept · ",
+                    )}
+                    {m.scope.protectedCount}
+                  </small>
+                )}
+                {m.changes?.length > 0 && (
+                  <details className="adviser-preview" open>
+                    <summary>
+                      {tr("Version proposée", "Proposed version")} ·{" "}
+                      {m.changes.length}
+                    </summary>
+                    {m.changes.map((c) => (
+                      <div key={c.paragraph}>
+                        <small>
+                          {tr("Paragraphe ", "Paragraph ")}
+                          {c.paragraph + 1}
+                        </small>
+                        <p>{c.to}</p>
+                      </div>
+                    ))}
+                  </details>
+                )}
+                {m.issueId &&
+                  (() => {
+                    const finding = report?.issues.find(
+                        (f) => f.id === m.issueId,
+                      ),
+                      eligible = m.issueId === "revision-range" || finding?.fix;
+                    if (m.applied)
+                      return (
+                        <div className="adviser-done">
+                          <strong className="adviser-applied">
+                            {tr("Correction appliquée", "Correction applied")}
+                          </strong>
+                          {i === messages.length - 1 &&
+                            !!report?.issues.length && (
+                              <button
+                                type="button"
+                                disabled={disabled || !!busy}
+                                onClick={() =>
+                                  ask(
+                                    tr(
+                                      "Prochaine priorité",
+                                      "What should I correct first?",
+                                    ),
+                                  )
+                                }
+                              >
+                                {tr("Prochaine correction", "Next correction")}
+                              </button>
+                            )}
+                        </div>
+                      );
+                    if (!eligible) return null;
+                    return (
+                      <div className="adviser-action">
+                        {finding?.input && (
+                          <textarea
+                            aria-label={tr(
+                              "Texte de la correction",
+                              "Correction text",
+                            )}
+                            value={m.answer ?? finding.suggestion ?? ""}
+                            onChange={(e) =>
+                              M((rows) =>
+                                rows.map((r, j) =>
+                                  j === i
+                                    ? { ...r, answer: e.target.value }
+                                    : r,
+                                ),
+                              )
+                            }
+                          />
+                        )}
+                        <button
+                          type="button"
+                          disabled={
+                            disabled ||
+                            m.version !== report?.version ||
+                            !!busy ||
+                            (finding?.input &&
+                              !(m.answer ?? finding.suggestion ?? "").trim())
+                          }
+                          onClick={() => applyMessage(m, i)}
+                        >
+                          {tr(
+                            "Appliquer au rapport · 1 crédit",
+                            "Apply to report · 1 credit",
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })()}
                 {m.anchor && (
                   <button
                     disabled={disabled}
@@ -213,17 +424,55 @@ export default function ReportAdviser({
             )}
             {error && <p role="alert">{error}</p>}
           </div>
-          {target && (
-            <div className="adviser-context">
-              <MapPin size={13} />
-              <span>{target}</span>
-              <button
-                onClick={clearPoint}
-                title={tr("Détacher le passage", "Detach passage")}
-              >
-                <X size={12} />
-              </button>
-            </div>
+        </div>
+      )}
+      {target && (
+        <div className="adviser-context">
+          <MapPin size={13} />
+          <span>{target}</span>
+          <button
+            onClick={clearPoint}
+            title={tr("Détacher le passage", "Detach passage")}
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
+
+      {open && target && !busy && !picking && (
+        <div className="adviser-shortcuts">
+          {issue && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                ask(tr("Explique ce point", "Explain this finding"))
+              }
+            >
+              {tr("Examiner la correction", "Review correction")}
+            </button>
+          )}
+          {point?.text && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                ask(tr("Reformule ce passage", "Rewrite this passage"))
+              }
+            >
+              {tr("Réécrire le passage", "Rewrite passage")}
+            </button>
+          )}
+          {point?.page && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                ask(tr("Régénère la page ", "Rewrite page ") + point.page)
+              }
+            >
+              {tr("Réécrire la page", "Rewrite page")}
+            </button>
           )}
         </div>
       )}
