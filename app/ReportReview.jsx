@@ -164,8 +164,8 @@ function Outline({ entries, english, onLocate, disabled }) {
       <ol>
         {entries.slice(0, limit).map((entry) => {
           const number = entry.anchor?.paragraph ?? entry.paragraph;
-          const location = Number.isInteger(number)
-            ? (english ? "Paragraph " : "Paragraphe ") + (number + 1)
+          const location = entry.anchor?.page
+            ? "Page " + entry.anchor.page
             : "";
           return (
             <li key={String(number) + "-" + entry.title}>
@@ -175,19 +175,7 @@ function Outline({ entries, english, onLocate, disabled }) {
                 onClick={() => onLocate(entry.anchor, location)}
               >
                 <span>{entry.title}</span>
-                {location && (
-                  <small
-                    aria-label={
-                      entry.anchor?.page
-                        ? "Page " + entry.anchor.page
-                        : location
-                    }
-                  >
-                    {entry.anchor?.page
-                      ? "p. " + entry.anchor.page
-                      : "¶ " + (number + 1)}
-                  </small>
-                )}
+                {location && <small>{location}</small>}
               </button>
             </li>
           );
@@ -361,7 +349,9 @@ function ReviewItem({
         <span className="rr-location">
           <MapPin size={13} aria-hidden="true" />
           <span>
-            {basis} · {reportLocation(copy.where, english)}
+            {[reportLocation(copy.where, english), basis]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
       </button>
@@ -419,15 +409,7 @@ function ReviewItem({
               onChange={setAnswer}
               english={english}
               disabled={disabled}
-              onLocate={(a) =>
-                onLocate(
-                  a,
-                  a.page
-                    ? "Page " + a.page
-                    : (english ? "Paragraph " : "Paragraphe ") +
-                        (a.paragraph + 1),
-                )
-              }
+              onLocate={(a) => onLocate(a, a.page ? "Page " + a.page : "")}
             />
           )}
           {issue.input && issue.fix && !issue.bibliography && (
@@ -610,20 +592,11 @@ export default function ReportReview({
     );
   }
   const counts = [];
-  if (review?.pageCount) counts.push(review.pageCount + " pages");
-  if (Number.isInteger(review?.paragraphCount)) {
-    const n = review.paragraphCount;
+  if (review?.displayedPages)
     counts.push(
-      n +
-        (english
-          ? n === 1
-            ? " paragraph read"
-            : " paragraphs read"
-          : n > 1
-            ? " paragraphes lus"
-            : " paragraphe lu"),
+      review.displayedPages +
+        (review.displayedPages === 1 ? " page" : " pages"),
     );
-  }
   if (Number.isInteger(review?.chapterCount)) {
     const n = review.chapterCount;
     counts.push(

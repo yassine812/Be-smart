@@ -5,6 +5,7 @@ import { customFonts } from "@docx-editor.dev/core/editor";
 import { packagedFonts } from "@docx-editor.dev/fonts";
 import fr from "@docx-editor.dev/i18n/fr";
 import "@docx-editor.dev/core/styles/editor.css";
+import { indexWordPages } from "./word-pages.js";
 import { pagePassages } from "./report-page.js";
 import ReportRibbon from "./ReportRibbon";
 import "./report.css";
@@ -32,6 +33,42 @@ export default function Word({ bytes, title, host, language }) {
   const picking = useRef(null);
   const [advanced, setAdvanced] = useState(false);
   const [pinnedPage, setPinnedPage] = useState(null);
+  useEffect(() => {
+    if (!engine) return;
+    let last, lastPending, frame;
+    function publish() {
+      const layout = engine.surface?.publishedLayout();
+      const pending = !!document.querySelector(
+        "[data-docx-opening-preview], [data-docx-layout-pending]",
+      );
+      if (!layout || (layout === last && pending === lastPending)) return;
+      last = layout;
+      lastPending = pending;
+      host.pagination?.({ ...indexWordPages(engine, layout), pending });
+    }
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(publish);
+    }
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.documentElement, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        "data-docx-opening-preview",
+        "data-docx-layout-pending",
+      ],
+    });
+    const off = engine.on("selectionChange", schedule);
+    const changed = engine.on("change", schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      off();
+      changed();
+      cancelAnimationFrame(frame);
+    };
+  }, [engine, host]);
   useEffect(() => {
     if (!engine) return;
     let touch;

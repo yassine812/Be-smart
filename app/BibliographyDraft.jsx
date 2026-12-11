@@ -96,7 +96,7 @@ export default function BibliographyDraft({
                     <MapPin size={13} />
                     {entry.anchor.page
                       ? "p. " + entry.anchor.page
-                      : "¶ " + (entry.anchor.paragraph + 1)}
+                      : tr("Voir le passage", "Show passage")}
                   </button>
                 )}
               </li>

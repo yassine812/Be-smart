@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -41,6 +41,8 @@ import "./report-desk.css";
 import PdfReader from "./PdfReader";
 import DefenseReview from "./DefenseReview";
 import PersonalGuide from "./PersonalGuide";
+import { reportLocation } from "./report-review-copy";
+import { reportOnPages } from "../lib/report-pages";
 import { readReport } from "../lib/read-report";
 import { SelectSection } from "./AcademicProfile";
 const media = {
@@ -113,8 +115,13 @@ export default function OfficeWorkspace({
     ),
     [profile, setProfile] = useState([doc.section || "", doc.track || ""]),
     [profileEdit, setProfileEdit] = useState(false),
-    [report, setReport] = useState(null),
+    [rawReport, setReport] = useState(null),
+    [pagination, setPagination] = useState(null),
     [stale, setStale] = useState(false);
+  const report = useMemo(
+    () => reportOnPages(rawReport, ready ? pagination : null, original),
+    [rawReport, pagination, ready, original],
+  );
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [info, setInfo] = useState(""),
@@ -127,6 +134,7 @@ export default function OfficeWorkspace({
   const [reviewRequest, setReviewRequest] = useState(0),
     [reading, setReading] = useState(false),
     [locateNotice, setLocateNotice] = useState("");
+  const [pageRequest, setPageRequest] = useState(null);
   const readTimer = useRef(null);
   const pendingCorrection = useRef(null);
   const [navigation, setNavigation] = useState({ entries: [], index: -1 });
@@ -390,6 +398,7 @@ export default function OfficeWorkspace({
         update(setDirty, false);
         update(setReady, false);
         editor.current = null;
+        setPagination(null);
         const firstChange = proposal?.changes?.[0];
         visit(issue, issue.anchor || firstChange, report.version);
         pendingCorrection.current = {
@@ -441,6 +450,9 @@ export default function OfficeWorkspace({
         {
           point(chosen) {
             if (alive()) afterChange.current.pin(chosen);
+          },
+          pagination(index) {
+            if (alive()) setPagination(index);
           },
           ready(api) {
             if (alive()) {
@@ -536,9 +548,11 @@ export default function OfficeWorkspace({
   useEffect(() => {
     const pending = pendingCorrection.current;
     if (!ready || !pending || report?.version !== pending.version) return;
-    pendingCorrection.current = null;
+    if (k === "report" && !pagination?.pageCount) return;
     const { issue, answer, firstChange } = pending;
     const anchor = correctedAnchor(issue, report, answer, firstChange);
+    if (k === "report" && pagination?.pending && anchor && !anchor.page) return;
+    pendingCorrection.current = null;
     const located =
       anchor && editor.current?.focusLocation?.(issue.where, anchor);
     if (Number.isInteger(issue.afterAnchor?.slide)) {
@@ -580,11 +594,16 @@ export default function OfficeWorkspace({
           ? "Correction applied. The passage could not be displayed."
           : "Correction appliquée. L’emplacement exact n’a pas pu être affiché.",
       );
-  }, [ready, report]);
+  }, [ready, report, pagination]);
   function followVisit(index) {
+    setPageRequest(null);
     const entry = navigation.entries[index];
     if (!entry || !report) return;
-    const anchor = currentAnchor(entry.anchor, report);
+    const row = currentAnchor(entry.anchor, report);
+    const anchor =
+      row && !original && row.quote
+        ? { ...row, ...pagination?.resolve(row) }
+        : row;
     setNavigation((old) => ({ ...old, index }));
     setCallout(null);
     setPoint(null);
@@ -616,6 +635,7 @@ export default function OfficeWorkspace({
     if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
   }
   function chooseIssue(issue, fromArrow = false) {
+    setPageRequest(null);
     select(selected === issue.id ? "" : issue.id);
     setAnswer(
       issue.suggestion ??
@@ -641,6 +661,7 @@ export default function OfficeWorkspace({
     } else setCallout(null);
   }
   function editAt(anchor, where) {
+    setPageRequest(null);
     if (stale) return;
     showWord();
     if (window.matchMedia("(max-width: 760px)").matches) setPanel(false);
@@ -650,7 +671,8 @@ export default function OfficeWorkspace({
       );
     else awaitingLocation.current = { where, anchor, edit: true };
   }
-  function locate(anchor, where, issue) {
+  function locate(anchor, where, issue, finalAttempt = false) {
+    setPageRequest(null);
     setCallout(null);
     if (stale) return;
     if (original && anchor?.page && reader.current?.focusLocation(anchor)) {
@@ -669,6 +691,20 @@ export default function OfficeWorkspace({
       if (!ready) return;
       awaitingLocation.current = null;
     }
+    if (
+      k === "report" &&
+      issue &&
+      !anchor?.page &&
+      (!pagination?.pageCount || pagination.pending) &&
+      !finalAttempt
+    ) {
+      setPageRequest({
+        id: issue.id,
+        version: report.version,
+      });
+      setLocateNotice(english ? "Locating the page…" : "Recherche de la page…");
+      return;
+    }
     const found = editor.current?.focusLocation?.(where, anchor);
     if (found && issue && k === "report") setCallout(issue);
     setLocateNotice(
@@ -676,18 +712,36 @@ export default function OfficeWorkspace({
         ? english
           ? "Slide displayed in PowerPoint."
           : "Diapositive affichée dans PowerPoint."
-        : found
-          ? english
-            ? "Passage highlighted in the document."
-            : "Passage surligné dans le document."
-          : english
-            ? "The exact passage could not be located. Refresh the review."
-            : "L’emplacement exact a changé ou ne peut pas être affiché. Actualisez la relecture.",
+        : found && anchor?.page
+          ? "Page " + anchor.page
+          : found
+            ? english
+              ? "Passage highlighted in the document."
+              : "Passage surligné dans le document."
+            : english
+              ? "The exact passage could not be located. Refresh the review."
+              : "L’emplacement exact a changé ou ne peut pas être affiché. Actualisez la relecture.",
     );
     if (found && window.matchMedia("(max-width: 760px)").matches)
       setPanel(false);
   }
+  useEffect(() => {
+    if (
+      !pageRequest ||
+      selected !== pageRequest.id ||
+      stale ||
+      original ||
+      report?.version !== pageRequest.version
+    )
+      return;
+    const issue = report.issues.find((i) => i.id === selected);
+    if (!issue) return;
+    // Large imports publish distant sheets after their remarks are selectable.
+    if (issue.anchor?.page || (pagination?.pageCount && !pagination.pending))
+      locate(issue.anchor, issue.where, issue, true);
+  }, [pageRequest, selected, report, pagination, stale, original]);
   function attachPassage(chosen) {
+    setPageRequest(null);
     if (!chosen || k !== "report") return;
     const hits = chosen.text
       ? report?.passages?.filter((p) => p.text === chosen.text)
@@ -698,8 +752,11 @@ export default function OfficeWorkspace({
     setLocateNotice("");
   }
   useEffect(() => {
-    if (ready) editor.current?.setPinnedPage?.(point?.page || null);
-  }, [ready, point?.page, boot]);
+    if (ready)
+      editor.current?.setPinnedPage?.(
+        point?.page || callout?.anchor?.page || null,
+      );
+  }, [ready, point?.page, callout?.anchor?.page, boot]);
   async function readPage(page) {
     if (original) return report.passages.filter((p) => p.page === page);
     return (await editor.current?.pagePassages?.(page)) || [];
@@ -1227,7 +1284,11 @@ export default function OfficeWorkspace({
             {note && !stale && (
               <div className="desk-callout" role="status">
                 <div>
-                  <small>{note.where}</small>
+                  <small>
+                    {k === "report"
+                      ? reportLocation(note.where, english)
+                      : note.where}
+                  </small>
                   <strong>{note.title}</strong>
                   <p>{note.observed}</p>
                   <p>{note.action}</p>

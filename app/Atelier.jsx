@@ -1,4 +1,5 @@
 "use client";
+import { pageLocation } from "../lib/report-pages";
 import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
 import { interfaceText } from "../lib/interface-copy";
@@ -1062,11 +1063,13 @@ export default function Atelier() {
                   </span>{" "}
                   <b>{translate(typeLabel(result.k))}</b>
                   <p>
-                    {result.count} {translate(result.unit)}{" "}
-                    {result.unit === "paragraphes"
-                      ? translate("examinés")
-                      : translate("examinées")}{" "}
-                    · {programName(result.s, result.t)}
+                    {result.unit !== "paragraphes" && (
+                      <>
+                        {result.count} {translate(result.unit)}{" "}
+                        {translate("examinées")} ·{" "}
+                      </>
+                    )}
+                    {programName(result.s, result.t)}
                   </p>
                 </div>
                 <button className="outline" onClick={() => go("atelier")}>
@@ -1213,7 +1216,9 @@ export default function Atelier() {
                   <h3>{issue.title}</h3>
                   <p className="location">
                     <MapPin />
-                    {issue.where}
+                    {result.k === "report"
+                      ? pageLocation(issue.where, issue.anchor?.page)
+                      : issue.where}
                   </p>
                   <p>{issue.observed}</p>
                   <div className="suggestion">

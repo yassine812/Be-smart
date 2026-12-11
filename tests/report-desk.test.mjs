@@ -83,7 +83,10 @@ test("the reviewer grounds a mixed-language cover question and a pointed duplica
       anchor: { text: "test", paragraph: n },
     })),
   ];
-  const report = { issues, passages: [{ text: "test", paragraph: 8 }] };
+  const report = {
+    issues,
+    passages: [{ text: "test", paragraph: 8, page: 3 }],
+  };
   assert.equal(
     reviewContext(report, "3lech el cover page jaune?", null, null).focus,
     cover,
@@ -95,7 +98,8 @@ test("the reviewer grounds a mixed-language cover question and a pointed duplica
     cover,
   );
   assert.equal(ctx.focus, issues[2]);
-  assert.equal(ctx.facts.passages[0].paragraph, 9);
+  assert.equal(ctx.evidence[0].paragraph, 8);
+  assert.deepEqual(ctx.facts.passages[0], { page: 3, text: "test" });
 });
 
 test("fresh and already whitened cover rectangles retain no yellow outline in Word or its VML fallback", () => {

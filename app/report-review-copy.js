@@ -178,9 +178,8 @@ export function reportLocation(value, english) {
       i % 2
         ? part
         : part
-            .replace(/^Avant (?=«|$)/, "Before ")
-            .replace(/^Après (?=«|$)/, "After ")
-            .replace(/(^| · )Paragraphe (\d+)/g, "$1Paragraph $2")
+            .replace(/(^| · )Avant (?=«|$)/g, "$1Before ")
+            .replace(/(^| · )Après (?=«|$)/g, "$1After ")
             .replace(/(^| · )Section Word (\d+)/g, "$1Word section $2"),
     )
     .join("");

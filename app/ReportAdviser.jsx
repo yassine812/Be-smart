@@ -65,7 +65,9 @@ export default function ReportAdviser({
   }, [open, messages, busy, picking, partial]);
   const pageLabel = point?.page
     ? tr("Page ", "Page ") + point.page + tr(" épinglée", " pinned")
-    : "";
+    : issue?.anchor?.page
+      ? "Page " + issue.anchor.page
+      : "";
   const target = point
     ? point.text || pageLabel
     : (english && issue?.en?.title) || issue?.title;
@@ -510,15 +512,23 @@ export default function ReportAdviser({
                       {tr("Version proposée", "Proposed version")} ·{" "}
                       {m.changes.length}
                     </summary>
-                    {m.changes.map((c) => (
-                      <div key={c.paragraph}>
-                        <small>
-                          {tr("Paragraphe ", "Paragraph ")}
-                          {c.paragraph + 1}
-                        </small>
-                        <p>{c.to}</p>
-                      </div>
-                    ))}
+                    {m.changes.map((c) => {
+                      const page =
+                        report?.version === m.version &&
+                        report.passages?.find(
+                          (p) => p.paragraph === c.paragraph,
+                        )?.page;
+                      return (
+                        <div key={c.paragraph}>
+                          <small>
+                            {page
+                              ? "Page " + page
+                              : tr("Passage proposé", "Proposed passage")}
+                          </small>
+                          <p>{c.to}</p>
+                        </div>
+                      );
+                    })}
                   </details>
                 )}
                 {m.issueId &&
@@ -650,7 +660,7 @@ export default function ReportAdviser({
         <div className="adviser-context">
           {pageLabel ? <Pin size={15} /> : <MapPin size={15} />}
           {pageLabel && <strong role="status">{pageLabel}</strong>}
-          {(!pageLabel || point?.text) && <span>{target}</span>}
+          {(!point || !pageLabel || point.text) && <span>{target}</span>}
           <button
             onClick={clearPoint}
             title={tr("Retirer l’épingle", "Remove pin")}

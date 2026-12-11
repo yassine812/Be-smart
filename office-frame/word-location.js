@@ -1,5 +1,5 @@
 const mark = "be-smart-review";
-const sourceText = (value) => value.replace(/[\t\r\n\uFFFC]/gu, "").trim();
+import { comparableText as sourceText } from "./word-pages.js";
 
 // Word stores tabs, breaks and drawings as nodes between its text runs. The
 // diagnostic reads the runs; the editor also exposes these nodes as characters.
@@ -31,10 +31,15 @@ function matchingParagraphs(editor, expected, partial) {
 }
 
 let cancelReveal;
-function revealPaginatedBlock(editor, blockId) {
+function revealPaginatedBlock(editor, blockId, anchor) {
   if (!globalThis.document) return;
-  const selector =
-    ".docx-paragraph-fragment[data-paragraph-id=" + CSS.escape(blockId) + "]";
+  const pageSelector =
+    anchor?.lineId && Number.isInteger(anchor.page)
+      ? '.docx-pages > .docx-page[data-page-index="' + (anchor.page - 1) + '"]'
+      : "";
+  const selector = pageSelector
+    ? pageSelector + " [data-line-id=" + CSS.escape(anchor.lineId) + "]"
+    : ".docx-paragraph-fragment[data-paragraph-id=" + CSS.escape(blockId) + "]";
   // Word materialises distant pages after the scroll request. Keep the pointer
   // on the same paragraph when its final page becomes available.
   const style = document.createElement("style");
@@ -76,6 +81,7 @@ function revealPaginatedBlock(editor, blockId) {
       visibleChecks = 0;
       if (rect?.height)
         el.scrollIntoView({ block: "center", behavior: "instant" });
+      else if (pageSelector) editor.scrollToPage(anchor.page);
       else
         editor.scrollToBlock(blockId, {
           block: "centerIfNeeded",
@@ -138,7 +144,9 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
     [match] = candidates;
   }
   const { blockId, text } = match.paragraph;
+  const page = anchor?.lineId && anchor.page;
   if (
+    !(page && editor.scrollToPage(page)) &&
     !editor.scrollToBlock(blockId, {
       block: "centerIfNeeded",
       behavior: "instant",
@@ -146,13 +154,15 @@ export function focusReportLocation(editor, where, anchor, edit = false) {
     })
   )
     return false;
-  if (!edit) revealPaginatedBlock(editor, blockId);
+  if (!edit) revealPaginatedBlock(editor, blockId, anchor);
   if (text.length) {
+    const offset = !edit && anchor?.quote ? text.indexOf(anchor.quote) : -1;
+    const excerpt = offset >= 0 ? anchor.quote : text;
     const range = {
       blockId,
-      start: 0,
-      length: text.length,
-      expectedText: text,
+      start: Math.max(0, offset),
+      length: excerpt.length,
+      expectedText: excerpt,
     };
     if (edit) {
       // Formatting commands and the toolbar read the editor selection.
