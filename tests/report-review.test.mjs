@@ -414,3 +414,52 @@ test("Bizerte : des styles Word irréguliers ne suffisent pas à invalider le pl
   );
   assert.ok(!d.issues.some((i) => /^(hierarchy-|number-heading-)/.test(i.id)));
 });
+
+test("La longueur d’une phrase seule ne crée aucune remarque de rédaction", () => {
+  const words =
+    "Ce chapitre présente les méthodes choisies pour analyser les mesures recueillies par les étudiants au laboratoire".split(
+      " ",
+    );
+  for (const count of [47, 48, 49, 85]) {
+    const long =
+      Array.from({ length: count }, (_, i) => words[i % words.length]).join(
+        " ",
+      ) + ".";
+    const report = inspectDocument(
+      fromBody(chapter + wordP(long)),
+      "report",
+      ...ti,
+    );
+    assert.deepEqual(
+      report.issues.filter((i) => i.category === "writing"),
+      [],
+    );
+  }
+});
+
+test("La relecture cite la graphie précise, conserve les citations et applique la correction au bon paragraphe", () => {
+  const quote =
+    "Le texte cité contient « au sein du quel » et conserve sa graphie d’origine.";
+  const text =
+    "Nous décrivons l’organisme d’accueil au sein du quel le stage a été effectué.";
+  const o = fromBody(chapter + wordP(quote) + wordP(text)),
+    r = inspectDocument(o, "report", ...ti);
+  const items = r.issues.filter((i) => i.category === "writing");
+  assert.equal(items.length, 1);
+  const i = items[0];
+  assert.equal(i.anchor.paragraph, 2);
+  assert.match(i.observed, /au sein du quel/);
+  assert.match(i.source, /Académie française/);
+  assert.ok(i.fix);
+  assert.equal(i.suggestion, text.replace("du quel", "duquel"));
+  applyWord(o, i.id, i.suggestion, ...ti);
+  const after = openOffice(writeOffice(o), "report");
+  assert.equal(after.blocks[1].text, quote);
+  assert.equal(after.blocks[2].text, i.suggestion);
+  assert.equal(
+    inspectDocument(after, "report", ...ti).issues.filter(
+      (i) => i.category === "writing",
+    ).length,
+    0,
+  );
+});

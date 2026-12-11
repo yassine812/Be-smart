@@ -464,7 +464,15 @@ function ReviewItem({
               />
               <span>
                 {copy.level && <strong>{translate(copy.level)} · </strong>}
-                {issue.url ? (
+                {issue.languageReference ? (
+                  <a
+                    href={issue.languageReference}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {copy.source}
+                  </a>
+                ) : issue.url ? (
                   <GuideSource
                     url={issue.url}
                     reference={issue.source}

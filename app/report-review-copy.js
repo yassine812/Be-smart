@@ -30,7 +30,6 @@ const labels = {
   "Vérifier le niveau de ce sous-titre": "Check the subheading level",
   "Limiter les niveaux du sommaire": "Limit the depth of the table of contents",
   "Alléger la formulation": "Simplify the wording",
-  "Clarifier une phrase longue": "Clarify a long sentence",
   "Taille du texte": "Text size",
   "Police du texte": "Font family",
   "Interligne du paragraphe": "Paragraph line spacing",
@@ -72,8 +71,6 @@ const labels = {
     "This paragraph uses wording that can be simplified.",
   "Comparez les deux versions. Vous pouvez modifier la proposition avant de l’appliquer.":
     "Compare both versions. You can edit the suggestion before applying it.",
-  "Distinguez l’idée principale de son explication, puis choisissez où couper la phrase.":
-    "Identify the main idea and its explanation, then decide where to split the sentence.",
   "Présentez le contexte, le besoin et l’objectif du projet.":
     "Introduce the context, the need and the aim of the project.",
   "Reliez les résultats à l’objectif, puis indiquez une limite ou une perspective.":
@@ -128,10 +125,6 @@ const patterns = [
   [
     /^Dans les paramètres du sommaire, affichez au maximum (\d+) niveaux\.$/,
     "Set the table of contents to show at most $1 levels.",
-  ],
-  [
-    /^Une phrase de ce paragraphe compte (\d+) mots\.$/,
-    "One sentence in this paragraph contains $1 words.",
   ],
   [
     /^Marge (gauche|droite|haute|basse|de reliure)$/,

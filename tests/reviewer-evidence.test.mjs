@@ -103,3 +103,34 @@ test("La capture d’un ancien diagnostic est relue à partir des rubriques du f
   assert.equal(reply.anchor.paragraph, 8);
   assert.doesNotMatch(reply.text, /saut de style|Bibliographie/);
 });
+
+test("Le rapporteur explique l’ancienne alerte de longueur dans le chat et sur une capture", () => {
+  const report = { issues: [], review: { checkedSections: [] } };
+  const reply = reportRequest(
+    report,
+    "49 mots, est-ce un problème ?",
+    null,
+    null,
+    [],
+    false,
+  );
+  assert.match(reply.text, /ancien réglage.*47 mots/);
+  const screenshot = readReviewScreenshot(
+    "Conseil de relecture. Une phrase de ce paragraphe compte 49 mots.",
+    report,
+    true,
+    "why 49 words?",
+  );
+  assert.match(screenshot.text, /old Be Smart rule/);
+  assert.notEqual(
+    reportRequest(
+      report,
+      "Pourquoi mon résumé de 49 mots pose problème ?",
+      null,
+      null,
+      [],
+      false,
+    )?.text,
+    reply.text,
+  );
+});
