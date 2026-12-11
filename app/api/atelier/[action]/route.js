@@ -40,14 +40,7 @@ import {
   makeReport,
   presentationContent,
 } from "../../../../lib/export.js";
-import {
-  balances,
-  offer,
-  redeem,
-  checkout,
-  verifyPayment,
-  failure,
-} from "../../../../lib/billing.js";
+import { failure } from "../../../../lib/http-error.js";
 export const dynamic = "force-dynamic";
 const send = (x, status = 200) =>
   Response.json(x, {
@@ -66,20 +59,10 @@ const hash = async (v) =>
   ).join("");
 async function ready(request) {
   const id = await studentId(request);
-  const pending = id
-    ? await env.DB.prepare(
-        "SELECT id FROM payments WHERE student=? AND settled=0 ORDER BY rowid DESC LIMIT 1",
-      )
-        .bind(id)
-        .first()
-    : null;
   return {
-    pending: pending?.id || null,
     signed: !!id,
     ownAccounts,
     account: id ? await hash(id) : null,
-    balances: id ? await balances(env.DB, id) : null,
-    offer: offer(env),
     cloudAI: !!env.GROQ_API_KEY,
     webScan: !!env.QUETEXT_API_KEY,
   };
@@ -89,7 +72,7 @@ export async function GET(req) {
     return send(await ready(req));
   } catch {
     return send(
-      { error: "L’espace des crédits est momentanément indisponible." },
+      { error: "Le service de connexion est momentanément indisponible." },
       503,
     );
   }
@@ -211,7 +194,7 @@ async function getDoc(f, kind, section, track) {
       i,
       loc: (kind === "report" ? "Page " : "Diapositive ") + (i + 1),
     }));
-    return { o, token: await hash(pdf) };
+    return o;
   }
   if (!file?.size || file.size > 10 * 1024 * 1024)
     throw failure("Choisissez un fichier de 10 Mo au maximum.", 413);
@@ -226,7 +209,7 @@ async function getDoc(f, kind, section, track) {
         : "Le fichier ne correspond pas au format choisi ou est endommagé.",
     );
   }
-  return { o, token: await hash(b) };
+  return o;
 }
 export async function POST(req, ctx) {
   try {
@@ -245,8 +228,6 @@ export async function POST(req, ctx) {
         "web-start",
         "web-status",
         "humanize",
-        "checkout",
-        "verify",
         "rewrite",
         "compose",
         "chapter",
@@ -257,7 +238,7 @@ export async function POST(req, ctx) {
       throw failure("Action inconnue.", 404);
     if (!id && !["inspect", "wiki"].includes(action))
       throw failure(
-        "Connectez-vous pour utiliser vos crédits et enregistrer votre export.",
+        "Connectez-vous à votre compte Be Smart pour continuer.",
         401,
       );
     if (Number(req.headers.get("content-length")) > 12 * 1024 * 1024)
@@ -270,8 +251,6 @@ export async function POST(req, ctx) {
     if (action === "wiki") return send(await wikipedia(f));
     if (action === "web-start" || action === "web-status")
       return send(await webScan(env, id, f, action, hash));
-    if (action === "verify")
-      return send(await verifyPayment(env, id, String(f.get("order"))));
     if (
       [
         "rewrite",
@@ -413,11 +392,9 @@ export async function POST(req, ctx) {
     }
     if (!["report", "slides"].includes(kind))
       throw failure("Type de document invalide.");
-    if (action === "checkout")
-      return send(await checkout(env, id, kind, origin));
     if (!validSelection(section, track))
       throw failure("Filière ou parcours invalide.");
-    let bytes, operation;
+    let bytes;
     if (action === "generate" || action === "approve") {
       const b = validBrief(JSON.parse(f.get("brief") || "{}"), section);
       await approval(f, id, section, track, b, action === "approve");
@@ -447,11 +424,8 @@ export async function POST(req, ctx) {
               track,
               b.language,
             );
-      operation = await hash(
-        JSON.stringify(["generate", kind, section, track, b]),
-      );
     } else {
-      const { o, token } = await getDoc(f, kind, section, track);
+      const o = await getDoc(f, kind, section, track);
       const converted = f.get("converted") === "true";
       if (action === "inspect") {
         if (kind === "report") {
@@ -478,9 +452,6 @@ export async function POST(req, ctx) {
         const changes = JSON.parse(String(f.get("changes") || "null"));
         applyReportRevision(o, changes);
         bytes = writeOffice(o);
-        operation = await hash(
-          JSON.stringify(["revision-range", id, token, changes]),
-        );
       } else {
         const issues = inspect(o, kind, section, track, { converted });
         const selected = issues.find((x) => x.id === f.get("issue") && x.fix);
@@ -518,20 +489,8 @@ export async function POST(req, ctx) {
               422,
             );
         }
-        operation = await hash(
-          JSON.stringify([
-            "fix",
-            kind,
-            section,
-            track,
-            token,
-            selected.id,
-            answer,
-          ]),
-        );
       }
     }
-    await redeem(env.DB, id, kind, operation);
     const ext = kind === "report" ? "docx" : "pptx";
     return new Response(new Blob([bytes]).stream(), {
       headers: {

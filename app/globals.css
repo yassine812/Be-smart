@@ -182,40 +182,8 @@ p {
 .side-bottom {
   margin-top: auto;
 }
-.sidecredit {
-  border: 1px solid #d6deec;
-  border-radius: 11px;
-  padding: 15px 14px;
-  background: #eff3fb;
-}
-.sidecredit b,
 .profile b {
   font-size: 0.92rem;
-}
-.sidecredit p {
-  font-size: 0.8rem;
-  color: #55647b;
-  margin: 9px 0;
-}
-.coin {
-  display: grid;
-  place-items: center;
-  color: var(--blue);
-}
-.coin svg {
-  width: 19px;
-}
-.creditlink {
-  padding: 0;
-  color: var(--blue);
-  font-weight: 600;
-  font-size: 0.82rem;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.creditlink svg {
-  width: 14px;
 }
 .profile {
   border-top: 1px solid var(--border);
@@ -274,24 +242,6 @@ header {
 .slash {
   color: #b8bdc1;
   padding: 0 4px;
-}
-.creditbadge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #365649;
-  background: #ebf1e8;
-  border: 1px solid #d5e1d4;
-  border-radius: 30px;
-  padding: 5px 11px;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.creditdot {
-  width: 7px;
-  height: 7px;
-  background: #528062;
-  border-radius: 50%;
 }
 .mobilemenu,
 .scrim {
@@ -911,8 +861,7 @@ small {
   padding-left: 4px;
   margin: 8px 0;
 }
-.guidebook,
-.billing {
+.guidebook {
   max-width: 920px;
 }
 .guidebook .kindtabs {
@@ -1034,8 +983,7 @@ small {
   height: 36px;
   color: #6480be;
 }
-.empty p,
-.billing p {
+.empty p {
   margin: 10px 0 16px;
   color: var(--muted);
 }
@@ -1062,23 +1010,8 @@ small {
   justify-content: center;
   padding: 8px;
 }
-.balance strong {
-  display: block;
-  font: 400 3.6rem/1.1 var(--serif);
-  color: var(--blue);
-}
-.balance h2 {
-  margin: 10px 0;
-}
-.balance p,
 small {
   font-size: 0.83rem;
-}
-.billing {
-  margin-top: 18px;
-}
-.billing .kindtabs {
-  max-width: 400px;
 }
 .skip {
   position: absolute;
@@ -2049,4 +1982,4 @@ dialog p {
 .account-form label {display:grid;gap:4px;font-weight:600;font-size:.9rem}
 .account-form input {padding:9px 10px;border:1px solid var(--border);border-radius:7px;background:white;min-width:0}
 .account-link {font-size:.82rem;font-weight:600;color:var(--blue);padding:5px}
-@media(max-width:580px){.account-actions{gap:3px}.account-actions .creditbadge{font-size:.7rem;padding-inline:6px}}
+@media(max-width:580px){.account-actions{gap:3px}}

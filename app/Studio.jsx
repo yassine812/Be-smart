@@ -197,7 +197,6 @@ function Conversation({
   account,
   save,
   handleError,
-  refresh,
 }) {
   const english = language === "en";
   const report = kind === "report";
@@ -770,7 +769,6 @@ function Conversation({
           c.facts.subject + "." + (kind === "report" ? "docx" : "pptx"),
           "Génération",
         );
-        await refresh();
         Done(
           english
             ? "Your file has been downloaded and added to My documents."
@@ -1359,11 +1357,6 @@ function Conversation({
                     onChange={Parts}
                     onBusy={Composing}
                   />
-                  <small>
-                    {english
-                      ? "Downloading uses one credit for the chosen format. An identical export is free."
-                      : "Le téléchargement utilise un crédit du format choisi. Un nouvel export identique est gratuit."}
-                  </small>
                   <button
                     type="button"
                     className="primary"

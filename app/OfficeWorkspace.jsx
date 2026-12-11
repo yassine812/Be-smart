@@ -47,8 +47,7 @@ export default function OfficeWorkspace({
   owner,
   leave,
   openAnother,
-  onLimit,
-  refresh,
+  onAuthRequired,
   history,
   detail,
   reviewText,
@@ -80,9 +79,9 @@ export default function OfficeWorkspace({
     active = useRef(true),
     generation = useRef(0),
     locked = useRef(false),
-    creditOwner = useRef(owner),
+    draftOwner = useRef(owner),
     afterChange = useRef({});
-  creditOwner.current = doc.owner === "visiteur" ? owner : doc.owner;
+  draftOwner.current = doc.owner === "visiteur" ? owner : doc.owner;
   const [boot, setBoot] = useState(0),
     [ready, setReady] = useState(false),
     [dirty, setDirty] = useState(false),
@@ -151,7 +150,7 @@ export default function OfficeWorkspace({
   async function putDraft() {
     const row = {
       ...current.current,
-      owner: creditOwner.current,
+      owner: draftOwner.current,
       time: Date.now(),
       saveId: crypto.randomUUID(),
       action: "Édition",
@@ -227,7 +226,7 @@ export default function OfficeWorkspace({
       await task();
     } catch (e) {
       update(setError, e.message);
-      onLimit(e);
+      onAuthRequired(e);
     } finally {
       locked.current = false;
       update(setBusy, "");
@@ -309,14 +308,14 @@ export default function OfficeWorkspace({
   ]);
   async function correct(issue, proposal) {
     if (owner === "visiteur") {
-      const account = await onLimit(
+      const account = await onAuthRequired(
         Object.assign(Error("Connexion requise"), {
           status: 401,
           resume: true,
         }),
       );
       if (!account || !active.current) return false;
-      creditOwner.current = account;
+      draftOwner.current = account;
     }
     let applied = false;
     await run(
@@ -389,7 +388,6 @@ export default function OfficeWorkspace({
             : "Correction appliquée au document ouvert.",
         );
         applied = true;
-        await refresh();
       },
       english ? "Applying correction…" : "Application de la correction…",
     );

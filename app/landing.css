@@ -39,7 +39,6 @@
 .bs-btn,
 .bs-actions,
 .bs-demo-link,
-.bs-trial,
 .bs-kicker,
 .bs-audio-card,
 .bs-overline,
@@ -89,8 +88,7 @@
   font-size: 0.91rem;
 }
 .bs-nav a:hover,
-.bs-footer a:hover,
-.bs-under:hover {
+.bs-footer a:hover {
   color: var(--bs-purple);
 }
 .bs-btn {
@@ -203,8 +201,7 @@ main.bs-main {
 }
 .bs-intro > p,
 .bs-sectionhead > p,
-.bs-demo-copy > p,
-.bs-end-card p {
+.bs-demo-copy > p {
   color: var(--bs-muted);
   line-height: 1.58;
 }
@@ -238,27 +235,6 @@ main.bs-main {
 }
 .bs-demo-link:hover {
   color: var(--bs-purple);
-}
-.bs-trial {
-  gap: 7px;
-  margin-top: 18px;
-  font-size: 0.79rem;
-  font-weight: 500;
-  color: #655e69;
-}
-.bs-trial > span {
-  border-radius: 50%;
-  width: 17px;
-  height: 17px;
-  background: #dfefb1;
-  display: grid;
-  place-items: center;
-  color: #344524;
-}
-.bs-trial svg {
-  width: 11px;
-  height: 11px;
-  stroke-width: 3;
 }
 .bs-visual {
   position: relative;
@@ -675,41 +651,6 @@ main.bs-main {
   width: max-content;
   max-width: 100%;
 }
-.bs-end {
-  padding-block: clamp(48px, 6vw, 82px);
-}
-.bs-end-card {
-  background: #e3f2bc;
-  border-radius: 24px;
-  padding: clamp(25px, 3.5vw, 53px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 35px;
-}
-.bs-end-card .bs-overline i {
-  background: #637e26;
-}
-.bs-end-card h2 em {
-  color: #496329;
-}
-.bs-end-card p {
-  color: #435039;
-  max-width: 655px;
-  margin-top: 13px;
-}
-.bs-end-actions {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  flex: none;
-}
-.bs-under {
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: underline !important;
-  text-underline-offset: 3px;
-}
 .bs-footer {
   padding-block: 23px 34px;
   border-top: 1px solid var(--bs-line);
@@ -854,9 +795,6 @@ main.bs-main {
     max-width: 540px;
     margin: 16px 0 20px;
   }
-  .bs-trial {
-    margin-top: 13px;
-  }
   .bs-photo {
     aspect-ratio: 1.7;
     border-radius: 24px 52px 24px 45px;
@@ -906,14 +844,6 @@ main.bs-main {
   }
   .bs-demo-copy > p {
     max-width: 540px;
-  }
-  .bs-end-card {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .bs-end-actions {
-    justify-items: start;
   }
   .bs-footer {
     flex-direction: column;

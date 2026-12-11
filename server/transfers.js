@@ -1,4 +1,4 @@
-import { failure } from "../lib/billing.js";
+import { failure } from "../lib/http-error.js";
 import { sqlClient, studentId, requestOrigin } from "./vercel-platform.js";
 
 const chunkBytes = 512 * 1024;

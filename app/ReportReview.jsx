@@ -422,7 +422,7 @@ function ReviewItem({
               onClick={() => onCorrect(issue)}
             >
               <Check size={16} aria-hidden="true" />
-              {english ? "Apply · 1 credit" : "Appliquer · 1 crédit"}
+              {english ? "Apply" : "Appliquer"}
             </button>
           )}
         </div>

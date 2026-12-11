@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   AudioLines,
   BookOpen,
-  Check,
   FileSearch,
   FileText,
   FolderOpen,
@@ -235,12 +234,6 @@ export default function Landing({
                 {t("Voir la démo")}
               </a>
             </div>
-            <div className="bs-trial">
-              <span>
-                <Check />
-              </span>
-              {t("3 essais rapport + 3 essais présentation")}
-            </div>
           </div>
           <div className="bs-visual">
             <div className="bs-photo">
@@ -443,31 +436,6 @@ export default function Landing({
             </div>
           </div>
         </section>
-        <section className="bs-wrap bs-end" id="essais">
-          <div className="bs-end-card">
-            <div>
-              <div className="bs-overline">
-                <i /> {t("Les essais gratuits")}
-              </div>
-              <h2>
-                {t("Trois essais")} <em>{t("par format.")}</em>
-              </h2>
-              <p>
-                {t(
-                  "Le diagnostic et les conseils sont gratuits. À la connexion, vous disposez de trois crédits rapport et trois crédits présentation pour appliquer une correction ou générer un fichier.",
-                )}
-              </p>
-            </div>
-            <div className="bs-end-actions">
-              <a className="bs-btn bs-btn-ink" {...link("atelier")}>
-                {t("Ouvrir mon atelier")} <ArrowRight />
-              </a>
-              <a className="bs-under" {...link("credits")}>
-                {t("Voir mes crédits")}
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
       <div role="contentinfo" className="bs-footer bs-wrap">
         <a
@@ -482,7 +450,6 @@ export default function Landing({
             <FolderOpen /> {t("Mes documents")}
           </a>
           <a {...link("guides")}>{t("Formations et guides")}</a>
-          <a href="#essais">{t("Essais gratuits")}</a>
         </div>
       </div>
     </div>

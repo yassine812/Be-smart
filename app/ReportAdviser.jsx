@@ -381,10 +381,7 @@ export default function ReportAdviser({
                           }
                           onClick={() => applyMessage(m, i)}
                         >
-                          {tr(
-                            "Appliquer au rapport · 1 crédit",
-                            "Apply to report · 1 credit",
-                          )}
+                          {tr("Appliquer au rapport", "Apply to report")}
                         </button>
                       </div>
                     );

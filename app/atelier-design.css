@@ -117,13 +117,6 @@
 .bs-demo-link > span {
   border-color: #988ca7;
 }
-.bs .bs-trial {
-  color: #dfd7e9;
-}
-.bs-trial > span {
-  background: #5a5368;
-  color: #eff5d5;
-}
 .bs-visual {
   margin: 4px 6px;
 }
@@ -281,21 +274,8 @@
 .sidebar nav svg {
   color: inherit;
 }
-.sidebar .sidecredit {
-  background: #43344f;
-  border-color: #594562;
-  color: #fff;
-}
-.sidebar .sidecredit p,
 .sidebar .profile small {
   color: #d9cce4;
-}
-.sidebar .creditlink {
-  color: #eddfaa;
-}
-.sidebar .coin {
-  background: #5a4868;
-  color: #e7edb4;
 }
 .sidebar .profile {
   color: #fff;
@@ -381,11 +361,6 @@
   background: #eee7fa;
   color: #623b9f;
 }
-.shell .creditbadge {
-  background: #f0eafa;
-  color: #50306a;
-  border-color: #dfd1ef;
-}
 .shell .mainarea > footer {
   background: transparent;
   border-color: #e1dbe9;
@@ -448,9 +423,6 @@
   }
   .home-editors-heading > a {
     max-width: none;
-  }
-  .bs-end-card {
-    border-radius: 19px;
   }
   .bs-nav:not(.bs-nav-open) {
     display: none;

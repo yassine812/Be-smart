@@ -459,7 +459,7 @@ export default function DefenseReview({
                       disabled={disabled || (issue.input && !answer.trim())}
                       onClick={() => onCorrect(issue)}
                     >
-                      {english ? "Apply · 1 credit" : "Appliquer · 1 crédit"}
+                      {english ? "Apply" : "Appliquer"}
                     </button>
                   )}
                 </div>

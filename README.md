@@ -2,7 +2,7 @@
 
 Application en français et en anglais pour les étudiants des établissements tunisiens. Elle analyse un rapport Word, une présentation PowerPoint ou le texte d’un PDF. Une correction Word ou PowerPoint modifie une copie du fichier importé. Pour un PDF, l’export reconstruit un document Office à partir du texte extrait. Les PDF scannés nécessitent une reconnaissance de texte préalable.
 
-Les fichiers DOCX et PPTX s’ouvrent dans deux éditeurs en français. L’éditeur de rapport propose les pages, les styles, les tableaux et les illustrations. L’éditeur de présentation propose les miniatures, les objets et les notes. Les modifications manuelles sont gratuites et enregistrées sur cet appareil. Le panneau « Diagnostic PFE » analyse la version en cours et permet d’appliquer les corrections proposées avant de télécharger une copie.
+Les fichiers DOCX et PPTX s’ouvrent dans deux éditeurs en français. L’éditeur de rapport propose les pages, les styles, les tableaux et les illustrations. L’éditeur de présentation propose les miniatures, les objets et les notes. Les modifications manuelles sont enregistrées sur cet appareil. Les comptes étudiants peuvent appliquer des corrections et générer des rapports ou des présentations sans limite d’utilisations. Le panneau « Diagnostic PFE » analyse la version en cours et permet d’appliquer les corrections proposées avant de télécharger une copie.
 
 ## Démarrer en local
 
@@ -21,7 +21,7 @@ La migration initialise une nouvelle base. Pour les démarrages suivants, utilis
 
 ## Déploiement Vercel
 
-Le projet Vercel utilise Next.js et la commande `npm run build:vercel`. Les comptes Be Smart utilisent Better Auth. La base SQLite Turso conserve les sessions, les validations du studio et les crédits. Configurez `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` et une valeur aléatoire d’au moins 32 caractères pour `BETTER_AUTH_SECRET` dans les variables de production. Vercel fournit le domaine de production. Pour une exécution locale ou un domaine personnalisé, définissez `BETTER_AUTH_URL`. Le build applique les migrations avant de compiler.
+Le projet Vercel utilise Next.js et la commande `npm run build:vercel`. Les comptes Be Smart utilisent Better Auth. La base SQLite Turso conserve les sessions et les validations du studio. Configurez `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` et une valeur aléatoire d’au moins 32 caractères pour `BETTER_AUTH_SECRET` dans les variables de production. Vercel fournit le domaine de production. Pour une exécution locale ou un domaine personnalisé, définissez `BETTER_AUTH_URL`. Le build applique les migrations avant de compiler.
 
 Sur Vercel, les gros fichiers Office sont analysés dans le navigateur. Pour la correction ou la transcription de plus de 3,5 Mio, le client transfère des fragments rattachés au compte. Le serveur les supprime après reconstitution. Les fragments de transferts interrompus expirent après dix minutes et sont purgés lors d’un transfert ultérieur.
 
@@ -43,29 +43,13 @@ L’arabizi, la révision libre et la rédaction locale utilisent Qwen2.5 1.5B I
 
 Le moteur distant facultatif utilise `GROQ_API_KEY` et, si nécessaire, `GROQ_TEXT_MODEL`. Après activation, les notes ou l’audio soumis à ces fonctions sont transmis à Groq. Les identifiants restent côté serveur. La formulation et la transcription restent à valider, notamment pour les noms et les passages alternant derja et français.
 
-## Crédits et paiements
-
-Chaque compte dispose de trois utilisations rapport et trois utilisations présentation. Lire un diagnostic est gratuit. Appliquer une correction ou générer un fichier consomme une utilisation du format correspondant. La base D1 applique la limite de façon atomique. Les tentatives identiques sont dédupliquées, y compris après une interruption de téléchargement.
-
-L’achat d’un lot devient disponible après la configuration des valeurs serveur suivantes.
-
-| Variable               | Valeur attendue                                   |
-| ---------------------- | ------------------------------------------------- |
-| `KONNECT_API_KEY`      | Clé API du marchand                               |
-| `KONNECT_WALLET_ID`    | Portefeuille bénéficiaire                         |
-| `PACK_AMOUNT_MILLIMES` | Prix du lot en millimes tunisiens, entier positif |
-| `PACK_CREDITS`         | Nombre de crédits pour le format acheté           |
-| `KONNECT_SANDBOX`      | `true` pour le bac à sable Konnect                |
-
-Configurer les secrets au niveau de l’hébergeur, ou dans un fichier local ignoré `.dev.vars`. Le serveur vérifie la référence, la commande, la devise, le montant atteint et la confirmation de Konnect avant d’ouvrir les droits. Un paiement en attente peut être revérifié depuis Mes crédits. L’administrateur choisit le prix avant la mise en vente. [Documentation Konnect](https://docs.konnect.network/docs/fr/api-integration/endpoints/get-payment-details)
-
 ## Données
 
-Les fichiers sont traités en mémoire pour les contrôles et l’export. L’historique des documents est conservé dans IndexedDB sur le navigateur, rattaché au compte utilisé. Les notes de saisie restent en session sur l’appareil. La base du serveur conserve les opérations de crédit, les commandes et une empreinte de la fiche approuvée. La reconnaissance vocale native dépend du fournisseur du navigateur.
+Les fichiers sont traités en mémoire pour les contrôles et l’export. L’historique des documents est conservé dans IndexedDB sur le navigateur, rattaché au compte utilisé. Les notes de saisie restent en session sur l’appareil. La base du serveur conserve une empreinte de la fiche approuvée. La reconnaissance vocale native dépend du fournisseur du navigateur.
 
 ## Vérification
 
-`npm test` vérifie le débit concurrent, les budgets séparés et la confirmation des paiements avec un prestataire simulé. `npm run build` produit le Worker et les ressources du site.
+`npm test` vérifie notamment les diagnostics, les corrections et les exports des deux formats. `npm run build` produit le Worker et les ressources du site.
 
 La typographie utilise DM Sans et Instrument Serif sous licence SIL Open Font License. Le lecteur PDF repose sur PDF.js ; le moteur de texte local utilise wllama et llama.cpp.
 

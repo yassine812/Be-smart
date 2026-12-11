@@ -23,7 +23,6 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
-  Coins,
   Check,
   LoaderCircle,
   Search,
@@ -77,7 +76,6 @@ const labels = {
   ...Object.fromEntries(nav.map(([key, label]) => [key, label])),
   results: "Diagnostic",
   humanizer: "Plagiat et style",
-  credits: "Mes crédits",
 };
 const fileEnding = (k) => (k === "report" ? "docx" : "pptx");
 const typeLabel = (k) => (k === "report" ? "Rapport" : "Présentation");
@@ -234,7 +232,6 @@ export default function Atelier() {
           "documents",
           "studio",
           "guides",
-          "credits",
           "plagiat",
           "humanizer",
         ].includes(v)
@@ -260,16 +257,6 @@ export default function Atelier() {
       }
     };
   }, [modal]);
-  useEffect(() => {
-    const order = new URLSearchParams(location.search).get("paiement");
-    if (order) {
-      try {
-        localStorage.setItem("marsa-order", order);
-      } catch {}
-      location.hash = "credits";
-      V("credits");
-    }
-  }, []);
   const openDocumentMatches =
     doc?.id === docId && (doc?.owner === owner || doc?.owner === "visiteur");
   useEffect(() => {
@@ -577,7 +564,6 @@ export default function Atelier() {
           resumeAfterLogin.current = resolve;
         });
     }
-    if (e.status === 402) Q("limit");
   }
   async function fix(issue) {
     if (busy || currentRun.current) return;
@@ -610,7 +596,6 @@ export default function Atelier() {
         result.s,
         result.t,
       );
-      await refresh();
       const p = {
         file: corrected,
         kind: result.k,
@@ -634,44 +619,6 @@ export default function Atelier() {
     } finally {
       B("");
       currentRun.current = false;
-    }
-  }
-  async function pay() {
-    E("");
-    B(translate("Ouverture du paiement…"));
-    try {
-      const r = await post("checkout", { kind });
-      localStorage.setItem("marsa-order", r.id);
-      location.assign(r.url);
-    } catch (e) {
-      handleError(e);
-      E(e.message);
-    } finally {
-      B("");
-    }
-  }
-  async function verify() {
-    const id = localStorage.getItem("marsa-order") || account?.pending;
-    if (!id) return;
-    B(translate("Vérification du paiement…"));
-    E("");
-    try {
-      const r = await post("verify", { order: id });
-      if (r.settled) {
-        localStorage.removeItem("marsa-order");
-        await refresh();
-        N(translate("Paiement confirmé. Vos crédits sont disponibles."));
-      } else
-        N(
-          translate(
-            "Le règlement est encore en attente de confirmation par Konnect.",
-          ),
-        );
-    } catch (e) {
-      handleError(e);
-      E(e.message);
-    } finally {
-      B("");
     }
   }
   async function openDoc(x) {
@@ -795,30 +742,6 @@ export default function Atelier() {
           ))}
         </nav>
         <div className="side-bottom">
-          <div className="sidecredit">
-            <div className="line">
-              <div className="coin">
-                <Coins />
-              </div>
-              <b>{translate("Mes crédits")}</b>
-            </div>
-            <p>
-              {account?.balances
-                ? uiLanguage === "en"
-                  ? account.balances.report +
-                    " report · " +
-                    account.balances.slides +
-                    " presentation"
-                  : account.balances.report +
-                    " rapport · " +
-                    account.balances.slides +
-                    " présentation"
-                : translate("3 essais gratuits par format")}
-            </p>
-            <button className="creditlink" onClick={() => go("credits")}>
-              {translate("Voir mon forfait")} <ChevronRight />
-            </button>
-          </div>
           <div className="profile">
             <span>
               <GraduationCap />
@@ -869,18 +792,6 @@ export default function Atelier() {
                 {logged ? translate("Déconnexion") : translate("Connexion")}
               </button>
             )}
-            <button className="creditbadge" onClick={() => go("credits")}>
-              <span className="creditdot" />
-              {account?.balances
-                ? uiLanguage === "en"
-                  ? `${account.balances[kind] ?? 0} ${translate(typeLabel(kind)).toLowerCase()} credit${account.balances[kind] === 1 ? "" : "s"}`
-                  : (account.balances[kind] ?? 0) +
-                    " crédit" +
-                    (account.balances[kind] === 1 ? "" : "s") +
-                    " " +
-                    typeLabel(kind).toLowerCase()
-                : translate("3 essais par format")}
-            </button>
           </div>
         </header>
         <main id="main" tabIndex={-1}>
@@ -901,8 +812,7 @@ export default function Atelier() {
                 openAnother={(f) =>
                   startEditor(f, doc.kind, doc.section, doc.track)
                 }
-                onLimit={handleError}
-                refresh={refresh}
+                onAuthRequired={handleError}
                 history={() => history(owner)}
                 detail={(f, k, s, t) => analyze(f, k, s, t, false, doc.id)}
                 reviewText={(file, tool) => {
@@ -1100,7 +1010,7 @@ export default function Atelier() {
           {view === "studio" && accountReady && (
             <Studio
               uiLanguage={uiLanguage}
-              {...{ section, track, kind, account, save, handleError, refresh }}
+              {...{ section, track, kind, account, save, handleError }}
               change={choose}
               setKind={chooseKind}
             />
@@ -1342,11 +1252,6 @@ export default function Atelier() {
                             />
                           </label>
                         )}
-                        <small>
-                          {uiLanguage === "en"
-                            ? `Applying this change uses one ${translate(typeLabel(result.k)).toLowerCase()} credit and downloads the corrected file.`
-                            : `Cette correction utilise un crédit ${typeLabel(result.k).toLowerCase()}. Le fichier corrigé sera téléchargé.`}
-                        </small>
                         <div className="line">
                           <button
                             className="primary compact"
@@ -1466,99 +1371,6 @@ export default function Atelier() {
               )}
             </>
           )}
-          {view === "credits" && (
-            <>
-              <div className="page-title">
-                <div className="eyeline">
-                  <Coins /> {translate("FORFAIT ÉTUDIANT")}
-                </div>
-                <h1>
-                  {translate("Mes")} <em>{translate("crédits.")}</em>
-                </h1>
-                <p>
-                  {translate(
-                    "Trois utilisations offertes pour le rapport et trois pour la présentation.",
-                  )}
-                </p>
-              </div>
-              <div className="two">
-                {["report", "slides"].map((k) => (
-                  <div key={k} className="card balance">
-                    <div
-                      className={
-                        "iconbox " + (k === "report" ? "blue" : "coral")
-                      }
-                    >
-                      {k === "report" ? <FileText /> : <Presentation />}
-                    </div>
-                    <h2>{translate(typeLabel(k))}</h2>
-                    <strong>{account?.balances?.[k] ?? "3"}</strong>
-                    <p>
-                      {logged
-                        ? translate("crédits disponibles")
-                        : translate("utilisations offertes à la connexion")}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="card billing">
-                <h2>{translate("Utilisation des crédits")}</h2>
-                <p>
-                  {translate(
-                    "L’analyse et la consultation des conseils sont gratuites. Une correction appliquée ou un document généré utilise un crédit du format choisi. Une nouvelle tentative à contenu identique est gratuite.",
-                  )}
-                </p>
-                {!logged ? (
-                  <button className="outline" onClick={() => Q("login")}>
-                    <LogIn />
-                    {translate("Accéder à mon solde")}
-                  </button>
-                ) : account?.offer ? (
-                  <>
-                    <KindTabs
-                      uiLanguage={uiLanguage}
-                      kind={kind}
-                      change={chooseKind}
-                    />
-                    <p>
-                      {uiLanguage === "en"
-                        ? `${account.offer.credits} ${translate(typeLabel(kind)).toLowerCase()} credits`
-                        : `${account.offer.credits} crédits ${typeLabel(kind).toLowerCase()}`}{" "}
-                      ·{" "}
-                      {(account.offer.amount / 1000).toLocaleString(
-                        uiLanguage === "en" ? "en-GB" : "fr-TN",
-                      )}{" "}
-                      DT
-                    </p>
-                    <button className="primary" onClick={pay} disabled={!!busy}>
-                      {translate("Payer avec Konnect")}
-                    </button>
-                  </>
-                ) : (
-                  <p className="notice">
-                    {translate(
-                      "L’achat de crédits ouvrira après la configuration du compte marchand et du tarif.",
-                    )}
-                  </p>
-                )}
-                {(account?.pending ||
-                  (typeof window !== "undefined" &&
-                    localStorage.getItem("marsa-order"))) && (
-                  <button
-                    className="outline"
-                    onClick={verify}
-                    disabled={!!busy}
-                  >
-                    <RefreshCw />
-                    {translate("Vérifier mon paiement")}
-                  </button>
-                )}
-                {status}
-                {busytext}
-                {msg}
-              </div>
-            </>
-          )}
         </main>
         <footer>
           <span>{translate("Be Smart · Atelier PFE")}</span>
@@ -1575,25 +1387,17 @@ export default function Atelier() {
             <X />
           </button>
           <div className="iconbox blue">
-            {modal === "login" ? <LogIn /> : <Coins />}
+            <LogIn />
           </div>
-          <h2>
-            {modal === "login"
-              ? translate("Connexion à votre atelier")
-              : translate("Crédits épuisés")}
-          </h2>
-          <p>
-            {modal === "login"
-              ? account?.ownAccounts
-                ? translate("Retrouvez vos crédits avec votre compte Be Smart.")
-                : translate(
-                    "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail.",
-                  )
-              : translate(
-                  "Les trois utilisations gratuites de ce format ont été consommées.",
-                )}
-          </p>
-          {modal === "login" && account?.ownAccounts ? (
+          <h2>{translate("Connexion à votre atelier")}</h2>
+          {!account?.ownAccounts && (
+            <p>
+              {translate(
+                "Connectez-vous dans le nouvel onglet, puis revenez ici pour reprendre votre travail.",
+              )}
+            </p>
+          )}
+          {account?.ownAccounts ? (
             <AccountForm
               uiLanguage={uiLanguage}
               onSignedIn={async () => {
@@ -1607,7 +1411,7 @@ export default function Atelier() {
                 resume?.(updated.account);
               }}
             />
-          ) : modal === "login" ? (
+          ) : (
             <div className="stack">
               <a
                 className="primary"
@@ -1631,16 +1435,6 @@ export default function Atelier() {
                 {translate("Vérifier ma connexion")}
               </button>
             </div>
-          ) : (
-            <button
-              className="primary"
-              onClick={() => {
-                Q("");
-                go("credits");
-              }}
-            >
-              {translate("Voir mes crédits")}
-            </button>
           )}
         </dialog>
       )}
