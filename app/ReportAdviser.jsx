@@ -4,13 +4,16 @@ import {
   ArrowUp,
   Square,
   Crosshair,
-  MessageCircle,
+  Paperclip,
+  BookOpen,
   X,
   MapPin,
   Pin,
   ChevronDown,
 } from "lucide-react";
 import Voice from "./Voice";
+import GuideSource from "./GuideSource";
+import { prepareImage, reviewImage } from "../lib/reviewer-images";
 import { post, localCompletion } from "../lib/client";
 import { reviewContext, adviserInstruction } from "../lib/report-adviser";
 
@@ -45,6 +48,11 @@ export default function ReportAdviser({
     [error, E] = useState(""),
     [partial, setPartial] = useState(""),
     [voice, V] = useState("idle");
+  const [attachments, setAttachments] = useState([]),
+    [preparing, setPreparing] = useState(false);
+  const attachBusy = useRef(false),
+    fileInput = useRef(null),
+    lastImages = useRef(null);
   const ctl = useRef(null),
     bottom = useRef(null),
     input = useRef(null);
@@ -60,8 +68,45 @@ export default function ReportAdviser({
   const target = point
     ? point.text || pageLabel
     : (english && issue?.en?.title) || issue?.title;
-  async function ask(raw) {
-    const q = raw.trim();
+  async function attach(files) {
+    if (attachBusy.current || ctl.current || disabled) return;
+    setOpen(true);
+    E("");
+    const list = Array.from(files);
+    if (list.length + attachments.length > 2) {
+      E(
+        tr(
+          "Joignez deux images au maximum par message.",
+          "Attach up to two images per message.",
+        ),
+      );
+      return;
+    }
+    attachBusy.current = true;
+    setPreparing(true);
+    try {
+      const items = await Promise.all(
+        list.map((f) => prepareImage(f, english)),
+      );
+      setAttachments((a) => [...a, ...items]);
+    } catch (err) {
+      E(err.message);
+    } finally {
+      attachBusy.current = false;
+      setPreparing(false);
+    }
+  }
+  async function ask(raw, useAttachments = true) {
+    const attached = useAttachments ? attachments : [];
+    const q =
+      raw.trim() ||
+      (attached.length
+        ? tr(
+            "Que montre cette image et que devrais-je vérifier ?",
+            "What does this image show and what should I check?",
+          )
+        : "");
+    if (attachBusy.current) return;
     if (!q || disabled || ctl.current || !report) return;
     const controller = new AbortController();
     ctl.current = controller;
@@ -70,10 +115,66 @@ export default function ReportAdviser({
     T("");
     E("");
     const history = messages;
-    M([...history, { role: "user", text: q }]);
+    const userTurn = {
+      role: "user",
+      text: q,
+      images: attached.map(({ name, thumb, id }) => ({ name, thumb, id })),
+    };
+    M([...history, userTurn]);
+    if (attached.length) setAttachments([]);
     B(tr("Lecture du passage…", "Reading the passage…"));
     try {
       const last = history.filter((m) => m.role === "assistant").at(-1);
+      const previousImages = lastImages.current;
+      const refersToImage =
+        previousImages &&
+        last?.visual &&
+        /(?:image|capture|photo|diagram|sch[eé]ma|screenshot|fl[eè]che|arrow|couleur|color|cette figure)/i.test(
+          q,
+        );
+      if (attached.length || refersToImage) {
+        const files = attached.length ? attached : previousImages.files;
+        const readings = [];
+        for (const [i, file] of files.entries()) {
+          readings.push(
+            await reviewImage(
+              file,
+              q,
+              report,
+              english,
+              B,
+              controller.signal,
+              attached.length
+                ? undefined
+                : previousImages.readings[i]?.transcript,
+              point,
+            ),
+          );
+        }
+        controller.signal.throwIfAborted();
+        lastImages.current = { files, readings };
+        const one = readings.length === 1 ? readings[0] : {};
+        M([
+          ...history,
+          userTurn,
+          {
+            ...one,
+            role: "assistant",
+            visual: true,
+            version: report.version,
+            text: readings
+              .map((r, i) =>
+                readings.length === 1 ? r.text : files[i].name + "\n" + r.text,
+              )
+              .join("\n\n"),
+            transcripts: readings
+              .filter((r) => r.transcript && r.text !== r.transcript)
+              .map((r) => r.transcript),
+            sources: readings.flatMap((r) => r.sources || []),
+          },
+        ]);
+        return;
+      }
       const agree =
         /^(?:(?:oui|ok|yes)[ ,]+)?(?:applique(?:r)?(?:[ -]la|[ -]le| ça| la correction| cette version)?|apply(?: it| this)?|valide(?: cette version)?|طبّق|طبق)[.! ]*$/i.test(
           q,
@@ -257,16 +358,12 @@ export default function ReportAdviser({
       if (controller.signal.aborted) return;
       M([
         ...history,
-        { role: "user", text: q },
+        userTurn,
         { role: "assistant", ...reply, version: report.version },
       ]);
     } catch (err) {
       if (!controller.signal.aborted) {
-        M([
-          ...history,
-          { role: "user", text: q },
-          { role: "assistant", text: err.message },
-        ]);
+        M([...history, userTurn, { role: "assistant", text: err.message }]);
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -301,11 +398,29 @@ export default function ReportAdviser({
     <section
       className={"report-adviser" + (open ? " is-open" : "")}
       aria-label={tr("Rapporteur Be Smart", "Be Smart reviewer")}
+      onDragOver={(e) => {
+        if (Array.from(e.dataTransfer.types).includes("Files"))
+          e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer.files.length) {
+          e.preventDefault();
+          attach(e.dataTransfer.files);
+        }
+      }}
+      onPaste={(e) => {
+        const files = Array.from(e.clipboardData.files);
+        if (files.length) {
+          e.preventDefault();
+          attach(files);
+        }
+      }}
     >
       {open && !picking && (
         <div className="adviser-conversation">
           <header>
-            <MessageCircle size={17} />
+            <img className="reviewer-avatar" src="/coach-avatar.webp" alt="" />
+
             <strong>{tr("Rapporteur Be Smart", "Be Smart reviewer")}</strong>
             <button
               aria-label={tr("Réduire la discussion", "Collapse chat")}
@@ -314,6 +429,28 @@ export default function ReportAdviser({
               <ChevronDown size={16} />
             </button>
           </header>
+          {!messages.length && !busy && (
+            <button
+              className="adviser-jury"
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                ask(
+                  tr(
+                    "Quels sont les critères du jury ?",
+                    "What are the jury criteria?",
+                  ),
+                  false,
+                )
+              }
+            >
+              <BookOpen size={14} />
+              {tr(
+                "Quels sont les critères du jury ?",
+                "What are the jury criteria?",
+              )}
+            </button>
+          )}
           <div className="adviser-log" ref={bottom} role="log">
             {messages.map((m, i) => (
               <div key={i} className={"adviser-msg " + m.role}>
@@ -322,7 +459,41 @@ export default function ReportAdviser({
                     ? tr("Vous", "You")
                     : tr("Rapporteur", "Reviewer")}
                 </small>
+                {!!m.images?.length && (
+                  <div className="reviewer-thumbs">
+                    {m.images.map((a) => (
+                      <img key={a.id} src={a.thumb} alt={a.name} />
+                    ))}
+                  </div>
+                )}
                 <p dir="auto">{m.text}</p>
+                {!!m.transcripts?.length && (
+                  <details className="reviewer-transcript">
+                    <summary>
+                      {tr(
+                        "Texte lu dans la capture",
+                        "Text read from the image",
+                      )}
+                    </summary>
+                    <p dir="auto">{m.transcripts.join("\n\n")}</p>
+                  </details>
+                )}
+                {m.sources?.map((src, i) =>
+                  src.guide ? (
+                    <GuideSource
+                      key={i}
+                      url={src.url}
+                      reference={src.reference}
+                      english={english}
+                    >
+                      {src.label}
+                    </GuideSource>
+                  ) : (
+                    <a key={i} href={src.url} target="_blank" rel="noreferrer">
+                      {src.label}
+                    </a>
+                  ),
+                )}
                 {!!m.scope?.protectedCount && (
                   <small>
                     {tr(
@@ -475,7 +646,7 @@ export default function ReportAdviser({
               type="button"
               disabled={disabled}
               onClick={() =>
-                ask(tr("Explique ce point", "Explain this finding"))
+                ask(tr("Explique ce point", "Explain this finding"), false)
               }
             >
               {tr("Examiner la correction", "Review correction")}
@@ -486,7 +657,7 @@ export default function ReportAdviser({
               type="button"
               disabled={disabled}
               onClick={() =>
-                ask(tr("Reformule ce passage", "Rewrite this passage"))
+                ask(tr("Reformule ce passage", "Rewrite this passage"), false)
               }
             >
               {tr("Réécrire le passage", "Rewrite passage")}
@@ -497,7 +668,10 @@ export default function ReportAdviser({
               type="button"
               disabled={disabled}
               onClick={() =>
-                ask(tr("Régénère la page ", "Rewrite page ") + point.page)
+                ask(
+                  tr("Régénère la page ", "Rewrite page ") + point.page,
+                  false,
+                )
               }
             >
               {tr("Réécrire la page", "Rewrite page")}
@@ -513,6 +687,37 @@ export default function ReportAdviser({
           )}
         </p>
       )}
+      {!!attachments.length && (
+        <div className="reviewer-attachments">
+          {attachments.map((a) => (
+            <span key={a.id}>
+              <img src={a.thumb} alt="" />
+              <span>{a.name}</span>
+              <button
+                type="button"
+                aria-label={tr("Retirer ", "Remove ") + a.name}
+                onClick={() =>
+                  setAttachments((items) => items.filter((i) => i.id !== a.id))
+                }
+              >
+                <X size={14} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        multiple
+        ref={fileInput}
+        aria-label={tr("Images à joindre", "Images to attach")}
+        onChange={(e) => {
+          attach(e.target.files);
+          e.target.value = "";
+        }}
+      />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -520,6 +725,31 @@ export default function ReportAdviser({
         }}
         className="adviser-compose"
       >
+        {!open && (
+          <button
+            className="reviewer-avatar-button"
+            type="button"
+            aria-label={tr(
+              "Ouvrir le rapporteur Be Smart",
+              "Open Be Smart reviewer",
+            )}
+            onClick={() => setOpen(true)}
+          >
+            <img className="reviewer-avatar" src="/coach-avatar.webp" alt="" />
+          </button>
+        )}
+        <button
+          type="button"
+          title={tr(
+            "Joindre une image ou coller une capture",
+            "Attach an image or paste a screenshot",
+          )}
+          aria-label={tr("Joindre une image", "Attach an image")}
+          disabled={disabled || !!busy || preparing}
+          onClick={() => fileInput.current?.click()}
+        >
+          <Paperclip size={18} />
+        </button>
         <button
           type="button"
           disabled={disabled || !!busy}
@@ -555,7 +785,12 @@ export default function ReportAdviser({
           type="submit"
           aria-label={tr("Envoyer la question", "Send question")}
           disabled={
-            !report || disabled || !text.trim() || !!busy || voice !== "idle"
+            !report ||
+            disabled ||
+            (!text.trim() && !attachments.length) ||
+            preparing ||
+            !!busy ||
+            voice !== "idle"
           }
         >
           <ArrowUp size={18} />

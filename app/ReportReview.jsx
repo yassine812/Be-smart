@@ -25,7 +25,7 @@ import {
 import { documentHeading } from "../lib/document-language";
 import { interfaceText } from "../lib/interface-copy";
 import { reportEnglish, reportLocation } from "./report-review-copy";
-import { priorityIssues } from "../lib/report-actions";
+import { priorityIssues, officialRule } from "../lib/report-actions";
 import HeadingReview from "./HeadingReview";
 import "./report-review.css";
 
@@ -307,6 +307,7 @@ function Checks({ sections, manuals, english, onLocate, disabled }) {
 
 function ReviewItem({
   issue,
+  programme,
   open,
   english,
   answer,
@@ -322,6 +323,18 @@ function ReviewItem({
   const copy = english && issue.en ? { ...issue, ...issue.en } : issue;
   const translate = english ? reportEnglish : interfaceText("fr");
   const original = issue.original ?? issue.before ?? issue.anchor?.text;
+  const fromGuide = officialRule(issue, programme);
+  const basis = fromGuide
+    ? issue.level?.includes("Exigence")
+      ? english
+        ? "Guide requirement"
+        : "Exigence du guide"
+      : english
+        ? "Programme guidance"
+        : "Conseil du parcours"
+    : english
+      ? "Editorial advice"
+      : "Conseil de relecture";
   const hasBefore = category === "writing" && !!original;
   return (
     <li
@@ -346,13 +359,15 @@ function ReviewItem({
         </span>
         <span className="rr-location">
           <MapPin size={13} aria-hidden="true" />
-          <span>{reportLocation(copy.where, english)}</span>
+          <span>
+            {basis} · {reportLocation(copy.where, english)}
+          </span>
         </span>
       </button>
       {open && (
         <div id={id} className="rr-detail">
           <strong className="rr-caption">
-            {english ? "What I found" : "Constat"}
+            {english ? "Observation" : "Constat"}
           </strong>
           <p className="rr-observed">{translate(copy.observed)}</p>
           {issue.anchor && (
@@ -785,6 +800,7 @@ export default function ReportReview({
         <ol className="rr-list">
           {filtered.slice(0, limit).map((issue) => (
             <ReviewItem
+              programme={report.programme}
               key={issue.id}
               issue={issue}
               open={selected === issue.id}

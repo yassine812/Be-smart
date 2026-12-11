@@ -383,3 +383,34 @@ test("la nouvelle liste contient les vraies légendes, des renvois uniques et de
     ),
   );
 });
+
+test("Bizerte : des styles Word irréguliers ne suffisent pas à invalider le plan et les résumés en zone de texte comptent", () => {
+  const school = schools.find((s) =>
+    s.name.includes("Technologiques de Bizerte"),
+  );
+  const track = "libre:Licence appliquée en génie électrique";
+  const box = (t) =>
+    "<w:p><w:r><w:pict><w:txbxContent>" +
+    wordP(t) +
+    "</w:txbxContent></w:pict></w:r></w:p>";
+  const doc = fromBody(
+    wordP("Chapitre 1 · Réalisation", "Heading1") +
+      wordP("I. Montage", "Heading5") +
+      wordP("I.1. Matériel", "Heading8") +
+      wordP("L’aluminium 5 mm est disponible dans le stock.", "Heading6") +
+      box("Résumé :") +
+      box("Abstract :") +
+      wordP("Adresse postale"),
+  );
+  const d = inspectDocument(doc, "report", school.id, track);
+  for (const title of ["Résumé", "Abstract"])
+    assert.ok(
+      d.review.checkedSections.find((s) => s.title === title)?.found,
+      title,
+    );
+  assert.match(
+    d.issues.find((i) => i.title === "Bibliographie et sitographie").where,
+    /Avant « Résumé/,
+  );
+  assert.ok(!d.issues.some((i) => /^(hierarchy-|number-heading-)/.test(i.id)));
+});

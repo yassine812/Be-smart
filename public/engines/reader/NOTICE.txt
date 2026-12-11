@@ -1,0 +1,6 @@
+OCR uses Tesseract.js 6.0.1 and tesseract.js-core 6.0.0 (Apache-2.0).
+The French, English and Arabic LSTM data are the 4.0.0_best_int files
+distributed by @tesseract.js-data/{fra,eng,ara} 1.0.0, derived from the
+Tesseract tessdata repositories (Apache-2.0).
+https://github.com/naptha/tesseract.js
+https://github.com/tesseract-ocr/tessdata_best

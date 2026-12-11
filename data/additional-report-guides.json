@@ -887,5 +887,37 @@
         "reference": "Modèle français, chapitres 1 à 3"
       }
     }
+  },
+  {
+    "id": "fmt-cec-grille-memoire",
+    "schoolId": "atofu-7989",
+    "school": "Faculté de Médecine de Tunis",
+    "programTerms": [
+      "certificat d'études complémentaires",
+      "CEC",
+      "mémoire d'équivalence"
+    ],
+    "title": "FMT · Grille du jury pour le mémoire de CEC ou d’équivalence",
+    "year": "Document mis à disposition par la faculté",
+    "kind": "report",
+    "url": "https://fmt.rnu.tn/wp-content/uploads/2021/12/18.-Rapport-d_evaluation-du-memoire-par-le-jury.pdf",
+    "rules": [
+      {
+        "type": "manual",
+        "level": "required",
+        "title": "Adéquation de la méthode à l’objectif",
+        "aliases": [],
+        "reference": "Grille du jury, p. 2, rubrique 5",
+        "action": "Pour chaque objectif étudié, expliquez le choix de la population et de la méthode d’analyse. Indiquez comment ce choix permet de répondre à la question."
+      },
+      {
+        "type": "manual",
+        "level": "required",
+        "title": "Résultats et cohérence des tableaux",
+        "aliases": [],
+        "reference": "Grille du jury, p. 2, rubrique 6",
+        "action": "Reliez le résultat principal à l’objectif annoncé. Vérifiez la concordance des effectifs et valeurs entre le texte, les tableaux et les figures."
+      }
+    ]
   }
 ]
