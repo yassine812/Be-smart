@@ -283,7 +283,20 @@ export default function OfficeWorkspace({
         request: reviewRequest,
       });
       setCallout(null);
-      setPoint(null);
+      setPoint((previous) => {
+        if (!previous?.text) return previous;
+        const matches =
+          result.passages?.filter((p) => p.text === previous.text) || [];
+        const row =
+          matches.length === 1
+            ? matches[0]
+            : matches.find((p) => p.paragraph === previous.paragraph);
+        return row
+          ? { ...previous, ...row, page: previous.page }
+          : previous.page
+            ? { page: previous.page }
+            : null;
+      });
       select("");
       setAnswer("");
       setLocateNotice("");
@@ -437,7 +450,7 @@ export default function OfficeWorkspace({
               setDirty(true);
               setStale(true);
               setCallout(null);
-              setPoint(null);
+              setPoint((p) => (p?.page ? { page: p.page } : null));
               {
                 clearTimeout(readTimer.current);
                 readTimer.current = setTimeout(
@@ -577,11 +590,14 @@ export default function OfficeWorkspace({
     const hits = chosen.text
       ? report?.passages?.filter((p) => p.text === chosen.text)
       : [];
-    setPoint({ ...chosen, ...(hits?.length === 1 ? hits[0] : {}) });
+    setPoint({ ...(hits?.length === 1 ? hits[0] : {}), ...chosen });
     select("");
     setCallout(null);
     setLocateNotice("");
   }
+  useEffect(() => {
+    if (ready) editor.current?.setPinnedPage?.(point?.page || null);
+  }, [ready, point?.page, boot]);
   async function readPage(page) {
     if (original) return report.passages.filter((p) => p.page === page);
     return (await editor.current?.pagePassages?.(page)) || [];
@@ -639,8 +655,7 @@ export default function OfficeWorkspace({
       text: "",
     };
     if (picking) reader.current?.focusLocation(anchor);
-    setPoint(anchor);
-    select("");
+    attachPassage(anchor);
     setPicking(false);
   }
   function discuss(issue) {
@@ -998,6 +1013,7 @@ export default function OfficeWorkspace({
               >
                 <PdfReader
                   file={doc.originalPdf}
+                  pinnedPage={point?.page}
                   sizes={doc.pdfPageSizes}
                   ref={reader}
                   english={english}
@@ -1080,7 +1096,6 @@ export default function OfficeWorkspace({
               onReference={(i) => {
                 if (i) {
                   select(i.id);
-                  setPoint(null);
                   if (i.anchor) locate(i.anchor, i.where);
                 }
               }}

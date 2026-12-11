@@ -7,6 +7,8 @@ import {
   reportRequest,
   rewriteScope,
   draftRevision,
+  pageReviewReply,
+  pageEvidence,
 } from "../lib/report-actions.js";
 import { applyReportRevision } from "../lib/report-revisions.js";
 import {
@@ -173,4 +175,70 @@ test("malformed group output is retried for each paragraph before a preview is o
   );
   assert.deepEqual(calls, [2, 1, 1]);
   assert.equal(generated.length, 2);
+});
+
+test("a mixed-language follow-up about the pinned cover takes the immediate path", () => {
+  const border = {
+    id: "cover-shape-border",
+    group: "cover",
+    observed: "Contour jaune",
+    action: "Retirer le trait.",
+    anchor: { region: "cover", page: 1 },
+  };
+  for (const q of [
+    "still there is cadre jaune in first page",
+    "still there is cadre jaune in firist page",
+    "le cadre est encore jaune",
+    "le contour est encore là",
+  ]) {
+    const r = reportRequest(
+      { ...sample, issues: [border] },
+      q,
+      { page: 1 },
+      null,
+      [],
+      false,
+      () => assert.fail("deterministic answer must skip context search"),
+    );
+    assert.equal(r.issueId, border.id);
+  }
+  const r = reportRequest(
+    sample,
+    "encore ce cadre jaune",
+    { page: 1 },
+    null,
+    [],
+    false,
+    () => assert.fail(),
+  );
+  assert.equal(r.issueId, undefined);
+  assert.match(r.text, /contour/);
+});
+test("page review includes only findings belonging to the pinned page", () => {
+  const report = {
+    ...sample,
+    issues: [
+      { id: "other", anchor: { paragraph: 1 } },
+      {
+        id: "here",
+        title: "Titre",
+        observed: "Titre isolé",
+        anchor: { paragraph: 2 },
+      },
+    ],
+  };
+  const p = pageEvidence(
+    report,
+    [{ text: second.text, from: "dépend du capteur." }],
+    4,
+  );
+  assert.deepEqual(
+    p.issues.map((i) => i.id),
+    ["here"],
+  );
+  assert.equal(p.passages[0].text, "dépend du capteur.");
+  assert.equal(
+    pageReviewReply(p, "Que dois-je corriger ici ?", 4, false).issueId,
+    "here",
+  );
 });

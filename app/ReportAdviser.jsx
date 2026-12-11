@@ -7,6 +7,7 @@ import {
   MessageCircle,
   X,
   MapPin,
+  Pin,
   ChevronDown,
 } from "lucide-react";
 import Voice from "./Voice";
@@ -18,6 +19,8 @@ import {
   rewriteScope,
   draftRevision,
   revisionGuidance,
+  pageEvidence,
+  pageReviewReply,
 } from "../lib/report-actions";
 export default function ReportAdviser({
   report,
@@ -51,11 +54,12 @@ export default function ReportAdviser({
     if (open && !picking && bottom.current)
       bottom.current.scrollTop = bottom.current.scrollHeight;
   }, [open, messages, busy, picking, partial]);
-  const target =
-    point?.text ||
-    (point
-      ? tr("Page ", "Page ") + point.page
-      : (english && issue?.en?.title) || issue?.title);
+  const pageLabel = point?.page
+    ? tr("Page ", "Page ") + point.page + tr(" épinglée", " pinned")
+    : "";
+  const target = point
+    ? point.text || pageLabel
+    : (english && issue?.en?.title) || issue?.title;
   async function ask(raw) {
     const q = raw.trim();
     if (!q || disabled || ctl.current || !report) return;
@@ -97,15 +101,18 @@ export default function ReportAdviser({
           ]);
         return;
       }
-      const { focus, evidence, facts } = reviewContext(
+      let context;
+      const getContext = () =>
+        (context ??= reviewContext(report, q, point, issue, history, english));
+      let reply = reportRequest(
         report,
         q,
         point,
         issue,
         history,
         english,
+        getContext,
       );
-      let reply = reportRequest(report, q, point, issue, history, english);
       if (reply?.issueId && reply.issueId !== issue?.id)
         onReference?.(report.issues.find((i) => i.id === reply.issueId));
       if (reply?.rewrite) {
@@ -178,7 +185,31 @@ export default function ReportAdviser({
           issueId: changes.length ? "revision-range" : undefined,
         };
       }
+      let scoped, scopedPoint;
+      if (
+        !reply &&
+        point?.page &&
+        !issue &&
+        !/\b(?:rapport entier|tout le rapport|whole report|chapitre|chapter|section)\b/i.test(
+          q,
+        )
+      ) {
+        const page = Number(q.match(/\bpage\s*(\d+)/i)?.[1]) || point.page;
+        const visible = pageEvidence(report, await readPage(page), page);
+        const anchor = page === point.page ? point : { page };
+        scopedPoint = anchor;
+        reply = pageReviewReply(visible, q, page, english);
+        if (!reply) {
+          scoped = reviewContext(visible, q, anchor, null, history, english);
+          if (!scoped.facts.passages.length)
+            scoped.facts.passages = visible.passages
+              .slice(0, 4)
+              .map((p) => ({ page, text: p.text.slice(0, 350) }));
+        } else if (reply.issueId)
+          onReference?.(report.issues.find((i) => i.id === reply.issueId));
+      }
       if (!reply) {
+        const { focus, evidence, facts } = scoped || getContext();
         const context = JSON.stringify(
           cloud
             ? facts
@@ -219,7 +250,7 @@ export default function ReportAdviser({
             );
         reply = {
           text: result,
-          anchor: point || focus?.anchor || evidence[0],
+          anchor: scopedPoint || point || focus?.anchor || evidence[0],
           where: focus?.where,
         };
       }
@@ -425,11 +456,12 @@ export default function ReportAdviser({
       )}
       {target && (
         <div className="adviser-context">
-          <MapPin size={13} />
-          <span>{target}</span>
+          {pageLabel ? <Pin size={15} /> : <MapPin size={15} />}
+          {pageLabel && <strong role="status">{pageLabel}</strong>}
+          {(!pageLabel || point?.text) && <span>{target}</span>}
           <button
             onClick={clearPoint}
-            title={tr("Détacher le passage", "Detach passage")}
+            title={tr("Retirer l’épingle", "Remove pin")}
           >
             <X size={12} />
           </button>

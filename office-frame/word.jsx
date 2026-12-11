@@ -31,26 +31,70 @@ export default function Word({ bytes, title, host, language }) {
     [dialog, setDialog] = useState("");
   const picking = useRef(null);
   const [advanced, setAdvanced] = useState(false);
+  const [pinnedPage, setPinnedPage] = useState(null);
   useEffect(() => {
     if (!engine) return;
-    function clicked(event) {
-      if (picking.current || advanced) return;
-      const page = event
-        .composedPath()
-        .find((n) => n?.classList?.contains("docx-page"));
-      if (!page) return;
-      const pos = engine.positionAtPoint(event.clientX, event.clientY);
+    let touch;
+    function pin(event) {
+      if (picking.current || !event.isPrimary || event.button !== 0) return;
+      const path = event.composedPath();
+      if (
+        path.some((n) =>
+          n?.matches?.(
+            "button,select,[role=dialog],[role=toolbar],.report-ribbon,.reading-modes",
+          ),
+        )
+      )
+        return;
+      const targetPage =
+        path.find((n) => n?.matches?.(".docx-page[data-page-index]")) ||
+        document
+          .elementsFromPoint(event.clientX, event.clientY)
+          .map((n) => n.closest(".docx-page[data-page-index]"))
+          .find(Boolean);
+      if (!targetPage) return;
+      const page = Number(targetPage.dataset.pageIndex) + 1;
+      if (!Number.isInteger(page) || page < 1) return;
+      const fragment = document
+        .elementsFromPoint(event.clientX, event.clientY)
+        .map((n) => n.closest(".docx-paragraph-fragment[data-paragraph-id]"))
+        .find((n) => n && targetPage.contains(n));
       const row =
-        pos && engine.getParagraphText(pos.paragraphId, { fields: "result" });
+        fragment &&
+        engine.getParagraphText(fragment.dataset.paragraphId, {
+          fields: "result",
+        });
       host.point?.({
-        page: Number(page.dataset.pageIndex) + 1,
+        page,
         text: row?.acceptedText.trim() || "",
         blockId: row?.blockId,
       });
     }
-    document.addEventListener("pointerdown", clicked, true);
-    return () => document.removeEventListener("pointerdown", clicked, true);
-  }, [engine, advanced, host]);
+    function down(event) {
+      if (event.pointerType === "touch")
+        touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      else pin(event);
+    }
+    function up(event) {
+      if (
+        touch?.id === event.pointerId &&
+        Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 8
+      )
+        pin(event);
+      touch = null;
+    }
+    function cancel() {
+      touch = null;
+    }
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+    };
+  }, [engine, host]);
   function cancelPick() {
     picking.current?.();
     picking.current = null;
@@ -100,6 +144,9 @@ export default function Word({ bytes, title, host, language }) {
   }
   return (
     <div className={"word-desk" + (advanced ? "" : " guided-reading")}>
+      {Number.isInteger(pinnedPage) && pinnedPage > 0 && (
+        <style>{`.docx-pages > .docx-page[data-page-index="${pinnedPage - 1}"] {outline: 2px solid #8660bf; outline-offset: 1px;}`}</style>
+      )}
       <div className="reading-modes">
         <button
           type="button"
@@ -153,6 +200,7 @@ export default function Word({ bytes, title, host, language }) {
         onReady={(editor) => {
           setEngine(editor);
           host.ready({
+            setPinnedPage,
             pagePassages: (n) => pagePassages(editor, n),
             showPage: (n) => editor.scrollToPage(n),
             pickPassage: (cb) => pickPassage(editor, cb),

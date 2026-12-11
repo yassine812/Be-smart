@@ -84,7 +84,10 @@ function PageContent({ engine, number, width, english }) {
   );
 }
 
-const PdfReader = forwardRef(function PdfReader({ file, sizes, english }, ref) {
+const PdfReader = forwardRef(function PdfReader(
+  { file, sizes, english, pinnedPage },
+  ref,
+) {
   const scroll = useRef(null),
     pages = useRef([]),
     ticker = useRef(0);
@@ -184,8 +187,8 @@ const PdfReader = forwardRef(function PdfReader({ file, sizes, english }, ref) {
   }
   useImperativeHandle(ref, () => ({
     focusLocation(anchor) {
-      if (!anchor?.page || !anchor.bbox) return false;
-      setHighlight(anchor);
+      if (!anchor?.page) return false;
+      setHighlight(anchor.bbox ? anchor : null);
       return turn(anchor.page, anchor.bbox);
     },
     clear() {
@@ -300,6 +303,7 @@ const PdfReader = forwardRef(function PdfReader({ file, sizes, english }, ref) {
             key={i}
             className="pdf-page"
             data-page={i + 1}
+            data-pinned={pinnedPage === i + 1 || undefined}
             ref={(el) => {
               pages.current[i] = el;
             }}

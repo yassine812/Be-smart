@@ -97,3 +97,34 @@ test("the reviewer grounds a mixed-language cover question and a pointed duplica
   assert.equal(ctx.focus, issues[2]);
   assert.equal(ctx.facts.passages[0].paragraph, 9);
 });
+
+test("fresh and already whitened cover rectangles retain no yellow outline in Word or its VML fallback", () => {
+  const original = shape(7400000, 1)
+    .replace(
+      "</wps:spPr>",
+      '<a:ln><a:solidFill><a:srgbClr val="FFFF00"/></a:solidFill></a:ln></wps:spPr>',
+    )
+    .replace("<v:rect ", '<v:rect strokecolor="yellow" ');
+  for (const whitened of [false, true]) {
+    const o = body(
+      whitened
+        ? original
+            .replace('val="FFFF00"', 'val="FFFFFF"')
+            .replace('fillcolor="#ffff00"', 'fillcolor="#ffffff"')
+        : original,
+    );
+    const finding = coverFinding(o);
+    assert.equal(
+      finding.id,
+      whitened ? "cover-shape-border" : "cover-shape-background",
+    );
+    clearCoverFill(o, finding.id);
+    const fixed = openOffice(writeOffice(o), "report");
+    assert.equal(coverFinding(fixed), null);
+    assert.equal(fixed.doc.getElementsByTagNameNS(A, "noFill").length, 1);
+    assert.equal(
+      fixed.doc.getElementsByTagName("v:rect")[0].getAttribute("stroked"),
+      "f",
+    );
+  }
+});

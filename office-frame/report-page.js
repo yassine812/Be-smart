@@ -17,11 +17,6 @@ export async function pagePassages(editor, page) {
   const deadline = performance.now() + 6500;
   let elements = [];
   do {
-    if (performance.now() >= nextScroll) {
-      editor.scrollToPage(page);
-      nextScroll = performance.now() + 350;
-    }
-    await new Promise((done) => requestAnimationFrame(done));
     const el = document.querySelector(
       '.docx-pages > .docx-page[data-page-index="' +
         (page - 1) +
@@ -30,7 +25,13 @@ export async function pagePassages(editor, page) {
     elements = Array.from(
       el?.querySelectorAll(".docx-paragraph-fragment[data-paragraph-id]") || [],
     ).filter((e) => !e.closest(".docx-hf,.docx-drawing"));
-  } while (!elements.length && performance.now() < deadline);
+    if (elements.length) break;
+    if (performance.now() >= nextScroll) {
+      editor.scrollToPage(page);
+      nextScroll = performance.now() + 350;
+    }
+    await new Promise((done) => requestAnimationFrame(done));
+  } while (performance.now() < deadline);
   const runs = new Map();
   for (const el of elements) {
     const id = el.dataset.paragraphId;

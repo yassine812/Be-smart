@@ -567,3 +567,22 @@
   opacity: 0.55;
   cursor: wait;
 }
+
+.pdf-page[data-pinned="true"] {
+  outline: 2px solid #8660bf;
+  outline-offset: 1px;
+}
+.adviser-context:has(strong) {
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid #ded3ed;
+  border-radius: 10px;
+  background: #f3eef9;
+}
+.adviser-context strong {
+  flex: none;
+  font-size: 0.8rem;
+}
+.adviser-context > svg {
+  flex: none;
+}
