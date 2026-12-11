@@ -11,7 +11,11 @@ import {
 } from "lucide-react";
 import Voice from "./Voice";
 import { post, localCompletion } from "../lib/client";
-import { reviewContext, adviserInstruction } from "../lib/report-adviser";
+import {
+  directReportAnswer,
+  reviewContext,
+  adviserInstruction,
+} from "../lib/report-adviser";
 
 export default function ReportAdviser({
   report,
@@ -69,6 +73,7 @@ export default function ReportAdviser({
         english,
       );
       let result;
+      const direct = !point && !issue && directReportAnswer(report, q, english);
       const explain =
         /^(?:explique(?:r)? (?:ce point|le probl[eè]me)|pourquoi (?:la couverture|le fond|ce (?:point|passage))|comment corriger (?:ce point|ce probl[eè]me)|explain this (?:issue|finding)|why is (?:the cover|this flagged))\b/i.test(
           q,
@@ -77,11 +82,27 @@ export default function ReportAdviser({
         focus?.group === "cover" &&
         /(?:3lech|3lach|alech|علاش|لماذا|why|pourquoi)/i.test(q) &&
         /(?:asfer|jaune|yellow|صفرا|صفراء|cover|couverture|garde)/i.test(q);
-      if (focus && (explain || askAboutCover)) {
+      if (direct) result = direct.text;
+      else if (focus && (explain || askAboutCover)) {
         const f = english ? { ...focus, ...focus.en } : focus;
         result = f.observed + "\n\n" + f.action;
       } else {
-        const context = JSON.stringify(facts);
+        const context = JSON.stringify(
+          cloud
+            ? facts
+            : {
+                question: facts.question,
+                ...(facts.point ? { point: facts.point } : {}),
+                ...(facts.finding ? { finding: facts.finding } : {}),
+                previous: facts.previous
+                  .slice(-2)
+                  .map((m) => ({ ...m, text: m.text.slice(0, 180) })),
+                passages: facts.passages
+                  .slice(0, 2)
+                  .map((p) => ({ ...p, text: p.text.slice(0, 260) })),
+                programme: facts.programme,
+              },
+        );
         result = cloud
           ? (
               await post(
@@ -106,7 +127,7 @@ export default function ReportAdviser({
             );
       }
       if (controller.signal.aborted) return;
-      const source = point || focus?.anchor || evidence[0];
+      const source = direct?.anchor || point || focus?.anchor || evidence[0];
       M([
         ...history,
         { role: "user", text: q },
