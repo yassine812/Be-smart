@@ -50,9 +50,9 @@
 }
 .cinema-library {
   display: grid;
-  grid-template-columns: minmax(0, 1.82fr) minmax(335px, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: clamp(28px, 4.2vw, 74px);
+  gap: clamp(14px, 1.6vw, 28px);
   margin-top: clamp(32px, 3.5vw, 52px);
 }
 .cinema-feature {
@@ -63,12 +63,14 @@
   box-shadow: 0 28px 70px -22px #08011992;
   padding: 0;
   width: 100%;
-  aspect-ratio: 16/9;
+  display: grid;
+  color: white;
   isolation: isolate;
 }
 .cinema-feature > img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
   display: block;
   transition: transform 0.67s cubic-bezier(0.16, 0.68, 0.29, 1);
 }
@@ -76,19 +78,13 @@
   transform: scale(1.036);
 }
 .cinema-feature-caption {
-  position: absolute;
+  position: relative;
   display: flex;
   align-items: center;
-  left: 3%;
-  right: 3%;
-  bottom: 4%;
-  gap: 14px;
-  background: #201735ed;
-  backdrop-filter: blur(16px);
-  padding: 9px 20px 9px 10px;
-  border: 1px solid #ffffff24;
-  border-radius: 80px;
-  font-size: clamp(0.9rem, 1.26vw, 1.17rem);
+  gap: 12px;
+  background: #332353;
+  padding: 14px 18px;
+  font-size: clamp(1.12rem, 1.68vw, 1.95rem);
 }
 .cinema-feature-caption strong,
 .cinema-list strong {
@@ -144,7 +140,17 @@
 }
 .cinema-list {
   display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 5%;
+  color: white;
+  margin-top: 12px;
+  border-top: 1px solid #ffffff24;
 }
+.cinema-folder {
+  background: #ebe3ff;
+}
+
 .cinema-list button {
   padding: clamp(10px, 1.08vw, 20px) 0;
   display: flex;
@@ -152,7 +158,7 @@
   gap: clamp(10px, 1.15vw, 20px);
   font-size: clamp(0.97rem, 1.24vw, 1.24rem);
 }
-.cinema-list button + button {
+.cinema-list button:nth-child(n + 3) {
   border-top: 1px solid #ffffff24;
 }
 .cinema-art {
@@ -375,9 +381,9 @@ dialog.cinema {
   dialog.cinema {
     width: min(97vw, calc((97dvh - 218px) * 16 / 9));
   }
-  .cinema-library {
-    grid-template-columns: 1.45fr 1fr;
-    gap: 26px;
+  .cinema-feature-caption {
+    padding: 10px 11px;
+    gap: 8px;
   }
   .cinema-list button {
     padding-block: 9px;
@@ -397,9 +403,16 @@ dialog.cinema {
   }
 }
 @media (max-width: 820px) {
+  .cinema-list,
   .cinema-library {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+  .cinema-list {
+    gap: 0;
+  }
+  .cinema-list button + button {
+    border-top: 1px solid #ffffff24;
   }
   .cinema-list button {
     padding: 13px 4px;
@@ -409,7 +422,7 @@ dialog.cinema {
   .cinema-feature-caption {
     padding: 6px 13px 6px 7px;
     gap: 10px;
-    font-size: 0.89rem;
+    font-size: 1.22rem;
   }
   .cinema-library time {
     font-size: 0.8rem;

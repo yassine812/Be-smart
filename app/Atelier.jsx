@@ -1,11 +1,11 @@
 "use client";
+import { projectModules } from "./project-modules";
 import { pageLocation } from "../lib/report-pages";
 import BibliographyDraft from "./BibliographyDraft";
 import GuideSource from "./GuideSource";
 import { interfaceText } from "../lib/interface-copy";
 import { useState, useEffect, useRef } from "react";
 import {
-  LayoutDashboard,
   FolderOpen,
   NotebookPen,
   BookOpen,
@@ -67,8 +67,8 @@ import AccountForm from "./AccountForm";
 import OfficeWorkspace from "./OfficeWorkspace";
 import { LanguageSelector, useUiLanguage } from "./InterfaceLanguage";
 import Landing, { Brand } from "./Landing";
+const reviewTools = ["detection-ia", "plagiat", "humanizer"];
 const nav = [
-  ["atelier", "Mon atelier", LayoutDashboard],
   ["documents", "Mes documents", FolderOpen],
   ["studio", "Studio de rédaction", NotebookPen],
   ["guides", "Formations et guides", LibraryBig],
@@ -76,6 +76,8 @@ const nav = [
 ];
 const labels = {
   ...Object.fromEntries(nav.map(([key, label]) => [key, label])),
+  atelier: "Mon atelier",
+  "detection-ia": "Détection IA",
   results: "Diagnostic",
   humanizer: "Plagiat et style",
 };
@@ -108,13 +110,9 @@ function Hero({ uiLanguage, kind }) {
           {translate("Tunisie")} <span className="middot">/</span>{" "}
           {translate("Espace étudiant")}
         </div>
-        <h1>
-          {translate("Votre atelier")} <em>{translate("PFE.")}</em>
-        </h1>
+        <h1>{translate(typeLabel(kind))}</h1>
         <p>
-          {translate("Relisez votre rapport, préparez votre soutenance")}
-          <br className="widebr" />{" "}
-          {translate("et rédigez à partir de vos idées.")}
+          {translate(projectModules.find((m) => m.format === kind).description)}
         </p>
       </div>
       <div className="hero-art">
@@ -189,7 +187,7 @@ export default function Atelier() {
   const owner = account?.account || "visiteur";
   const reviewingDraft = reviewSource?.owner === owner ? reviewSource : null;
   useEffect(() => {
-    if (view !== "plagiat" && view !== "humanizer") setReviewSource(null);
+    if (!reviewTools.includes(view)) setReviewSource(null);
   }, [view]);
   async function history(who = owner) {
     try {
@@ -244,8 +242,7 @@ export default function Atelier() {
           "documents",
           "studio",
           "guides",
-          "plagiat",
-          "humanizer",
+          ...reviewTools,
         ].includes(v)
       )
         V(v);
@@ -718,13 +715,34 @@ export default function Atelier() {
         </button>
         <span className="side-label">{translate("ESPACE DE TRAVAIL")}</span>
         <nav>
+          {projectModules.map(({ id, label, page, format, icon: Icon }) => {
+            const active = format
+              ? (view === "atelier" && kind === format) ||
+                (view === "results" && result?.k === format)
+              : view === page;
+            return (
+              <button
+                key={id}
+                aria-current={active ? "page" : undefined}
+                className={"module-nav" + (active ? " active" : "")}
+                onClick={() => {
+                  if (format) chooseKind(format);
+                  go(page, format);
+                }}
+              >
+                <Icon />
+                {translate(label)}
+              </button>
+            );
+          })}
+          <span className="side-label secondary-label">
+            {translate("Vos outils")}
+          </span>
           {nav.map(([v, l, Icon]) => (
             <button
               key={v}
               className={
-                view === v ||
-                (view === "results" && v === "atelier") ||
-                (view === "humanizer" && v === "plagiat")
+                view === v || (view === "humanizer" && v === "plagiat")
                   ? "active"
                   : ""
               }
@@ -760,7 +778,9 @@ export default function Atelier() {
             </button>
             <span className="crumb">{translate("Espace étudiant")}</span>
             <span className="crumb slash">/</span>
-            <b>{translate(labels[view])}</b>
+            <b>
+              {translate(view === "atelier" ? typeLabel(kind) : labels[view])}
+            </b>
           </div>
           <div className="line account-actions">
             <LanguageSelector value={uiLanguage} onChange={setUiLanguage} />
@@ -840,7 +860,12 @@ export default function Atelier() {
                   <KindTabs
                     uiLanguage={uiLanguage}
                     kind={kind}
-                    change={chooseKind}
+                    change={(k) => {
+                      if (k !== kind) {
+                        chooseKind(k);
+                        go("atelier", k);
+                      }
+                    }}
                   />
                   <SelectSection
                     uiLanguage={uiLanguage}
@@ -875,7 +900,10 @@ export default function Atelier() {
                       pick(e.dataTransfer.files[0]);
                     }}
                   >
-                    <span className="drop-icon upload-folder" aria-hidden="true">
+                    <span
+                      className="drop-icon upload-folder"
+                      aria-hidden="true"
+                    >
                       <img
                         key={kind}
                         src={
@@ -971,6 +999,17 @@ export default function Atelier() {
                       {translate("Ouvrir le studio")}
                     </button>
                   </section>
+                  <button
+                    className="card detector-launch"
+                    onClick={() => go("detection-ia")}
+                  >
+                    <img width="62" height="62" alt="" src="/motion/ai.webp" />
+                    <span>
+                      <strong>{translate("Détection IA")}</strong>
+                      <small>{translate("Analyser mon texte")}</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
                   <section className="card integrity-launch">
                     <div className="peekhead">
                       <FileSearch />
@@ -1022,10 +1061,10 @@ export default function Atelier() {
               setKind={chooseKind}
             />
           )}
-          {["plagiat", "humanizer"].includes(view) && !accountReady && (
+          {reviewTools.includes(view) && !accountReady && (
             <p role="status">{translate("Ouverture des outils…")}</p>
           )}
-          {["plagiat", "humanizer"].includes(view) && accountReady && (
+          {reviewTools.includes(view) && accountReady && (
             <Integrity
               uiLanguage={uiLanguage}
               key={owner}

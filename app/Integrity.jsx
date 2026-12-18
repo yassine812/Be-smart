@@ -1,4 +1,5 @@
 "use client";
+import AiDetector from "./AiDetector";
 import { interfaceText } from "../lib/interface-copy";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -1100,6 +1101,22 @@ export default function Integrity({
     },
     fileBusy: busy,
   };
+  if (view === "detection-ia")
+    return (
+      <>
+        {busy && <p role="status">{t("Lecture du document…")}</p>}
+        {err && (
+          <p role="alert" className="error">
+            {t(err)}
+          </p>
+        )}
+        <AiDetector
+          {...props}
+          FileButton={FileButton}
+          returnToEditor={returnToEditor}
+        />
+      </>
+    );
   return (
     <>
       <div className="page-title">

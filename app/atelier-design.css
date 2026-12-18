@@ -784,3 +784,19 @@
     transform: translateY(0) rotate(0) scale(1);
   }
 }
+
+.shell .sidebar {overflow-y:auto}
+.sidebar .module-nav {font-weight:650}
+.sidebar .secondary-label {margin-top:21px;padding-top:20px;border-top:1px solid #ffffff26;text-transform:uppercase}
+.shell button.detector-launch {display:flex;align-items:center;gap:12px;text-align:left;padding:14px 19px;background:linear-gradient(102deg,#ddf8ef,#f8fffc);border-color:#c9e7db}
+.detector-launch span {display:grid;gap:3px}
+.detector-launch small {color:#146754}
+.detector-launch svg {margin-left:auto;width:18px}
+.detector-launch img {transition:transform .38s}
+.detector-launch:hover img {transform:scale(1.13) rotate(6deg)}
+
+.shell .hero-copy h1 {font-size:clamp(2.4rem,4vw,4.3rem)}
+@media(max-width:660px){
+ .shell .hero-copy h1{font-size:clamp(1.8rem,7.8vw,3rem)}
+ .shell .hero-copy p{max-width:95%}
+}

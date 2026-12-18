@@ -1,49 +1,40 @@
 "use client";
 
+import { projectModules } from "./project-modules";
 import { DemoButton } from "./DemoCinema";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  FileText,
-  Presentation,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, FolderOpen } from "lucide-react";
 
 const stages = [
   {
+    id: "tour",
     image: "folder",
     label: "Aperçu",
     heading: "De l’idée à la",
     emphasis: "soutenance.",
     description:
-      "Rédigez votre rapport, créez votre présentation et préparez votre soutenance avec un assistant adapté à votre filière.",
+      "Rédigez votre rapport, préparez votre présentation et examinez les indices de rédaction par IA.",
     action: "Commencer mon PFE",
     next: "Défiler pour ouvrir",
+    page: "atelier",
   },
   {
-    image: "report",
-    label: "Rapport",
-    heading: "Votre rapport,",
+    ...projectModules[0],
+    heading: "Rapport",
     emphasis: "page par page.",
-    description:
-      "Importez votre document Word ou PDF. Retrouvez chaque remarque sur la bonne page et appliquez les corrections proposées.",
-    action: "Ouvrir un rapport",
     next: "Découvrir les présentations",
-    format: "report",
-    icon: FileText,
   },
   {
-    image: "slides",
-    label: "Présentation",
-    heading: "Vos idées,",
+    ...projectModules[1],
+    heading: "Présentation",
     emphasis: "à l’écran.",
-    description:
-      "Construisez votre diaporama, ajustez le contenu de chaque slide et préparez vos notes pour le jour de la soutenance.",
-    action: "Ouvrir une présentation",
+    next: "Découvrir la détection IA",
+  },
+  {
+    ...projectModules[2],
+    heading: "Détection IA",
+    emphasis: "à la loupe.",
     next: "Explorer les outils",
-    format: "slides",
-    icon: Presentation,
   },
 ];
 
@@ -234,7 +225,7 @@ export default function ProjectScene({ t, link, openDemo }) {
                   <i />
                 </span>
               )}
-              {Icon ? t(current.label) : t("L’atelier PFE tunisien")}
+              {Icon ? t("Module") + " 0" + stage : t("L’atelier PFE tunisien")}
             </div>
             <h1 id="bs-title">
               <span>{t(current.heading)}</span>
@@ -244,11 +235,11 @@ export default function ProjectScene({ t, link, openDemo }) {
             <div className="bs-actions">
               <a
                 className="bs-btn bs-btn-purple"
-                {...link("atelier", current.format)}
+                {...link(current.page, current.format)}
               >
                 {t(current.action)} <ArrowUpRight />
               </a>
-              <DemoButton id={current.format || "tour"} open={openDemo} t={t} />
+              <DemoButton id={current.id} open={openDemo} t={t} />
             </div>
           </div>
           <div className="project-art">
@@ -266,10 +257,10 @@ export default function ProjectScene({ t, link, openDemo }) {
               onClick={() => jump(nextStage)}
             >
               <span className="project-visual">
-                {stages.map(({ image }, index) => (
+                {stages.map(({ image, id }, index) => (
                   <img
-                    key={image}
-                    src={"/motion/" + image + ".webp"}
+                    key={id}
+                    src={"/motion/" + (image || id) + ".webp"}
                     width="1440"
                     height="1440"
                     alt=""
@@ -299,14 +290,22 @@ export default function ProjectScene({ t, link, openDemo }) {
               {t(current.next)}
             </button>
             <nav aria-label={t("Espaces de travail")} className="bs-chapters">
-              {stages.map(({ label }, i) => (
+              {stages.map(({ label, icon: Glyph }, i) => (
                 <button
                   type="button"
                   key={label}
+                  aria-label={t(label)}
                   aria-pressed={stage === i}
                   onClick={() => jump(i)}
                 >
-                  {t(label)}
+                  {Glyph ? (
+                    <>
+                      <Glyph size={17} />
+                      {t(label)}
+                    </>
+                  ) : (
+                    <FolderOpen size={18} />
+                  )}
                 </button>
               ))}
               <button

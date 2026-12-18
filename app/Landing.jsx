@@ -3,6 +3,7 @@ import { interfaceText } from "../lib/interface-copy";
 import { LanguageSelector } from "./InterfaceLanguage";
 import { useEffect, useState } from "react";
 import { DemoGallery, DemoPlayer } from "./DemoCinema";
+import { projectModules } from "./project-modules";
 import ProjectScene from "./ProjectScene";
 import {
   Globe2,
@@ -25,42 +26,9 @@ export function Brand() {
 }
 
 const tools = [
-  {
-    page: "atelier",
-    model: "review",
-    theme: "purple",
-    title: "Diagnostic ciblé",
-    detail:
-      "Importez un rapport ou des slides. Retrouvez le passage à revoir, la consigne de votre filière et les corrections applicables.",
-    action: "Analyser mon document",
-  },
-  {
-    page: "studio",
-    model: "mic",
-    theme: "peach",
-    title: "Studio vocal",
-    detail:
-      "Expliquez votre projet en derja, en français ou en anglais. Relisez la transcription, ajustez la reformulation et validez vos idées avant l’export Word ou PowerPoint.",
-    action: "Parler de mon sujet",
-  },
-  {
-    page: "plagiat",
-    model: "links",
-    theme: "mint",
-    title: "Détection de similitudes",
-    detail:
-      "Comparez votre texte à vos sources ou à des articles Wikipédia. Repérez les passages communs et vérifiez où ajouter une citation.",
-    action: "Comparer un passage",
-  },
-  {
-    page: "humanizer",
-    model: "write",
-    theme: "blue",
-    title: "Reformulation naturelle",
-    detail:
-      "Travaillez une phrase qui sonne trop rigide dans le rapport ou à l’oral. Comparez les versions et retenez celle qui vous ressemble.",
-    action: "Retravailler mon texte",
-  },
+  ["studio", "mic", "Studio vocal"],
+  ["plagiat", "links", "Détection de similitudes"],
+  ["humanizer", "write", "Reformulation naturelle"],
 ];
 export default function Landing({
   enter,
@@ -133,16 +101,15 @@ export default function Landing({
             id="bs-navigation"
             aria-label={t("Navigation principale")}
           >
-            <a href="#editeurs" onClick={() => setExpanded(false)}>
-              {t("Éditeurs")}
-            </a>
-            <a href="#outils" onClick={() => setExpanded(false)}>
-              {t("Outils PFE")}
-            </a>
+            {projectModules.map(({ id, label, page, format }) => (
+              <a key={id} {...link(page, format)}>
+                {t(label)}
+              </a>
+            ))}
             <a href="#demo" onClick={() => setExpanded(false)}>
               {t("Démo")}
             </a>
-            <a {...link("guides")}>{t("Formations et guides")}</a>
+            <a {...link("guides")}>{t("Guides")}</a>
           </nav>
           <div className="bs-nav-actions">
             <label className="bs-lang">
@@ -179,10 +146,10 @@ export default function Landing({
           <div className="bs-sectionhead">
             <div>
               <div className="bs-overline">
-                <i /> {t("Les fonctionnalités")}
+                <i /> {t("Espaces de travail")}
               </div>
               <h2 id="bs-tools-title">
-                {t("Votre boîte à")} <em>{t("outils.")}</em>
+                {t("Les trois")} <em>{t("modules.")}</em>
               </h2>
             </div>
             <a className="bs-guides-link" {...link("guides")}>
@@ -193,27 +160,48 @@ export default function Landing({
             </a>
           </div>
           <div className="bs-cards">
-            {tools.map(({ page, model, theme, title, detail, action }) => (
-              <a key={page} {...link(page)} className={"bs-tool bs-" + theme}>
-                <div className="bs-tool-art">
-                  <img
-                    width="560"
-                    height="560"
-                    alt=""
-                    src={"/motion/" + model + ".webp"}
-                    loading="lazy"
-                  />
-                </div>
-                <div className="bs-tool-copy">
-                  <h3>{t(title)}</h3>
-                  <p>{t(detail)}</p>
-                  <strong>
-                    {t(action)} <ArrowRight />
-                  </strong>
-                </div>
+            {projectModules.map(
+              ({ id, page, format, theme, label, description, action }) => (
+                <a
+                  key={id}
+                  {...link(page, format)}
+                  className={"bs-tool bs-" + theme}
+                >
+                  <div className="bs-tool-art">
+                    <img
+                      width="560"
+                      height="560"
+                      alt=""
+                      src={"/motion/" + id + ".webp"}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="bs-tool-copy">
+                    <h3>{t(label)}</h3>
+                    <p>{t(description)}</p>
+                    <strong>
+                      {t(action)} <ArrowRight />
+                    </strong>
+                  </div>
+                </a>
+              ),
+            )}
+          </div>
+          <nav className="bs-secondary-tools" aria-label={t("Outils PFE")}>
+            {tools.map(([page, art, title]) => (
+              <a key={page} {...link(page)}>
+                <img
+                  loading="lazy"
+                  src={"/motion/" + art + ".webp"}
+                  width="36"
+                  height="36"
+                  alt=""
+                />
+                {t(title)}
+                <ArrowUpRight size={16} />
               </a>
             ))}
-          </div>
+          </nav>
         </section>
         <DemoGallery open={setDemo} language={uiLanguage} />
       </main>

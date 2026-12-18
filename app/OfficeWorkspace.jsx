@@ -11,6 +11,7 @@ import {
   Download,
   Feather,
   FileSearch,
+  ScanText,
   FileText,
   LoaderCircle,
   PanelRightClose,
@@ -830,6 +831,7 @@ export default function OfficeWorkspace({
   const textTools = (
     <div className="office-text-tools">
       {[
+        ["detection-ia", ScanText, english ? "AI detection" : "Détection IA"],
         [
           "plagiat",
           FileSearch,

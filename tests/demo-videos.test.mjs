@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const asset = (filename) =>
   new URL("../public/demos/" + filename, import.meta.url);
-for (const id of ["tour", "report", "slides", "studio", "sim", "rewrite"]) {
+for (const id of ["tour", "report", "slides", "ai", "studio", "sim", "rewrite"]) {
   test(
     "Démo " +
       id +

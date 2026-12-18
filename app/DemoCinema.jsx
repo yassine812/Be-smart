@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "../lib/interface-copy";
+import { projectModules } from "./project-modules";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -60,6 +62,22 @@ const videos = [
       [28.72, "Notes", "Notes"],
       [32.29, "Répétition", "Rehearsal"],
       [39.95, "Export", "Export"],
+    ],
+  },
+  {
+    id: "ai",
+    art: "ai",
+    duration: 38,
+    page: "detection-ia",
+    title: ["Détection IA", "AI detection"],
+    action: ["Analyser mon texte", "Analyse my text"],
+    chapters: [
+      [0, "Détection IA", "AI detection"],
+      [3.22, "Import", "Import"],
+      [10.02, "Analyse", "Analysis"],
+      [19.44, "Limites", "Limits"],
+      [23.58, "Indices", "Patterns"],
+      [28.33, "Relecture", "Review"],
     ],
   },
   {
@@ -135,7 +153,10 @@ export function DemoButton({ id, open, t }) {
 
 export function DemoGallery({ open, language }) {
   const lang = language === "en" ? 1 : 0;
-  const [tour, ...tutorials] = videos;
+  const main = projectModules.map((module) =>
+    videos.find((v) => v.id === module.id),
+  );
+  const tutorials = videos.filter((v) => !main.includes(v));
   return (
     <section id="demo" className="bs-demobg" aria-labelledby="bs-demo-title">
       <div className="bs-wrap">
@@ -147,27 +168,32 @@ export function DemoGallery({ open, language }) {
           Be Smart <em>{lang ? "in action." : "en action."}</em>
         </h2>
         <div className="cinema-library">
-          <button
-            className="cinema-feature"
-            type="button"
-            onClick={() => open(tour.id)}
-            aria-haspopup="dialog"
-          >
-            <img
-              src="/demos/tour.webp"
-              width="1280"
-              height="720"
-              alt=""
-              loading="lazy"
-            />
-            <span className="cinema-feature-caption">
-              <span className="cinema-play">
-                <Play fill="currentColor" />
+          {main.map(({ id, duration }, i) => (
+            <button
+              key={id}
+              className="cinema-feature"
+              type="button"
+              onClick={() => open(id)}
+              aria-haspopup="dialog"
+            >
+              <img
+                src={"/demos/" + id + ".webp"}
+                width="1280"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+              <span className="cinema-feature-caption">
+                <span className="cinema-play">
+                  <Play fill="currentColor" />
+                </span>
+                <strong>
+                  {interfaceText(language)(projectModules[i].label)}
+                </strong>
+                <time>{clock(duration)}</time>
               </span>
-              <strong>{tour.title[lang]}</strong>
-              <time>{clock(tour.duration)}</time>
-            </span>
-          </button>
+            </button>
+          ))}
           <div className="cinema-list">
             {tutorials.map(({ id, title, art, duration }) => (
               <button

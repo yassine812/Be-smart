@@ -210,16 +210,16 @@ html:has(.bs) {
 .bs-mobile-toggle {
   display: none;
 }
-/* The pinned scene uses normal browser scrolling. The anchor is the midpoint. */
+/* The pinned scene uses normal browser scrolling. The legacy anchor opens the report. */
 .project-story {
   --panel: max(680px, 100svh);
-  --travel: 165svh;
+  --travel: 205svh;
   position: relative;
   height: calc(var(--panel) + var(--travel));
 }
 #editeurs {
   position: absolute;
-  top: calc(var(--travel) * 0.5);
+  top: calc(var(--travel) / 3);
   pointer-events: none;
 }
 .project-pin {
@@ -247,6 +247,27 @@ html:has(.bs) {
 }
 .project-pin[data-stage="2"]::before {
   opacity: 1;
+}
+.project-pin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.68s;
+  background:
+    radial-gradient(ellipse 58% 72% at 80% 55%, #a9f2dc98, transparent 95%),
+    linear-gradient(120deg, #fcfffe, #e6fbf4);
+}
+.project-pin[data-stage="3"]::after {
+  opacity: 1;
+}
+[data-stage="3"] .bs-intro h1 em {
+  color: #08755f;
+}
+[data-stage="3"] .bs-kicker svg {
+  color: #08755f;
 }
 .project-layout {
   height: 100%;
@@ -708,6 +729,52 @@ html:has(.bs) {
   background-color: #fff7;
 }
 
+/* The folder returns to the overview. The three named stops are the modules. */
+.bs-chapters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: clamp(0.9rem, 1.17vw, 1.16rem);
+  font-weight: 600;
+}
+.bs-chapters button:first-child {
+  width: 25px;
+}
+.bs-chapters button:first-child::before {
+  display: none;
+}
+.bs-chapters button:nth-child(3)[aria-pressed="true"] {
+  color: #ab4112;
+}
+.bs-chapters button:nth-child(4)[aria-pressed="true"] {
+  color: #08755f;
+}
+.bs-secondary-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 4vw;
+  margin-top: 28px;
+}
+.bs-secondary-tools a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  padding: 6px 0;
+  letter-spacing: -0.02em;
+}
+.bs-secondary-tools a:hover {
+  color: var(--violet);
+}
+.bs-secondary-tools img {
+  transition: transform 0.3s;
+}
+.bs-secondary-tools a:hover img {
+  transform: translateY(-3px) rotate(-9deg);
+}
 /* Tools and videos */
 .bs-section,
 .bs-demobg {
@@ -754,7 +821,7 @@ html:has(.bs) {
 }
 .bs-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 1.4vw, 28px);
 }
 .bs-purple {
@@ -831,7 +898,7 @@ html:has(.bs) {
   flex: 1;
 }
 .bs-tool h3 {
-  font-size: clamp(1.4rem, 1.81vw, 2rem);
+  font-size: clamp(1.85rem, 2.6vw, 3.2rem);
   letter-spacing: -0.052em;
   line-height: 1.12;
   text-wrap: balance;
@@ -939,14 +1006,13 @@ html:has(.bs) {
     height: 32px;
   }
   .bs-cards {
-    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
   .bs-tool {
     padding: 28px;
   }
   .bs-tool h3 {
-    font-size: 1.67rem;
+    font-size: clamp(1.32rem, 2.5vw, 1.67rem);
   }
 }
 @media (max-width: 925px) {
@@ -1053,7 +1119,7 @@ html:has(.bs) {
   }
   .project-story {
     --panel: max(565px, 100svh);
-    --travel: 148svh;
+    --travel: 187svh;
   }
   .project-pin {
     background:
@@ -1160,6 +1226,7 @@ html:has(.bs) {
     font-size: clamp(2.9rem, 8.4vw, 4rem);
   }
   .bs-cards {
+    grid-template-columns: 1fr;
     gap: 14px;
   }
   .bs-overline {
@@ -1389,6 +1456,47 @@ html:has(.bs) {
   }
   .bs-demo-link {
     font-size: 0.84rem;
+  }
+}
+@media (max-width: 1000px) {
+  .bs-chapters {
+    gap: 18px;
+  }
+  .bs-chapters button {
+    font-size: 0.86rem;
+  }
+  .bs-chapters button:not(:first-child, .chapter-next) svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .bs-chapters {
+    gap: clamp(12px, 3.75vw, 22px);
+    width: 100%;
+    justify-content: center;
+  }
+  .bs-chapters button {
+    font-size: clamp(0.74rem, 3.18vw, 0.91rem);
+    white-space: nowrap;
+  }
+  .bs-chapters button[aria-pressed="true"]::before {
+    left: 50%;
+    top: auto;
+    bottom: 0;
+    width: 4px;
+    height: 4px;
+  }
+  .bs-secondary-tools {
+    justify-content: flex-start;
+    gap: 3px 26px;
+  }
+  .bs-secondary-tools a {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 400px) {
+  .bs-chapters .chapter-next {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
