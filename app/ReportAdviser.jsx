@@ -19,6 +19,7 @@ import { post, localCompletion } from "../lib/client";
 import { reviewContext, adviserInstruction } from "../lib/report-adviser";
 
 import {
+  confirmsReportChange,
   reportRequest,
   rewriteScope,
   draftRevision,
@@ -178,12 +179,8 @@ export default function ReportAdviser({
         ]);
         return;
       }
-      const agree =
-        /^(?:(?:oui|ok|yes)[ ,]+)?(?:applique(?:r)?(?:[ -]la|[ -]le| ça| la correction| cette version)?|apply(?: it| this)?|valide(?: cette version)?|طبّق|طبق)[.! ]*$/i.test(
-          q,
-        );
       if (
-        agree &&
+        confirmsReportChange(q) &&
         last?.issueId &&
         !last.applied &&
         last.version === report.version &&

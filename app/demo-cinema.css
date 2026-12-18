@@ -261,6 +261,35 @@ dialog.cinema {
   color: #ede9fc;
   transition: background 0.24s;
 }
+.cinema-track-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e5d8ff;
+  background: #b48cff2e;
+  border-radius: 22px;
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.cinema-track-picker span:not(:empty) {
+  margin-left: 5px;
+}
+.cinema-track-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.cinema-track-picker:focus-within {
+  outline: 3px solid #c6afff;
+  outline-offset: 2px;
+}
 .cinema-top button svg {
   width: 22px;
   height: 22px;
@@ -502,6 +531,17 @@ dialog.cinema {
     font-size: 0.73rem;
   }
 }
+/* Reserve space beneath the frame for native cues and playback controls. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .cinema-stage {
+    container-type: inline-size;
+  }
+  .cinema-stage video[data-subtitled="true"]:not(:fullscreen) {
+    height: calc(56.25cqw + 124px);
+    object-fit: contain;
+    object-position: center top;
+  }
+}
 @media (orientation: landscape) and (max-height: 635px) {
   dialog.cinema {
     width: 100vw;
@@ -531,6 +571,12 @@ dialog.cinema {
   .cinema-top strong,
   .cinema-top button[aria-pressed] {
     display: none;
+  }
+  .cinema-top .cinema-track-picker {
+    position: absolute;
+    top: 8px;
+    right: 54px;
+    background: #130d23da;
   }
   .cinema-top .cinema-close {
     position: absolute;

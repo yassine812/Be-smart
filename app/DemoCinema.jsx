@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import "./demo-cinema.css";
 
+const captionNames = { fr: "Français", en: "English", "ar-TN": "تونسي" };
 const videos = [
   {
     id: "tour",
@@ -33,18 +34,18 @@ const videos = [
   {
     id: "report",
     art: "report",
-    duration: 56,
+    duration: 55,
     page: "atelier",
     format: "report",
-    title: ["Corriger un rapport", "Review a report"],
+    title: ["Le rapport en derja", "Reports in Tunisian Arabic"],
     action: ["Ouvrir un rapport", "Open a report"],
     chapters: [
-      [0, "Import", "Import"],
-      [12.12, "Diagnostic", "Review"],
-      [17.42, "Pagination", "Page numbers"],
-      [29.53, "Rapporteur", "Reviewer"],
-      [37.12, "Correction", "Fixes"],
-      [48.57, "Export", "Export"],
+      [0, "Début", "Start"],
+      [9.58, "Guide", "Guide"],
+      [14.4, "Titres", "Headings"],
+      [21.84, "À la voix", "Voice"],
+      [30.16, "Mise en page", "Layout"],
+      [33.81, "Rédaction", "Writing"],
     ],
   },
   {
@@ -233,6 +234,7 @@ export function DemoPlayer({ id, open, close, link, language }) {
   const lang = language === "en" ? 1 : 0;
   const i = videos.findIndex((item) => item.id === id);
   const current = videos[i];
+  const captionCodes = id === "report" ? ["fr", "en", "ar-TN"] : ["fr", "en"];
   const next = videos[(i + 1) % videos.length];
   const [active, setActive] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -265,11 +267,12 @@ export function DemoPlayer({ id, open, close, link, language }) {
         Array.from(tracks).find((track) => track.mode === "showing")
           ?.language ?? null,
       );
+    // The next video may not have the Tunisian track.
+    if (captionLanguage === "ar-TN" && id !== "report") selectCaptions(null);
     tracks.addEventListener("change", sync);
     return () => tracks.removeEventListener("change", sync);
   }, [id]);
-  function captionToggle() {
-    const selected = captionLanguage ? null : language;
+  function selectCaptions(selected) {
     for (const track of video.current.textTracks)
       track.mode = track.language === selected ? "showing" : "disabled";
     setCaptionLanguage(selected);
@@ -300,14 +303,37 @@ export function DemoPlayer({ id, open, close, link, language }) {
         <div className="cinema-top">
           <img width="30" height="30" src="/favicon.svg" alt="" />
           <strong id="cinema-title">{current.title[lang]}</strong>
-          <button
-            type="button"
-            aria-label={lang ? "Subtitles" : "Sous-titres"}
-            aria-pressed={Boolean(captionLanguage)}
-            onClick={captionToggle}
-          >
-            <Captions />
-          </button>
+          {id === "report" ? (
+            <label className="cinema-track-picker">
+              <Captions size={20} aria-hidden="true" />
+              <span>
+                {captionLanguage === "ar-TN"
+                  ? "TN"
+                  : captionLanguage?.toUpperCase()}
+              </span>
+              <select
+                aria-label={lang ? "Subtitles" : "Sous-titres"}
+                value={captionLanguage || ""}
+                onChange={(e) => selectCaptions(e.target.value || null)}
+              >
+                <option value="">{lang ? "Off" : "Désactivés"}</option>
+                {captionCodes.map((code) => (
+                  <option key={code} value={code} lang={code}>
+                    {captionNames[code]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <button
+              type="button"
+              aria-label={lang ? "Subtitles" : "Sous-titres"}
+              aria-pressed={Boolean(captionLanguage)}
+              onClick={() => selectCaptions(captionLanguage ? null : language)}
+            >
+              <Captions />
+            </button>
+          )}
           <button
             type="button"
             className="cinema-close"
@@ -323,6 +349,7 @@ export function DemoPlayer({ id, open, close, link, language }) {
             ref={video}
             controls
             playsInline
+            data-subtitled={Boolean(captionLanguage)}
             preload="auto"
             poster={"/demos/" + id + ".webp"}
             src={"/demos/" + id + ".mp4"}
@@ -333,13 +360,13 @@ export function DemoPlayer({ id, open, close, link, language }) {
             onEnded={() => setEnded(true)}
             onError={() => setFailed(true)}
           >
-            {["fr", "en"].map((code) => (
+            {captionCodes.map((code) => (
               <track
                 key={code}
                 kind="subtitles"
                 src={"/demos/" + id + "." + code + ".vtt"}
                 srcLang={code}
-                label={code === "fr" ? "Français" : "English"}
+                label={captionNames[code]}
                 default={code === captionLanguage}
               />
             ))}

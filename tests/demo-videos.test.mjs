@@ -16,8 +16,9 @@ for (const id of ["tour", "report", "slides", "ai", "studio", "sim", "rewrite"])
       assert.ok(mp4.includes("avc1") && mp4.includes("mp4a"));
       const poster = await readFile(asset(id + ".webp"));
       assert.equal(poster.toString("ascii", 8, 12), "WEBP");
+      const languages = id === "report" ? ["fr", "en", "ar-TN"] : ["fr", "en"];
       const cues = await Promise.all(
-        ["fr", "en"].map(async (language) => {
+        languages.map(async (language) => {
           const source = await readFile(
             asset(id + "." + language + ".vtt"),
             "utf8",
@@ -40,7 +41,7 @@ for (const id of ["tour", "report", "slides", "ai", "studio", "sim", "rewrite"])
           });
         }),
       );
-      assert.deepEqual(cues[0], cues[1]);
+      for (const track of cues.slice(1)) assert.deepEqual(track, cues[0]);
     },
   );
 }

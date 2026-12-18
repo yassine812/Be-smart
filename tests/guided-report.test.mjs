@@ -4,6 +4,7 @@ import { zipSync, unzipSync, strToU8 } from "fflate";
 import { W, wordP, openOffice, writeOffice } from "../lib/office.js";
 import { reportProgramme } from "../lib/report-program.js";
 import {
+  confirmsReportChange,
   reportRequest,
   rewriteScope,
   draftRevision,
@@ -34,6 +35,43 @@ const sample = {
     ],
   },
 };
+test("Tunisian voice approval needs an explicit, unambiguous command", () => {
+  for (const answer of [
+    "موافق على التعديل.",
+    "موافق على هذا التعديل",
+    "أنا موافق على التعديل هذا",
+    "طبّق",
+    "مُوَافِقْ!",
+    "Oui, applique",
+    "Apply it",
+  ]) {
+    assert.ok(confirmsReportChange(answer), answer);
+  }
+  for (const answer of [
+    "موش موافق",
+    "موافق؟",
+    "طبّق؟",
+    "تبقى تعديل",
+    "طبّق كان التعديل الثاني",
+  ]) {
+    assert.ok(!confirmsReportChange(answer), answer);
+  }
+});
+test("a dictated request in derja drafts a paragraph at the selected passage", async () => {
+  const request =
+    "كلّ نهار نقيسو كمّية الماء اللي نستعملوها باش نفطنو للتسرّبات. اكتبلي فقرة بالفرنسية.";
+  const point = { paragraph: 1, text: "Nous mesurons la consommation d’eau." };
+  const report = { ...sample, passages: [point, second] };
+  for (const question of [request, "أكتب لي فقرة بالفرنسية"]) {
+    assert.equal(
+      reportRequest(report, question, point, null, [], false)?.rewrite,
+      true,
+    );
+    const scope = await rewriteScope(report, question, point, null, null, false);
+    assert.deepEqual(scope.rows.map((r) => r.paragraph), [1]);
+    assert.ok(!reportRequest(report, question, null, null, [], false)?.rewrite);
+  }
+});
 test("the cover identifies the department from the national directory and uses only matching guides", () => {
   const cover = [
     "Institut Supérieur des Études Technologiques de Bizerte",
