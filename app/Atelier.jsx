@@ -15,7 +15,6 @@ import {
   X,
   FileText,
   Presentation,
-  Mic,
   MapPin,
   CloudUpload,
   ScanLine,
@@ -89,12 +88,15 @@ function Wave() {
         4, 8, 15, 9, 22, 33, 16, 43, 24, 38, 53, 26, 44, 32, 16, 25, 11, 20, 9,
         5, 12, 6, 3,
       ].map((n, i) => (
-        <i key={i} style={{ height: n + "px" }} />
+        <i
+          key={i}
+          style={{ height: n + "px", animationDelay: -i * 0.09 + "s" }}
+        />
       ))}
     </div>
   );
 }
-function Hero({ uiLanguage }) {
+function Hero({ uiLanguage, kind }) {
   const translate = interfaceText(uiLanguage);
   return (
     <div className="hero">
@@ -116,7 +118,15 @@ function Hero({ uiLanguage }) {
         </p>
       </div>
       <div className="hero-art">
-        <img src="/editor-report.svg" alt="" />
+        <img
+          className="workspace-model"
+          key={kind}
+          src={
+            kind === "slides" ? "/motion/slides.webp" : "/motion/report.webp"
+          }
+          alt=""
+        />
+        <img className="workspace-spark" src="/motion/star.webp" alt="" />
       </div>
     </div>
   );
@@ -285,10 +295,10 @@ export default function Atelier() {
   useEffect(() => {
     if (view === "documents") history(owner);
   }, [view, owner]);
-  function go(v) {
+  function go(v, format) {
     if (currentRun.current) return;
     V(v);
-    location.hash = v;
+    location.hash = format ? v + "/" + format : v;
     M(false);
     E("");
     N("");
@@ -674,7 +684,7 @@ export default function Atelier() {
         programs={programCount}
         enter={(page, format) => {
           if (format) chooseKind(format);
-          go(page);
+          go(page, format);
         }}
       />
     );
@@ -811,7 +821,7 @@ export default function Atelier() {
             ))}
           {view === "atelier" && (
             <>
-              <Hero uiLanguage={uiLanguage} />
+              <Hero uiLanguage={uiLanguage} kind={kind} />
               <div className="workgrid">
                 <section className="card uploadcard">
                   <div className="cardhead">
@@ -865,8 +875,17 @@ export default function Atelier() {
                       pick(e.dataTransfer.files[0]);
                     }}
                   >
-                    <span className="drop-icon">
-                      {file ? <FileCheck2 /> : <CloudUpload />}
+                    <span className="drop-icon upload-folder" aria-hidden="true">
+                      <img
+                        key={kind}
+                        src={
+                          kind === "slides"
+                            ? "/motion/slides.webp"
+                            : "/motion/report.webp"
+                        }
+                        alt=""
+                      />
+                      <i>{file ? <FileCheck2 /> : <CloudUpload />}</i>
                     </span>
                     <strong>
                       {file
@@ -932,9 +951,13 @@ export default function Atelier() {
                 <aside className="rightstack">
                   <section className="voicecard">
                     <div className="line between">
-                      <div className="iconbox coral">
-                        <Mic />
-                      </div>
+                      <img
+                        className="studio-mic"
+                        src="/motion/mic.webp"
+                        width="48"
+                        height="48"
+                        alt=""
+                      />
                       <Wave />
                     </div>
                     <h2>{translate("Studio de rédaction")}</h2>

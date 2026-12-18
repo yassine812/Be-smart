@@ -1,25 +1,20 @@
 "use client";
 import { interfaceText } from "../lib/interface-copy";
 import { LanguageSelector } from "./InterfaceLanguage";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ProjectScene from "./ProjectScene";
 import {
   ArrowDown,
-  LayoutGrid,
+  Globe2,
+  ChevronDown,
   ArrowRight,
   ArrowUpRight,
-  AudioLines,
-  BookOpen,
-  FileSearch,
   FileText,
   FolderOpen,
   GraduationCap,
   Menu,
   Mic,
-  PenLine,
-  Play,
   Presentation,
-  ScanLine,
-  Sparkles,
   X,
 } from "lucide-react";
 
@@ -32,20 +27,10 @@ export function Brand() {
   );
 }
 
-const wave = [6, 13, 8, 21, 15, 28, 19, 10, 23, 32, 15, 25, 9, 18, 12, 7];
-function SoundWave() {
-  return (
-    <span className="bs-wave" aria-hidden="true">
-      {wave.map((height, i) => (
-        <i key={i} style={{ height, animationDelay: -(i % 6) * 0.12 + "s" }} />
-      ))}
-    </span>
-  );
-}
 const tools = [
   {
     page: "atelier",
-    icon: ScanLine,
+    model: "review",
     theme: "purple",
     title: "Diagnostic ciblé",
     detail:
@@ -54,7 +39,7 @@ const tools = [
   },
   {
     page: "studio",
-    icon: Mic,
+    model: "mic",
     theme: "peach",
     title: "Studio vocal",
     detail:
@@ -63,7 +48,7 @@ const tools = [
   },
   {
     page: "plagiat",
-    icon: FileSearch,
+    model: "links",
     theme: "mint",
     title: "Détection de similitudes",
     detail:
@@ -72,7 +57,7 @@ const tools = [
   },
   {
     page: "humanizer",
-    icon: PenLine,
+    model: "write",
     theme: "blue",
     title: "Reformulation naturelle",
     detail:
@@ -85,7 +70,7 @@ const demos = [
     name: "Rapport",
     icon: FileText,
     theme: "purple",
-    meta: "Rapport Word · Paragraphe 12",
+    meta: "Rapport Word · Page 4",
     from: "« L’application permet de suivre les stages. » Le paragraphe est en interligne simple.",
     to: "Passer l’interligne de 1 à 1,5 dans ce paragraphe.",
     note: "Dans cet exemple, le parcours prévoit un interligne de 1,5. Vous pouvez appliquer ce réglage directement au fichier Word.",
@@ -129,6 +114,23 @@ export default function Landing({
   const [mode, setMode] = useState(0),
     [expanded, setExpanded] = useState(false);
   const demo = demos[mode];
+  useEffect(() => {
+    const header = document.querySelector(".bs-header");
+    function updateHeader() {
+      header.classList.toggle("is-scrolled", window.scrollY > 20);
+    }
+    function escape(event) {
+      if (event.key === "Escape") setExpanded(false);
+    }
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      window.removeEventListener("keydown", escape);
+    };
+  }, []);
+
   function link(page, format) {
     return {
       href: "#" + page + (format ? "/" + format : ""),
@@ -173,9 +175,8 @@ export default function Landing({
             id="bs-navigation"
             aria-label={t("Navigation principale")}
           >
-            <LanguageSelector value={uiLanguage} onChange={setUiLanguage} />
             <a href="#editeurs" onClick={() => setExpanded(false)}>
-              <LayoutGrid /> {t("Éditeurs")}
+              {t("Éditeurs")}
             </a>
             <a href="#outils" onClick={() => setExpanded(false)}>
               {t("Outils PFE")}
@@ -186,8 +187,14 @@ export default function Landing({
             <a {...link("guides")}>{t("Formations et guides")}</a>
           </nav>
           <div className="bs-nav-actions">
+            <label className="bs-lang">
+              <Globe2 />
+              <span aria-hidden="true">{uiLanguage.toUpperCase()}</span>
+              <ChevronDown />
+              <LanguageSelector value={uiLanguage} onChange={setUiLanguage} />
+            </label>
             <a className="bs-btn bs-btn-ink bs-head-cta" {...link("atelier")}>
-              <FolderOpen /> {t("Mon atelier")}
+              {t("Mon atelier")} <ArrowUpRight />
             </a>
             <button
               type="button"
@@ -205,117 +212,7 @@ export default function Landing({
         </div>
       </div>
       <main className="bs-main" id="bs-main" tabIndex={-1}>
-        <section className="bs-hero bs-wrap" aria-labelledby="bs-title">
-          <div className="bs-intro">
-            <div className="bs-kicker">
-              <span className="bs-flag" aria-hidden="true">
-                🇹🇳
-              </span>{" "}
-              {t("L’atelier PFE tunisien")}
-            </div>
-            <h1 id="bs-title">
-              {t("Votre PFE,")}
-              <br />
-              <em>{t("à vous de jouer.")}</em>
-            </h1>
-            <p>
-              {t(
-                "Rédigez votre rapport, composez vos diapositives et répétez votre soutenance dans un atelier pensé pour les étudiants en Tunisie.",
-              )}
-            </p>
-            <div className="bs-actions">
-              <a className="bs-btn bs-btn-purple" {...link("atelier")}>
-                <FolderOpen /> {t("Commencer mon PFE")}
-              </a>
-              <a className="bs-demo-link" href="#demo">
-                <span>
-                  <Play fill="currentColor" />
-                </span>
-                {t("Voir la démo")}
-              </a>
-            </div>
-          </div>
-          <div className="bs-visual">
-            <div className="bs-photo">
-              <img
-                src="/be-smart-hero.webp"
-                width="1402"
-                height="1122"
-                fetchPriority="high"
-                alt={t(
-                  "Une étudiante tunisienne, casque orange autour du cou, travaille sur son ordinateur.",
-                )}
-              />
-            </div>
-            <span className="bs-sun" aria-hidden="true">
-              <Sparkles />
-            </span>
-            <a className="bs-audio-card" {...link("studio")}>
-              <span className="bs-audio-icon">
-                <Mic />
-              </span>
-              <span>
-                <small>{t("Studio vocal")}</small>
-                <strong>Derja · Français · English</strong>
-              </span>
-              <SoundWave />
-            </a>
-          </div>
-        </section>
-        <section
-          id="editeurs"
-          className="home-editors bs-wrap"
-          aria-labelledby="editeurs-title"
-        >
-          <div className="home-editors-heading">
-            <div>
-              <div className="bs-overline">
-                <i /> {t("Espaces de travail")}
-              </div>
-              <h2 id="editeurs-title">
-                {t("Que préparez-")}
-                <em>{t("vous ?")}</em>
-              </h2>
-            </div>
-            <a {...link("guides")}>
-              <GraduationCap />
-              <span>
-                {schools.toLocaleString(uiLanguage)} {t("établissements ·")}{" "}
-                {programs.toLocaleString(uiLanguage)} {t("formations")}
-              </span>
-            </a>
-          </div>
-          <div className="home-portals">
-            <a {...link("atelier", "report")} className="home-portal report">
-              <div>
-                <span className="portal-glyph">
-                  <FileText />
-                </span>
-                <h3>{t("Mon rapport")}</h3>
-                <p>
-                  {t("Écrivez, annotez et mettez en page votre document Word.")}
-                </p>
-                <strong>{t("Ouvrir un rapport")}</strong>
-              </div>
-              <img src="/editor-report.svg" width="720" height="400" alt="" />
-            </a>
-            <a {...link("atelier", "slides")} className="home-portal slides">
-              <div>
-                <span className="portal-glyph">
-                  <Presentation />
-                </span>
-                <h3>{t("Ma présentation")}</h3>
-                <p>
-                  {t(
-                    "Travaillez vos slides, vos visuels et vos notes de soutenance.",
-                  )}
-                </p>
-                <strong>{t("Ouvrir une présentation")}</strong>
-              </div>
-              <img src="/editor-slides.svg" width="720" height="400" alt="" />
-            </a>
-          </div>
-        </section>
+        <ProjectScene t={t} link={link} />
         <section
           className="bs-section bs-wrap"
           id="outils"
@@ -330,28 +227,32 @@ export default function Landing({
                 {t("Votre boîte à")} <em>{t("outils.")}</em>
               </h2>
             </div>
-            <p>
-              {t(
-                "Un rapport à relire, une idée à formuler, une soutenance à préparer. Choisissez votre point de départ.",
-              )}
-            </p>
+            <a className="bs-guides-link" {...link("guides")}>
+              <GraduationCap />
+              {schools.toLocaleString(uiLanguage)} {t("établissements ·")}{" "}
+              {programs.toLocaleString(uiLanguage)} {t("formations")}
+              <ArrowUpRight />
+            </a>
           </div>
           <div className="bs-cards">
-            {tools.map(({ page, icon: Icon, theme, title, detail, action }) => (
+            {tools.map(({ page, model, theme, title, detail, action }) => (
               <a key={page} {...link(page)} className={"bs-tool bs-" + theme}>
-                <div className="bs-tool-top">
-                  <span className="bs-tool-icon">
-                    <Icon />
-                  </span>
-                  <span className="bs-tool-arr">
-                    <ArrowUpRight />
-                  </span>
+                <div className="bs-tool-art">
+                  <img
+                    width="560"
+                    height="560"
+                    alt=""
+                    src={"/motion/" + model + ".webp"}
+                    loading="lazy"
+                  />
                 </div>
-                <h3>{t(title)}</h3>
-                <p>{t(detail)}</p>
-                <strong>
-                  {t(action)} <ArrowRight />
-                </strong>
+                <div className="bs-tool-copy">
+                  <h3>{t(title)}</h3>
+                  <p>{t(detail)}</p>
+                  <strong>
+                    {t(action)} <ArrowRight />
+                  </strong>
+                </div>
               </a>
             ))}
           </div>
