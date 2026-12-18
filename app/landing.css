@@ -382,6 +382,7 @@ html:has(.bs) {
   box-shadow: 0 16px 27px -9px #693ceaa8;
 }
 .bs-demo-link {
+  padding: 0;
   font-size: 0.99rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -707,7 +708,7 @@ html:has(.bs) {
   background-color: #fff7;
 }
 
-/* Tools and interactive examples */
+/* Tools and videos */
 .bs-section,
 .bs-demobg {
   scroll-margin-top: calc(var(--header) - 1px);
@@ -739,8 +740,7 @@ html:has(.bs) {
   align-items: flex-end;
 }
 .bs-guides-link,
-.bs-tool strong,
-.bs-examplebody > a {
+.bs-tool strong {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -846,14 +846,12 @@ html:has(.bs) {
   margin-top: auto;
   color: var(--accent);
 }
-.bs-tool svg,
-.bs-examplebody > a svg {
+.bs-tool svg {
   width: 18px;
   height: 18px;
   transition: translate 0.23s;
 }
-.bs-tool:hover strong svg,
-.bs-examplebody > a:hover svg {
+.bs-tool:hover strong svg {
   translate: 4px 0;
 }
 .bs-demobg {
@@ -862,133 +860,6 @@ html:has(.bs) {
   color: white;
   padding-block: clamp(80px, 9vw, 156px);
   overflow: hidden;
-}
-.bs-demo-grid {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 0.96fr 1fr;
-  gap: 8%;
-}
-.bs-demo-copy h2 {
-  font-size: clamp(3.1rem, 4.7vw, 5.9rem);
-}
-.bs-demo-copy h2 em,
-.bs-demo-copy .bs-overline {
-  color: #c3aeff;
-}
-.bs-demo-copy > p {
-  margin-block: 26px 34px;
-  color: #d6cdee;
-  font-size: 1.09rem;
-  max-width: 26em;
-  line-height: 1.65;
-}
-.bs-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.bs-choices button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 15px;
-  font-size: 0.91rem;
-  font-weight: 600;
-  border-radius: 40px;
-  border: 1px solid #ffffff42;
-  transition: background 0.2s;
-}
-.bs-choices button:hover {
-  background: #ffffff1f;
-}
-.bs-choices button[aria-pressed="true"] {
-  background: white;
-  color: #211637;
-}
-.bs-example {
-  position: relative;
-  background: #fffeff;
-  box-shadow: 0 28px 60px #0f052d40;
-  color: var(--ink);
-  border-radius: 26px;
-  animation: panel-open 0.46s cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  transform-origin: left center;
-}
-.bs-example::before {
-  position: absolute;
-  content: "";
-  inset: -1px;
-  z-index: -1;
-  border: 1px solid #fff4;
-  border-radius: 27px;
-  transform: rotate(4deg);
-  pointer-events: none;
-}
-.bs-examplebar {
-  border-radius: 26px 26px 0 0;
-  padding: 18px 30px;
-  background: var(--tint);
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  font-size: 0.89rem;
-  font-weight: 600;
-}
-.bs-examplebar span {
-  display: flex;
-  gap: 6px;
-}
-.bs-examplebar i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.48;
-}
-.bs-examplebody {
-  padding: clamp(22px, 2.5vw, 44px);
-}
-.bs-examplebody small {
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 0.82rem;
-}
-.bs-examplebody p,
-.bs-examplebody strong {
-  display: block;
-  margin-top: 8px;
-  white-space: pre-line;
-  font-size: 1.11rem;
-  line-height: 1.48;
-}
-.bs-examplebody strong {
-  font-size: 1.2rem;
-}
-.bs-example-rule {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 20px 0;
-  color: var(--accent);
-}
-.bs-example-rule svg {
-  width: 20px;
-  height: 20px;
-}
-.bs-example-rule::after {
-  content: "";
-  height: 1px;
-  background: #dfdce9;
-  flex: 1;
-}
-.bs-examplebody .bs-note {
-  color: var(--text);
-  font-size: 0.93rem;
-  margin: 14px 0 22px;
-}
-.bs-examplebody > a {
-  color: var(--accent);
 }
 .bs-footer {
   padding-block: 38px;
@@ -1003,23 +874,12 @@ html:has(.bs) {
 .bs-footer > div a {
   gap: 8px;
 }
-@keyframes panel-open {
-  from {
-    opacity: 0;
-    transform: perspective(1000px) rotateY(-30deg) translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(1000px) rotateY(0deg);
-  }
-}
 @supports (animation-timeline: view()) {
   .bs-tool-art img {
     animation: emerge linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 38%;
   }
-  .bs-demo-copy,
   .bs-sectionhead {
     animation: copy-in linear backwards;
     animation-timeline: view();
@@ -1087,12 +947,6 @@ html:has(.bs) {
   }
   .bs-tool h3 {
     font-size: 1.67rem;
-  }
-  .bs-demo-grid {
-    gap: 5%;
-  }
-  .bs-demo-copy h2 {
-    font-size: 4.5vw;
   }
 }
 @media (max-width: 925px) {
@@ -1165,16 +1019,6 @@ html:has(.bs) {
   .bs-sectionhead {
     flex-wrap: wrap;
     margin-bottom: 34px;
-  }
-  .bs-demo-grid {
-    grid-template-columns: 1fr;
-    gap: 44px;
-  }
-  .bs-demo-copy h2 {
-    font-size: clamp(3rem, 8vw, 4.6rem);
-  }
-  .bs-demo-copy > p {
-    max-width: 35em;
   }
 }
 @media (max-width: 760px), (max-width: 925px) and (orientation: portrait) {
@@ -1331,10 +1175,6 @@ html:has(.bs) {
   .bs-tool p {
     font-size: 0.92rem;
   }
-  .bs-examplebody > p,
-  .bs-examplebody > strong {
-    font-size: 1.025rem;
-  }
   .bs-demobg {
     padding-block: 58px;
   }
@@ -1365,35 +1205,12 @@ html:has(.bs) {
   .bs-tool p {
     margin: 12px 0 18px;
   }
-  .bs-choices {
-    gap: 6px;
-  }
-  .bs-choices button {
-    padding: 9px 10px;
-    font-size: 0.81rem;
-    gap: 5px;
-  }
-  .bs-choices svg {
-    width: 15px;
-    height: 15px;
-  }
   .bs .bs-guides-link {
     font-size: 0.85rem;
   }
   .bs-footer {
     padding-block: 27px;
     gap: 18px;
-  }
-  .bs-demo-copy > p {
-    font-size: 1rem;
-  }
-  .bs-examplebar {
-    padding: 15px 18px;
-    gap: 10px;
-    font-size: 0.8rem;
-  }
-  .bs-demo-grid {
-    gap: 28px;
   }
 }
 @media (max-width: 460px) {

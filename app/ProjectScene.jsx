@@ -1,12 +1,12 @@
 "use client";
 
+import { DemoButton } from "./DemoCinema";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   FileText,
-  Play,
   Presentation,
 } from "lucide-react";
 
@@ -118,7 +118,7 @@ function sequence(canvas) {
   };
 }
 
-export default function ProjectScene({ t, link }) {
+export default function ProjectScene({ t, link, openDemo }) {
   const track = useRef(null);
   const canvas = useRef(null);
   const [stage, setStage] = useState(0);
@@ -248,13 +248,7 @@ export default function ProjectScene({ t, link }) {
               >
                 {t(current.action)} <ArrowUpRight />
               </a>
-              <a className="bs-demo-link" href="#demo">
-                <span>
-                  <Play fill="currentColor" />
-                </span>
-                <span className="demo-long">{t("Voir la démo")}</span>
-                <span className="demo-short">{t("Démo")}</span>
-              </a>
+              <DemoButton id={current.format || "tour"} open={openDemo} t={t} />
             </div>
           </div>
           <div className="project-art">

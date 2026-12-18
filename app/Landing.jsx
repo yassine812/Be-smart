@@ -2,19 +2,16 @@
 import { interfaceText } from "../lib/interface-copy";
 import { LanguageSelector } from "./InterfaceLanguage";
 import { useEffect, useState } from "react";
+import { DemoGallery, DemoPlayer } from "./DemoCinema";
 import ProjectScene from "./ProjectScene";
 import {
-  ArrowDown,
   Globe2,
   ChevronDown,
   ArrowRight,
   ArrowUpRight,
-  FileText,
   FolderOpen,
   GraduationCap,
   Menu,
-  Mic,
-  Presentation,
   X,
 } from "lucide-react";
 
@@ -65,44 +62,6 @@ const tools = [
     action: "Retravailler mon texte",
   },
 ];
-const demos = [
-  {
-    name: "Rapport",
-    icon: FileText,
-    theme: "purple",
-    meta: "Rapport Word · Page 4",
-    from: "« L’application permet de suivre les stages. » Le paragraphe est en interligne simple.",
-    to: "Passer l’interligne de 1 à 1,5 dans ce paragraphe.",
-    note: "Dans cet exemple, le parcours prévoit un interligne de 1,5. Vous pouvez appliquer ce réglage directement au fichier Word.",
-    button: "Analyser mon rapport",
-    page: "atelier",
-    format: "report",
-  },
-  {
-    name: "Présentation",
-    icon: Presentation,
-    theme: "peach",
-    meta: "Présentation · Après la diapositive 1",
-    from: "Après la page de titre, le diaporama passe directement à la description de l’application de suivi des stages.",
-    to: "Insérer une diapositive « Plan »\n• Besoins des étudiants\n• Démonstration de l’application\n• Résultats des tests",
-    note: "Le diagnostic signale le plan manquant. La correction ajoute une diapositive qui reprend les titres de votre présentation.",
-    button: "Analyser mes slides",
-    page: "atelier",
-    format: "slides",
-  },
-  {
-    name: "Studio vocal",
-    icon: Mic,
-    theme: "mint",
-    meta: "Conversation · Sujet du PFE",
-    from: "عملت تطبيقة باش الطلبة يتبعوا الستاج متاعهم.",
-    to: "J’ai développé une application qui permet aux étudiants de suivre leur stage.",
-    note: "Le studio transcrit vos mots et propose une formulation que vous pouvez ajuster avant de la valider.",
-    button: "Ouvrir le studio",
-    page: "studio",
-  },
-];
-
 export default function Landing({
   enter,
   schools,
@@ -111,9 +70,8 @@ export default function Landing({
   setUiLanguage,
 }) {
   const t = interfaceText(uiLanguage);
-  const [mode, setMode] = useState(0),
+  const [demo, setDemo] = useState(null),
     [expanded, setExpanded] = useState(false);
-  const demo = demos[mode];
   useEffect(() => {
     const header = document.querySelector(".bs-header");
     function updateHeader() {
@@ -212,7 +170,7 @@ export default function Landing({
         </div>
       </div>
       <main className="bs-main" id="bs-main" tabIndex={-1}>
-        <ProjectScene t={t} link={link} />
+        <ProjectScene t={t} link={link} openDemo={setDemo} />
         <section
           className="bs-section bs-wrap"
           id="outils"
@@ -257,87 +215,17 @@ export default function Landing({
             ))}
           </div>
         </section>
-        <section
-          className="bs-demobg"
-          id="demo"
-          aria-labelledby="bs-demo-title"
-        >
-          <div className="bs-wrap bs-demo-grid">
-            <div className="bs-demo-copy">
-              <div className="bs-overline">
-                <i /> {t("Démo interactive")}
-              </div>
-              <h2 id="bs-demo-title">
-                {t("Voyez la différence")}
-                <br />
-                <em>{t("sur un exemple.")}</em>
-              </h2>
-              <p>
-                {t(
-                  "Choisissez un extrait pour voir une correction de rapport, une diapositive allégée ou une idée reformulée depuis la derja.",
-                )}
-              </p>
-              <div
-                className="bs-choices"
-                role="group"
-                aria-label={t("Choisir un exemple")}
-              >
-                {demos.map(({ name, icon: Icon }, i) => (
-                  <button
-                    type="button"
-                    aria-pressed={i === mode}
-                    key={t(name)}
-                    onClick={() => setMode(i)}
-                  >
-                    <Icon />
-                    {t(name)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div
-              className={"bs-example bs-" + demo.theme}
-              key={demo.name}
-              aria-live="polite"
-            >
-              <div className="bs-examplebar">
-                <span aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {t(demo.meta)}
-              </div>
-              <div className="bs-examplebody">
-                <small>
-                  {mode === 2
-                    ? t("Transcription en derja")
-                    : t("Extrait initial")}
-                </small>
-                <p
-                  lang={mode === 2 ? "ar-TN" : uiLanguage}
-                  dir={mode === 2 ? "rtl" : "ltr"}
-                >
-                  {t(demo.from)}
-                </p>
-                <div className="bs-example-rule">
-                  <ArrowDown />
-                </div>
-                <small>
-                  {mode === 2
-                    ? t("Reformulation proposée")
-                    : t("Proposition dans cet exemple")}
-                </small>
-                <strong>{t(demo.to)}</strong>
-                <p className="bs-note">{t(demo.note)}</p>
-                <a {...link(demo.page, demo.format)}>
-                  {t(demo.button)} <ArrowRight />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
+        <DemoGallery open={setDemo} language={uiLanguage} />
       </main>
+      {demo && (
+        <DemoPlayer
+          id={demo}
+          open={setDemo}
+          close={() => setDemo(null)}
+          link={link}
+          language={uiLanguage}
+        />
+      )}
       <div role="contentinfo" className="bs-footer bs-wrap">
         <a
           className="bs-logo-link"
